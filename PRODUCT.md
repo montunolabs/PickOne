@@ -35,8 +35,11 @@ Monetization and external user research remain deferred.
 On `2026-11-17` the Product Owner decided to ship: v1.0 targets TestFlight and
 then the App Store, with the scope fixed in
 [V1 release delivery](docs/process/v1-release-delivery.md). Where an older
-section of this document describes iPad support, the Discover or Search tabs,
+section of this document describes iPad support, the Discover tab,
 or pilot-only distribution, that v1.0 scope wins.
+
+The v1.0 main tabs are, in order: `Home`, `Search`, `Watchlist`, and
+`Settings`.
 
 V1.0 supports iPhone running iOS 26 or later. iPad support is deferred.
 
@@ -614,6 +617,11 @@ plan in the active region without additional transactional payment. Rent, buy,
 and separately paid add-on channels are ineligible unless a future product
 decision explicitly enables them. Ad-supported access is eligible only when it
 belongs to the plan the user selected.
+
+Recommendation candidates come from TMDB Discover and from every saved,
+unwatched Watchlist movie, whatever its popularity. A saved movie competes under
+the same eligibility, credibility, and recent-suppression rules as any other;
+saving it does not guarantee a place in the set.
 
 TMDB Discover may generate candidates, but it is not final availability proof.
 Before a movie becomes eligible, its movie-level provider response must contain

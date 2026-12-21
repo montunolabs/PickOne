@@ -29,12 +29,12 @@ App Store.
 
 **In:** iPhone; movies; Spain availability; English and Spanish; onboarding,
 Home with three recommendations, Pick, per-card feedback, Movie Detail,
-Watchlist, My movies, Settings; a "watch on <service>" handoff after a Pick;
+Search, Watchlist, My movies, Settings; a "watch on <service>" handoff after a Pick;
 release assets, privacy policy, Archive, and TestFlight.
 
 **Out (deferred, not rejected):** iPad support and its M9 quality bar; the
-Detail visual redesign; M9 Home PR4's acceptance matrix; the Discover tab and
-standalone Search tab; Similar movies on Movie Detail; Pilot insights outside
+Detail visual redesign; M9 Home PR4's acceptance matrix; the Discover tab;
+Similar movies on Movie Detail; Pilot insights outside
 Debug builds; TV series; any LLM, backend, account, or remote
 analytics; further persistence hardening.
 

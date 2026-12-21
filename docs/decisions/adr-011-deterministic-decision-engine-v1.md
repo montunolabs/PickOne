@@ -31,6 +31,11 @@ ADR-014 defines the accepted exact window, paging, persistence, migration,
 exhaustion, and quick-feedback policy. Implementation begins after D0 merges;
 P1 scoring remains unchanged.
 
+On 2026-12-21, the Product Owner accepted adding every saved, unwatched
+Watchlist movie to normal recall. Previously a saved movie could be recommended
+only when it also appeared in the popularity-ordered Discover pages. P1 scoring,
+including the Watchlist intent bonus, remains unchanged.
+
 ## Context
 
 PickOne must produce the first implementation of **Three for Tonight** for
@@ -177,7 +182,7 @@ Decision Engine v1 does not score using:
 
 ## Candidate generation
 
-The pilot candidate source is TMDB Discover.
+The candidate sources are TMDB Discover and the Watchlist.
 
 1. Request six pages for normal generation, yielding up to 120 recall
    candidates before exclusions.
@@ -191,6 +196,12 @@ The pilot candidate source is TMDB Discover.
    required by this ADR.
 7. Under the accepted ADR-014 recovery policy, expand cumulatively to page 12
    and then page 20 only when the accepted normal pool cannot fill the set.
+8. During normal recall, add every saved, unwatched movie that Discover did not
+   return, except hard-excluded and active titles. Verify its availability
+   first and load metadata only when it is eligible. Both use the bounded
+   availability concurrency. A failed availability or metadata request is
+   unresolved under ADR-014: it never blocks a complete set, and it makes a
+   smaller one retryable instead of exhausted.
 
 The six-page normal boundary and accepted twenty-page recovery boundary are
 pilot search-policy parameters, not claims that titles outside either pool are

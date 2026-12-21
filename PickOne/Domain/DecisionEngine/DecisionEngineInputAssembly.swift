@@ -38,6 +38,30 @@ struct DecisionInputCandidateBatch: Equatable, Sendable {
     let reachedEmptyPage: Bool
     let maximumSimultaneousAvailabilityChecks: Int
     let hasUnresolvedAvailability: Bool
+
+    func adding(_ watchlist: WatchlistCandidateBatch) -> Self {
+        Self(
+            candidates: candidates + watchlist.candidates,
+            recalledMovieIDs: recalledMovieIDs.union(watchlist.recalledMovieIDs),
+            requestedPageCount: requestedPageCount,
+            recalledCandidateCount: recalledCandidateCount
+                + watchlist.recalledMovieIDs.count,
+            reachedEmptyPage: reachedEmptyPage,
+            maximumSimultaneousAvailabilityChecks: max(
+                maximumSimultaneousAvailabilityChecks,
+                watchlist.maximumSimultaneousAvailabilityChecks
+            ),
+            hasUnresolvedAvailability: hasUnresolvedAvailability
+                || watchlist.hasUnresolvedCandidates
+        )
+    }
+}
+
+struct WatchlistCandidateBatch: Equatable, Sendable {
+    let candidates: [DecisionInputCandidate]
+    let recalledMovieIDs: Set<Int>
+    let maximumSimultaneousAvailabilityChecks: Int
+    let hasUnresolvedCandidates: Bool
 }
 
 struct AssembleDecisionEngineInput: Sendable {
@@ -45,6 +69,7 @@ struct AssembleDecisionEngineInput: Sendable {
 
     private let recallCandidates: RecallDecisionCandidates
     private let tasteProfileHydrator: HydrateDecisionTasteProfile
+    private let movieRepository: any MovieRepository
     private let availabilityRepository: any AvailabilityRepository
     private let availabilityEvaluator: DecisionAvailabilityEvaluator
 
@@ -58,6 +83,7 @@ struct AssembleDecisionEngineInput: Sendable {
         tasteProfileHydrator = HydrateDecisionTasteProfile(
             movieRepository: movieRepository
         )
+        self.movieRepository = movieRepository
         self.availabilityRepository = availabilityRepository
         self.availabilityEvaluator = availabilityEvaluator
     }
@@ -151,6 +177,33 @@ struct AssembleDecisionEngineInput: Sendable {
         )
     }
 
+    /// Recalls saved movies that Discover did not return, so a Watchlist title
+    /// always competes regardless of its TMDB popularity.
+    func recallWatchlist(
+        prepared: PreparedDecisionEngineInput,
+        excludingMovieIDs: Set<Int>
+    ) async throws -> WatchlistCandidateBatch {
+        let movieIDs = prepared.trustedState.savedUnwatchedMovieIDs
+            .subtracting(excludingMovieIDs)
+            .sorted()
+        RecommendationDiagnosticsContext.operation?.recordRecalledCandidates(movieIDs)
+        let results = try await boundedResults(for: movieIDs) { movieID in
+            try await watchlistRecall(
+                movieID: movieID,
+                context: prepared.availabilityContext
+            )
+        }
+        return WatchlistCandidateBatch(
+            candidates: results.compactMap(\.candidate),
+            recalledMovieIDs: Set(movieIDs),
+            maximumSimultaneousAvailabilityChecks: min(
+                Self.availabilityRequestLimit,
+                movieIDs.count
+            ),
+            hasUnresolvedCandidates: results.contains(where: \.isUnresolved)
+        )
+    }
+
     func snapshot(
         prepared: PreparedDecisionEngineInput,
         candidates: [DecisionInputCandidate],
@@ -187,65 +240,102 @@ struct AssembleDecisionEngineInput: Sendable {
         _ seeds: [DecisionCandidateSeed],
         context: AvailabilityViewingContext
     ) async throws -> AvailabilityEnrichmentBatch {
-        var results = [AvailabilityEnrichment?](
-            repeating: nil,
-            count: seeds.count
-        )
-        var nextIndex = 0
-
-        try await withThrowingTaskGroup(
-            of: (Int, AvailabilityEnrichment).self
-        ) { group in
-            func addTask(at index: Int) {
-                let seed = seeds[index]
-                group.addTask {
-                    let enrichment = try await availabilityOutcome(
-                        for: seed,
-                        context: context
-                    )
-                    return try (
-                        index,
-                        AvailabilityEnrichment(
-                            candidate: makeInputCandidate(
-                                seed: seed,
-                                outcome: enrichment.outcome
-                            ),
-                            requestFailed: enrichment.requestFailed
-                        )
-                    )
-                }
-            }
-
-            while nextIndex < min(Self.availabilityRequestLimit, seeds.count) {
-                addTask(at: nextIndex)
-                nextIndex += 1
-            }
-
-            while let (index, enrichment) = try await group.next() {
-                results[index] = enrichment
-                try Task.checkCancellation()
-                if nextIndex < seeds.count {
-                    addTask(at: nextIndex)
-                    nextIndex += 1
-                }
-            }
+        let completed = try await boundedResults(for: seeds) { seed in
+            let enrichment = try await availabilityOutcome(
+                for: seed.movieID,
+                context: context
+            )
+            return try AvailabilityEnrichment(
+                candidate: makeInputCandidate(
+                    seed: seed,
+                    outcome: enrichment.outcome
+                ),
+                requestFailed: enrichment.requestFailed
+            )
         }
-
-        let completed = results.compactMap { $0 }
         return AvailabilityEnrichmentBatch(
             candidates: completed.map(\.candidate),
             hasUnresolvedAvailability: completed.contains(where: \.requestFailed)
         )
     }
 
+    /// Verifies availability before metadata, so saved movies outside the
+    /// selected services cost a single request.
+    private func watchlistRecall(
+        movieID: Int,
+        context: AvailabilityViewingContext
+    ) async throws -> WatchlistRecall {
+        let availability = try await availabilityOutcome(for: movieID, context: context)
+        guard case .eligible = availability.outcome else {
+            return WatchlistRecall(
+                candidate: nil,
+                isUnresolved: availability.requestFailed
+            )
+        }
+        let movie: Movie
+        do {
+            // Discover seeds carry Spanish display metadata; match them.
+            movie = try await movieRepository.getMovieDetail(
+                id: movieID,
+                contentLocale: .spanish,
+                policy: .returnCacheElseLoad
+            ).value
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            return WatchlistRecall(candidate: nil, isUnresolved: true)
+        }
+        guard movie.id == movieID, let seed = DecisionCandidateSeed(movie: movie) else {
+            return WatchlistRecall(candidate: nil, isUnresolved: true)
+        }
+        return try WatchlistRecall(
+            candidate: makeInputCandidate(seed: seed, outcome: availability.outcome),
+            isUnresolved: false
+        )
+    }
+
+    /// Runs `operation` for every element with at most
+    /// `availabilityRequestLimit` in flight, preserving the input order.
+    private func boundedResults<Element: Sendable, Output: Sendable>(
+        for elements: [Element],
+        operation: @escaping @Sendable (Element) async throws -> Output
+    ) async throws -> [Output] {
+        var results = [Output?](repeating: nil, count: elements.count)
+        var nextIndex = 0
+
+        try await withThrowingTaskGroup(of: (Int, Output).self) { group in
+            func addTask(at index: Int) {
+                let element = elements[index]
+                group.addTask {
+                    try await (index, operation(element))
+                }
+            }
+
+            while nextIndex < min(Self.availabilityRequestLimit, elements.count) {
+                addTask(at: nextIndex)
+                nextIndex += 1
+            }
+
+            while let (index, output) = try await group.next() {
+                results[index] = output
+                try Task.checkCancellation()
+                if nextIndex < elements.count {
+                    addTask(at: nextIndex)
+                    nextIndex += 1
+                }
+            }
+        }
+        return results.compactMap { $0 }
+    }
+
     private func availabilityOutcome(
-        for seed: DecisionCandidateSeed,
+        for movieID: Int,
         context: AvailabilityViewingContext
     ) async throws -> AvailabilityResolution {
         AvailabilityDiagnosticsContext.operation?.recordCheck()
         do {
             guard let evidence = try await availabilityRepository.getVerifiedEvidence(
-                movieID: seed.movieID,
+                movieID: movieID,
                 region: context.region,
                 policy: .useFreshCache
             ) else {
@@ -254,7 +344,7 @@ struct AssembleDecisionEngineInput: Sendable {
                     requestFailed: false
                 )
             }
-            guard evidence.regionalEvidence.movieID == seed.movieID else {
+            guard evidence.regionalEvidence.movieID == movieID else {
                 return AvailabilityResolution(
                     outcome: .unknown(reason: .regionalEvidenceMissing),
                     requestFailed: true
@@ -305,6 +395,26 @@ struct AssembleDecisionEngineInput: Sendable {
 private struct AvailabilityResolution: Sendable {
     let outcome: AvailabilityOutcome
     let requestFailed: Bool
+}
+
+private struct WatchlistRecall: Sendable {
+    let candidate: DecisionInputCandidate?
+    let isUnresolved: Bool
+}
+
+private extension DecisionCandidateSeed {
+    init?(movie: Movie) {
+        self.init(
+            movieID: movie.id,
+            localizedTitle: movie.title,
+            posterPath: movie.posterPath,
+            backdropPath: movie.backdropPath,
+            genres: Set(movie.genres.map { DecisionGenre(id: $0.id) }),
+            releaseYear: movie.releaseYear,
+            voteAverage: movie.rating,
+            voteCount: movie.voteCount
+        )
+    }
 }
 
 private struct AvailabilityEnrichment: Sendable {

@@ -19,17 +19,15 @@ concurrency:
 jobs:
   journeys:
     name: ${{ matrix.device }}
-    runs-on: xcode-27
-    timeout-minutes: 60
+    runs-on: macos-26-intel
+    timeout-minutes: 90
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
-      # The iOS 27.1 runtime supports only iPhone Duo, so Xcode 27.1 tests on 27.0.
-      SIMULATOR_OS: "27.0"
+      DEVELOPER_DIR: /Applications/Xcode_26.4.1.app/Contents/Developer
     strategy:
       fail-fast: false
       matrix:
         include:
-          - device: iPhone 18 Pro
+          - device: iPhone 17 Pro
             test_selector: PickOneUITests
 
     steps:

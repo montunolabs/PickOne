@@ -29,6 +29,38 @@ final class PickOneSmokeTests: XCTestCase {
     }
 
     @MainActor
+    func testSearchKeepsDetailAndResultsAcrossTabs() {
+        let app = launchReadyApp()
+        app.tabBars.buttons["Search"].tap()
+        let searchField = app.searchFields.firstMatch
+        XCTAssertTrue(searchField.waitForExistence(timeout: 15))
+        searchField.tap()
+        searchField.typeText("Replacement")
+
+        let result = app.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "Replacement Movie")
+        ).firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 15))
+        result.tap()
+        XCTAssertTrue(app.navigationBars["Details"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Replacement Movie"].waitForExistence(timeout: 15))
+
+        app.tabBars.buttons["Watchlist"].tap()
+        XCTAssertTrue(app.navigationBars["Watchlist"].waitForExistence(timeout: 15))
+        app.tabBars.buttons["Search"].tap()
+        XCTAssertTrue(
+            app.staticTexts["Replacement Movie"].waitForExistence(timeout: 15),
+            "Movie Detail did not survive a tab change"
+        )
+
+        app.navigationBars["Details"].buttons["Search"].tap()
+        XCTAssertTrue(
+            result.waitForExistence(timeout: 15),
+            "Search results were lost after returning from Movie Detail"
+        )
+    }
+
+    @MainActor
     func testHomeQuickFeedbackFailureCanRetryAtAccessibilityTextSize() {
         let app = launchReadyApp(extraArguments: [
             "-ui-testing-home-feedback-fails-once",

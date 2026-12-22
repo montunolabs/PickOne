@@ -391,7 +391,11 @@ actor CoordinatorMovieRepository: MovieRepository {
         throw error
     }
 
-    func searchMovies(query _: String, page _: Int) throws -> MoviePage {
+    func searchMovies(
+        query _: String,
+        page _: Int,
+        contentLocale _: MovieContentLocale
+    ) throws -> MoviePage {
         throw error
     }
 

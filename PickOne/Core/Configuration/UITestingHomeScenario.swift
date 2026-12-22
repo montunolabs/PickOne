@@ -228,6 +228,30 @@ actor UITestingThreeForTonightUseCase: ThreeForTonightUseCase {
     }
 }
 
+struct UITestingSearchMoviesUseCase: SearchMoviesUseCase {
+    func execute(
+        query: String,
+        page: Int,
+        contentLocale _: MovieContentLocale
+    ) async throws -> SearchSnapshot {
+        SearchSnapshot(
+            query: query,
+            results: [
+                MovieSummary(
+                    id: 202,
+                    title: "Replacement Movie",
+                    posterPath: nil,
+                    releaseYear: 2023,
+                    rating: 7.5
+                ),
+            ],
+            currentPage: page,
+            totalPages: 1,
+            asOf: Date(timeIntervalSince1970: 1_700_000_000)
+        )
+    }
+}
+
 struct UITestingMovieDetailUseCase: GetMovieDetailUseCase {
     func execute(
         id: Int,

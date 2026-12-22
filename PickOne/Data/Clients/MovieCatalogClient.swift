@@ -5,7 +5,11 @@ protocol MovieCatalogClient: Sendable {
     func getMovieDetail(id: Int) async throws -> MovieDetailDTO
     func getMovieDetail(id: Int, contentLocale: MovieContentLocale) async throws -> MovieDetailDTO
     func getSimilarMovies(id: Int, page: Int) async throws -> MovieListResponseDTO
-    func searchMovies(query: String, page: Int) async throws -> SearchResponseDTO
+    func searchMovies(
+        query: String,
+        page: Int,
+        contentLocale: MovieContentLocale
+    ) async throws -> SearchResponseDTO
     func getMovieCredits(id: Int) async throws -> CreditsResponseDTO
 }
 
@@ -86,11 +90,19 @@ extension TMDBMovieCatalogClient: MovieCatalogClient {
         )
     }
 
-    func searchMovies(query: String, page: Int) async throws -> SearchResponseDTO {
+    func searchMovies(
+        query: String,
+        page: Int,
+        contentLocale: MovieContentLocale
+    ) async throws -> SearchResponseDTO {
         try await httpClient.request(
             endpoint: Endpoint.search.path,
             method: .get,
-            parameters: buildParameters(query: query, page: page),
+            parameters: buildParameters(
+                query: query,
+                page: page,
+                language: contentLocale.rawValue
+            ),
             headers: authHeaders,
             timeout: nil,
             body: nil

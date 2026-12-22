@@ -12,8 +12,13 @@ protocol SearchMoviesUseCase: Sendable {
     /// - Parameters:
     ///   - query: The search query
     ///   - page: The page number (1-indexed)
+    ///   - contentLocale: The language for result titles
     /// - Returns: A snapshot containing search results
-    func execute(query: String, page: Int) async throws -> SearchSnapshot
+    func execute(
+        query: String,
+        page: Int,
+        contentLocale: MovieContentLocale
+    ) async throws -> SearchSnapshot
 }
 
 final class SearchMovies: SearchMoviesUseCase, Sendable {
@@ -25,14 +30,22 @@ final class SearchMovies: SearchMoviesUseCase, Sendable {
         self.searchHistoryRepository = searchHistoryRepository
     }
 
-    func execute(query: String, page: Int) async throws -> SearchSnapshot {
+    func execute(
+        query: String,
+        page: Int,
+        contentLocale: MovieContentLocale
+    ) async throws -> SearchSnapshot {
         let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !trimmedQuery.isEmpty else {
             return SearchSnapshot.empty
         }
 
-        let moviePage = try await movieRepository.searchMovies(query: trimmedQuery, page: page)
+        let moviePage = try await movieRepository.searchMovies(
+            query: trimmedQuery,
+            page: page,
+            contentLocale: contentLocale
+        )
 
         // Save to history only on first page and if we got results
         if page == 1, !moviePage.movies.isEmpty {

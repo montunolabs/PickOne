@@ -175,7 +175,11 @@ private actor HydrationMovieRepository: MovieRepository {
         throw HydrationTestError.failed
     }
 
-    func searchMovies(query _: String, page _: Int) async throws -> MoviePage {
+    func searchMovies(
+        query _: String,
+        page _: Int,
+        contentLocale _: MovieContentLocale
+    ) async throws -> MoviePage {
         throw HydrationTestError.failed
     }
 

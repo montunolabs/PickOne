@@ -264,7 +264,11 @@ private actor MockMovieCatalogClient: MovieCatalogClient {
         return TestFixtures.topRatedDTO
     }
 
-    func searchMovies(query: String, page: Int) async throws -> SearchResponseDTO {
+    func searchMovies(
+        query: String,
+        page: Int,
+        contentLocale _: MovieContentLocale
+    ) async throws -> SearchResponseDTO {
         SearchResponseDTO(page: 1, results: [], totalPages: 0, totalResults: 0)
     }
 

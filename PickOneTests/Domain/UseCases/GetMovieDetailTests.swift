@@ -117,7 +117,11 @@ private struct MockMovieRepository: MovieRepository {
         try credits.get()
     }
 
-    func searchMovies(query: String, page: Int) async throws -> MoviePage {
+    func searchMovies(
+        query: String,
+        page: Int,
+        contentLocale _: MovieContentLocale
+    ) async throws -> MoviePage {
         MoviePage(page: 1, totalPages: 1, movies: [])
     }
 }

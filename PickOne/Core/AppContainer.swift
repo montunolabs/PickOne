@@ -175,7 +175,7 @@ private extension AppContainer {
             // before a UI journey looks for it. Keep it longer under UI tests.
             let uiTestingDuration = max(duration, .seconds(6))
             try await Task.sleep(for: AppConfiguration.holdsHomePickNoticeForUITests
-                ? .seconds(20) : AppConfiguration.isUITesting ? uiTestingDuration : duration)
+                ? AppConfiguration.heldHomeNoticeDuration : AppConfiguration.isUITesting ? uiTestingDuration : duration)
         }
         return HomeDecisionViewModel(
             threeForTonight: homeUseCase,
@@ -189,7 +189,7 @@ private extension AppContainer {
                 feedbackSleep: pickFeedbackSleep
             ),
             feedbackDuration: AppConfiguration.holdsHomePickNoticeForUITests
-                ? .seconds(20) : .seconds(3)
+                ? AppConfiguration.heldHomeNoticeDuration : .seconds(3)
         )
     }
 

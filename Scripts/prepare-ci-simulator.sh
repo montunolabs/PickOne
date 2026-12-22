@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-readonly preferred_device_name="${1:-iPhone 17 Pro}"
+readonly preferred_device_name="${1:-iPhone 18 Pro}"
 
 if ! command -v jq >/dev/null 2>&1; then
     echo "jq is required to prepare the CI simulator." >&2
@@ -13,9 +13,11 @@ fi
 # Xcode starts before the preinstalled simulator inventory has been registered.
 xcrun simctl list >/dev/null
 
-sdk_version="$(xcrun --sdk iphonesimulator --show-sdk-version)"
-readonly sdk_version
-readonly runtime_name="iOS ${sdk_version}"
+# SIMULATOR_OS overrides the runtime when the one matching the SDK does not
+# support the requested device.
+runtime_version="${SIMULATOR_OS:-$(xcrun --sdk iphonesimulator --show-sdk-version)}"
+readonly runtime_version
+readonly runtime_name="iOS ${runtime_version}"
 runtimes_json="$(xcrun simctl list runtimes available --json)"
 readonly runtimes_json
 runtime_identifier="$(
@@ -28,7 +30,7 @@ runtime_identifier="$(
 readonly runtime_identifier
 
 if [[ -z "$runtime_identifier" ]]; then
-    echo "No available ${runtime_name} simulator runtime matches the active Xcode." >&2
+    echo "The ${runtime_name} simulator runtime is unavailable." >&2
     echo "Available simulator runtimes:" >&2
     jq -r '.runtimes[] | select(.isAvailable == true) | "- \(.name) (\(.identifier))"' \
         <<< "$runtimes_json" >&2

@@ -25,6 +25,7 @@ enum SearchViewState: Equatable {
 final class SearchViewModel {
     private let searchMovies: SearchMoviesUseCase
     private let searchHistory: SearchHistoryUseCase
+    private let contentLocale: MovieContentLocale
 
     var state: SearchViewState = .idle(history: [])
     var query: String = ""
@@ -36,13 +37,22 @@ final class SearchViewModel {
 
     init(
         searchMovies: SearchMoviesUseCase,
-        searchHistory: SearchHistoryUseCase
+        searchHistory: SearchHistoryUseCase,
+        contentLocale: MovieContentLocale = MovieContentLocale(effectiveLocale: .current)
     ) {
         self.searchMovies = searchMovies
         self.searchHistory = searchHistory
+        self.contentLocale = contentLocale
     }
 
     // MARK: - Actions
+
+    /// Refreshes recent searches without discarding a search in progress, its
+    /// results, or its error when the viewer returns to the screen.
+    func handleAppear() {
+        guard case .idle = state else { return }
+        loadHistory()
+    }
 
     func loadHistory() {
         let history = searchHistory.getHistory()
@@ -145,8 +155,14 @@ final class SearchViewModel {
         }
 
         do {
-            let snapshot = try await searchMovies.execute(query: query, page: page)
-            guard activeRequestID == requestID, !Task.isCancelled else {
+            let snapshot = try await searchMovies.execute(
+                query: query,
+                page: page,
+                contentLocale: contentLocale
+            )
+            guard activeRequestID == requestID else { return }
+            guard !Task.isCancelled else {
+                finishLoadingNextPage()
                 return
             }
 
@@ -179,15 +195,22 @@ final class SearchViewModel {
             state = .results(model)
 
         } catch {
-            guard activeRequestID == requestID, !Task.isCancelled else {
+            guard activeRequestID == requestID else { return }
+            guard !Task.isCancelled else {
+                finishLoadingNextPage()
                 return
             }
             if !append {
                 state = .error(error.localizedDescription)
-            } else if case var .results(data) = state {
-                data.isLoadingNextPage = false
-                state = .results(data)
+            } else {
+                finishLoadingNextPage()
             }
         }
+    }
+
+    private func finishLoadingNextPage() {
+        guard case var .results(data) = state, data.isLoadingNextPage else { return }
+        data.isLoadingNextPage = false
+        state = .results(data)
     }
 }

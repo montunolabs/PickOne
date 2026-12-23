@@ -69,47 +69,11 @@ struct HomeDecisionView: View {
             viewerStateDidChange: model.reconcile,
             eligibilityDidChange: model.repair
         )
-        return HomeMovieDetailDestination(
+        return MovieDetailDestination(
             movieID: movieID,
-            contentLocale: MovieContentLocale(effectiveLocale: locale),
             imagePipeline: imagePipeline,
             navigationDependencies: dependencies
         )
-    }
-}
-
-@MainActor
-private struct HomeMovieDetailDestination: View {
-    @Environment(\.locale) private var locale
-    @State private var model: MovieDetailViewModel
-    let imagePipeline: ImagePipeline
-    let navigationDependencies: MovieDetailNavigationDependencies
-
-    init(
-        movieID: Int,
-        contentLocale: MovieContentLocale,
-        imagePipeline: ImagePipeline,
-        navigationDependencies: MovieDetailNavigationDependencies
-    ) {
-        _model = State(initialValue: navigationDependencies.makeViewModel(
-            movieID: movieID,
-            contentLocale: contentLocale
-        ))
-        self.imagePipeline = imagePipeline
-        self.navigationDependencies = navigationDependencies
-    }
-
-    var body: some View {
-        MovieDetailView(
-            model: model,
-            imagePipeline: imagePipeline,
-            navigationDependencies: navigationDependencies
-        )
-        .onChange(of: locale.identifier) {
-            Task {
-                await model.changeContentLocale(MovieContentLocale(effectiveLocale: locale))
-            }
-        }
     }
 }
 

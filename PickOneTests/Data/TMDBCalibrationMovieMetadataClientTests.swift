@@ -51,6 +51,21 @@ struct TMDBCalibrationMovieMetadataClientTests {
         #expect(queryValue(named: "language", in: request) == "es-ES")
     }
 
+    @Test("search requests titles in the selected language")
+    func searchUsesSelectedLanguage() async throws {
+        let httpClient = makeHTTPClient()
+        transport.setSuccessResponse(
+            data: Data(#"{"page":1,"results":[],"total_pages":0,"total_results":0}"#.utf8)
+        )
+        let sut = TMDBMovieCatalogClient(httpClient: httpClient, apiKey: "test-token")
+
+        _ = try await sut.searchMovies(query: "Origen", page: 1, contentLocale: .spanish)
+
+        let request = try #require(transport.capturedRequests.first)
+        #expect(request.url?.path == "/3/search/movie")
+        #expect(queryValue(named: "language", in: request) == "es-ES")
+    }
+
     private func makeHTTPClient() -> URLSessionHTTPClient {
         transport.setSuccessResponse(data: TestData.movieDetailResponseJSON)
         return URLSessionHTTPClient(

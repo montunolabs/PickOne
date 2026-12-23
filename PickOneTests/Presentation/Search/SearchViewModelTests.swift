@@ -98,6 +98,104 @@ struct SearchViewModelTests {
         #expect(model.items.map(\.id) == [2])
     }
 
+    @Test("returning to Search keeps the results")
+    func reappearingKeepsResults() async {
+        let search = ControlledSearchMoviesUseCase()
+        let sut = SearchViewModel(
+            searchMovies: search,
+            searchHistory: SearchHistoryStub(history: ["first"])
+        )
+        await showFirstPage(in: sut, search: search)
+
+        sut.handleAppear()
+
+        guard case let .results(model) = sut.state else {
+            Issue.record("Expected the results to remain visible")
+            return
+        }
+        #expect(model.items.map(\.id) == [1])
+    }
+
+    @Test("Search loads recent searches when no search is active")
+    func appearingWhenIdleLoadsHistory() {
+        let sut = SearchViewModel(
+            searchMovies: ControlledSearchMoviesUseCase(),
+            searchHistory: SearchHistoryStub(history: ["first"])
+        )
+
+        sut.handleAppear()
+
+        #expect(sut.state == .idle(history: ["first"]))
+    }
+
+    @Test("a page request cancelled by leaving the list can be loaded again")
+    func cancelledPaginationCanRestart() async {
+        let search = ControlledSearchMoviesUseCase()
+        let sut = SearchViewModel(
+            searchMovies: search,
+            searchHistory: SearchHistoryStub()
+        )
+        await showFirstPage(in: sut, search: search, totalPages: 2)
+
+        let paginationTask = Task { await sut.loadNextPage() }
+        await search.waitUntilStarted(query: "first", page: 2)
+        paginationTask.cancel()
+        await search.complete(
+            query: "first",
+            page: 2,
+            with: .failure(CancellationError())
+        )
+        await paginationTask.value
+
+        guard case let .results(model) = sut.state else {
+            Issue.record("Expected the first page to remain visible")
+            return
+        }
+        #expect(model.items.map(\.id) == [1])
+        #expect(model.hasMorePages)
+        #expect(!model.isLoadingNextPage)
+    }
+
+    @Test("every page is requested in the content language", arguments: MovieContentLocale.allCases)
+    func searchUsesContentLocale(locale: MovieContentLocale) async {
+        let search = ControlledSearchMoviesUseCase()
+        let sut = SearchViewModel(
+            searchMovies: search,
+            searchHistory: SearchHistoryStub(),
+            contentLocale: locale
+        )
+        await showFirstPage(in: sut, search: search, totalPages: 2)
+
+        let paginationTask = Task { await sut.loadNextPage() }
+        await search.waitUntilStarted(query: "first", page: 2)
+        await search.complete(
+            query: "first",
+            page: 2,
+            with: .success(snapshot(query: "first", movieID: 2, page: 2, totalPages: 2))
+        )
+        await paginationTask.value
+
+        #expect(await search.requestedLocales == [locale, locale])
+    }
+
+    private func showFirstPage(
+        in sut: SearchViewModel,
+        search: ControlledSearchMoviesUseCase,
+        totalPages: Int = 1
+    ) async {
+        sut.selectHistoryItem("first")
+        await search.waitUntilStarted(query: "first", page: 1)
+        await search.complete(
+            query: "first",
+            page: 1,
+            with: .success(snapshot(query: "first", movieID: 1, totalPages: totalPages))
+        )
+        await waitUntil {
+            if case .results = sut.state { return true }
+            return false
+        }
+    }
+
     private func snapshot(
         query: String,
         movieID: Int,
@@ -132,8 +230,10 @@ struct SearchViewModelTests {
 }
 
 private struct SearchHistoryStub: SearchHistoryUseCase {
+    var history: [String] = []
+
     func getHistory() -> [String] {
-        []
+        history
     }
 
     func clear() {}
@@ -149,8 +249,14 @@ private actor ControlledSearchMoviesUseCase: SearchMoviesUseCase {
         Request: CheckedContinuation<SearchSnapshot, Error>
     ] = [:]
     private var started: Set<Request> = []
+    private(set) var requestedLocales: [MovieContentLocale] = []
 
-    func execute(query: String, page: Int) async throws -> SearchSnapshot {
+    func execute(
+        query: String,
+        page: Int,
+        contentLocale: MovieContentLocale
+    ) async throws -> SearchSnapshot {
+        requestedLocales.append(contentLocale)
         let request = Request(query: query, page: page)
         started.insert(request)
         return try await withCheckedThrowingContinuation { continuation in

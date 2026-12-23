@@ -10,5 +10,9 @@ protocol MovieRepository: Sendable {
     ) async throws -> CacheResult<Movie>
     func getSimilarMovies(id: Int, page: Int, policy: CachePolicy) async throws -> CacheResult<MoviePage>
     func getCredits(id: Int, policy: CachePolicy) async throws -> CacheResult<Credits>
-    func searchMovies(query: String, page: Int) async throws -> MoviePage
+    func searchMovies(
+        query: String,
+        page: Int,
+        contentLocale: MovieContentLocale
+    ) async throws -> MoviePage
 }

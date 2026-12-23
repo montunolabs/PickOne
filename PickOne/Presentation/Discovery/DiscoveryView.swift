@@ -88,8 +88,8 @@ struct DiscoveryView: View {
             viewerStateDidChange: viewerStateDidChange,
             eligibilityDidChange: eligibilityDidChange
         )
-        return MovieDetailView(
-            model: dependencies.makeViewModel(movieID: movieID),
+        return MovieDetailDestination(
+            movieID: movieID,
             imagePipeline: imagePipeline,
             navigationDependencies: dependencies
         )

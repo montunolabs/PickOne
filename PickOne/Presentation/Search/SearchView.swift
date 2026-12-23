@@ -62,7 +62,7 @@ struct SearchView: View {
                 prompt: String(localized: "Movie titles")
             )
             .onAppear {
-                model.loadHistory()
+                model.handleAppear()
             }
         }
     }
@@ -147,8 +147,8 @@ struct SearchView: View {
             viewerStateDidChange: viewerStateDidChange,
             eligibilityDidChange: eligibilityDidChange
         )
-        return MovieDetailView(
-            model: dependencies.makeViewModel(movieID: movieID),
+        return MovieDetailDestination(
+            movieID: movieID,
             imagePipeline: imagePipeline,
             navigationDependencies: dependencies
         )

@@ -210,7 +210,11 @@ private actor MockMovieRepository: MovieRepository {
         fatalError("Unused in test")
     }
 
-    func searchMovies(query: String, page: Int) async throws -> MoviePage {
+    func searchMovies(
+        query: String,
+        page: Int,
+        contentLocale _: MovieContentLocale
+    ) async throws -> MoviePage {
         fatalError("Unused in test")
     }
 }

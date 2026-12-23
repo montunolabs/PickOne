@@ -313,7 +313,11 @@ private actor InputAssemblyMovieRepository: MovieRepository {
         throw InputAssemblyTestError.failed
     }
 
-    func searchMovies(query _: String, page _: Int) async throws -> MoviePage {
+    func searchMovies(
+        query _: String,
+        page _: Int,
+        contentLocale _: MovieContentLocale
+    ) async throws -> MoviePage {
         throw InputAssemblyTestError.failed
     }
 }

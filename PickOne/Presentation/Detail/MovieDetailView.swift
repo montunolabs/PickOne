@@ -405,8 +405,8 @@ private struct SimilarMoviesSection: View {
                 LazyHStack(spacing: 12) {
                     ForEach(movies) { movie in
                         NavigationLink {
-                            MovieDetailView(
-                                model: navigationDependencies.makeViewModel(movieID: movie.id),
+                            MovieDetailDestination(
+                                movieID: movie.id,
                                 imagePipeline: pipeline,
                                 navigationDependencies: navigationDependencies
                             )

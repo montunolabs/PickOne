@@ -104,8 +104,8 @@ struct WatchlistView: View {
         ).refreshingProjection {
             await model.load()
         }
-        return MovieDetailView(
-            model: dependencies.makeViewModel(movieID: movieID),
+        return MovieDetailDestination(
+            movieID: movieID,
             imagePipeline: imagePipeline,
             navigationDependencies: dependencies
         )

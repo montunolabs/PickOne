@@ -262,8 +262,8 @@ private struct RecommendationCard: View {
                     viewerStateDidChange: { _ in },
                     eligibilityDidChange: { _ in }
                 )
-                MovieDetailView(
-                    model: dependencies.makeViewModel(movieID: item.id),
+                MovieDetailDestination(
+                    movieID: item.id,
                     imagePipeline: imagePipeline,
                     navigationDependencies: dependencies
                 )

@@ -88,8 +88,16 @@ extension DefaultMovieRepository: MovieRepository {
         return CacheResult(value: fresh, isStale: false)
     }
 
-    func searchMovies(query: String, page: Int) async throws -> MoviePage {
-        let response = try await client.searchMovies(query: query, page: page)
+    func searchMovies(
+        query: String,
+        page: Int,
+        contentLocale: MovieContentLocale
+    ) async throws -> MoviePage {
+        let response = try await client.searchMovies(
+            query: query,
+            page: page,
+            contentLocale: contentLocale
+        )
         return MoviePage(
             page: response.page,
             totalPages: response.totalPages,

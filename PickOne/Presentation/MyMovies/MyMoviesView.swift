@@ -37,10 +37,8 @@ struct MyMoviesView: View {
             case let .loaded(items):
                 List(items) { item in
                     NavigationLink {
-                        MovieDetailView(
-                            model: movieDetailDependencies.makeViewModel(
-                                movieID: item.id
-                            ),
+                        MovieDetailDestination(
+                            movieID: item.id,
                             imagePipeline: imagePipeline,
                             navigationDependencies: movieDetailDependencies
                         )

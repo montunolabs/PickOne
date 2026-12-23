@@ -107,7 +107,7 @@ final class AppContainer {
         getViewerMovieState = useCases.getViewerMovieState
         updateViewerMovieState = useCases.updateViewerMovieState
         updateHomeViewerMovieState = homeViewerMovieStateUpdateUseCase
-        searchMovies = useCases.searchMovies
+        searchMovies = Self.makeSearchMovies(useCases: useCases)
         searchHistory = useCases.searchHistory
         getChatRecommendations = useCases.getChatRecommendations
         threeForTonight = homeUseCase
@@ -130,7 +130,7 @@ final class AppContainer {
             }
         )
         searchViewModel = SearchViewModel(
-            searchMovies: useCases.searchMovies,
+            searchMovies: searchMovies,
             searchHistory: useCases.searchHistory
         )
         recommendationViewModel = RecommendationViewModel(
@@ -228,6 +228,10 @@ private extension AppContainer {
         let getViewerStateRecoveryNotice: GetViewerStateRecoveryNotice
         let resetUnrecoverableViewerState: ResetUnrecoverableViewerState
         let resolveCalibrationCatalog: ResolveCalibrationCatalog
+    }
+
+    static func makeSearchMovies(useCases: UseCases) -> any SearchMoviesUseCase {
+        AppConfiguration.isUITesting ? UITestingSearchMoviesUseCase() : useCases.searchMovies
     }
 
     static func makeViewerProfileModel(useCases: UseCases) -> ViewerProfileViewModel {

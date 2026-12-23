@@ -77,7 +77,11 @@ private struct MockMovieRepository: MovieRepository {
         CacheResult(value: TestFixtures.credits, isStale: false)
     }
 
-    func searchMovies(query: String, page: Int) async throws -> MoviePage {
+    func searchMovies(
+        query: String,
+        page: Int,
+        contentLocale _: MovieContentLocale
+    ) async throws -> MoviePage {
         TestFixtures.page
     }
 }

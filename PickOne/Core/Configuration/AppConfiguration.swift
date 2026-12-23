@@ -50,6 +50,9 @@ struct AppConfiguration {
     static let holdsHomePickNoticeForUITests = isUITesting && ProcessInfo.processInfo.arguments.contains(
         "-ui-testing-hold-home-pick-notice"
     )
+    /// Outlasts every step of a UI journey on a slow CI runner, where more than
+    /// 20 seconds can pass between a Pick and the last check of its notice.
+    static let heldHomeNoticeDuration: Duration = .seconds(90)
     static let usesReducedHomeAccessibilityForUITests = isUITesting && ProcessInfo.processInfo.arguments.contains(
         "-ui-testing-home-reduced-accessibility"
     )

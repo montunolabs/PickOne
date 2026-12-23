@@ -151,12 +151,18 @@ extension ThreeForTonightCoordinator {
         let stageStartedAt = clock.now()
         RecommendationDiagnosticsContext.operation?.beginRecallStage(stage.kind)
         do {
-            let batch = try await inputAssembler.recallAndEnrich(
+            var batch = try await inputAssembler.recallAndEnrich(
                 pages: stage.pageRange,
                 prepared: prepared,
                 excludingMovieIDs: excludedMovieIDs,
                 alreadyRecalledMovieIDs: recalledMovieIDs
             )
+            if stage.kind == .normal {
+                batch = try await batch.adding(inputAssembler.recallWatchlist(
+                    prepared: prepared,
+                    excludingMovieIDs: excludedMovieIDs.union(batch.recalledMovieIDs)
+                ))
+            }
             recordCompletedRecallStage(
                 stage.kind,
                 startedAt: stageStartedAt,

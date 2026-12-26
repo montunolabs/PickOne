@@ -72,7 +72,8 @@ struct DiscoveryView: View {
         [
             GridItem(
                 .adaptive(minimum: min(minimumCardWidth, 180), maximum: 180),
-                spacing: 12
+                spacing: 12,
+                alignment: .top
             ),
         ]
     }

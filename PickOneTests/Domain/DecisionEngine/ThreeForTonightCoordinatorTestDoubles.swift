@@ -379,7 +379,11 @@ actor CoordinatorMovieRepository: MovieRepository {
         try getMovieDetail(id: id, policy: policy)
     }
 
-    func getTopRated(page _: Int, policy _: CachePolicy) throws -> CacheResult<MoviePage> {
+    func getTopRated(
+        page _: Int,
+        contentLocale _: MovieContentLocale,
+        policy _: CachePolicy
+    ) throws -> CacheResult<MoviePage> {
         throw error
     }
 

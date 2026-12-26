@@ -25,6 +25,24 @@ struct DiscoveryViewModelTests {
         #expect(data.movies[0].title == "Movie A")
     }
 
+    @Test("Every page is requested in the app language")
+    func requestsPagesInContentLocale() async throws {
+        let useCase = MockGetDiscoveryFeedUseCase(results: [
+            .success(CacheResult(value: TestFixtures.snapshotPage1, isStale: false)),
+            .success(CacheResult(value: TestFixtures.snapshotPage2, isStale: false)),
+        ])
+        let sut = DiscoveryViewModel(getDiscoveryFeed: useCase, contentLocale: .spanish)
+
+        await sut.loadInitial()
+        guard case let .loaded(initial) = sut.state else {
+            Issue.record("Expected loaded state")
+            return
+        }
+        try await sut.loadNextPageIfNeeded(current: #require(initial.movies.last))
+
+        #expect(await useCase.contentLocales == [.spanish, .spanish])
+    }
+
     @Test("loadInitial error sets error state")
     func loadInitialErrorSetsErrorState() async {
         let useCase = MockGetDiscoveryFeedUseCase(results: [
@@ -72,12 +90,18 @@ struct DiscoveryViewModelTests {
 private actor MockGetDiscoveryFeedUseCase: GetDiscoveryFeedUseCase {
     private let results: [Result<CacheResult<DiscoverySnapshot>, Error>]
     private var callIndex = 0
+    private(set) var contentLocales: [MovieContentLocale] = []
 
     init(results: [Result<CacheResult<DiscoverySnapshot>, Error>]) {
         self.results = results
     }
 
-    func execute(page: Int, policy: CachePolicy) async throws -> CacheResult<DiscoverySnapshot> {
+    func execute(
+        page: Int,
+        contentLocale: MovieContentLocale,
+        policy: CachePolicy
+    ) async throws -> CacheResult<DiscoverySnapshot> {
+        contentLocales.append(contentLocale)
         defer { callIndex += 1 }
         return try results[callIndex].get()
     }

@@ -10,7 +10,7 @@ final class PickOneSmokeTests: XCTestCase {
     func testMilestone7EndToEndFlow() {
         let app = launchReadyApp()
 
-        let tabs = ["Home", "Search", "Watchlist", "Settings"]
+        let tabs = ["Home", "Search", "Discover", "Watchlist", "Settings"]
 
         for tab in tabs {
             let button = app.tabBars.buttons[tab]
@@ -20,7 +20,6 @@ final class PickOneSmokeTests: XCTestCase {
         }
 
         XCTAssertFalse(app.tabBars.buttons["Ask"].exists, "Ask should not be exposed as a tab")
-        XCTAssertFalse(app.tabBars.buttons["Discover"].exists, "Discover is out of the v1.0 scope")
 
         verifyHomeQuickFeedback(in: app)
         verifyFeedbackSurfaces(in: app)
@@ -57,6 +56,28 @@ final class PickOneSmokeTests: XCTestCase {
         XCTAssertTrue(
             result.waitForExistence(timeout: 15),
             "Search results were lost after returning from Movie Detail"
+        )
+    }
+
+    @MainActor
+    func testDiscoverKeepsMovieDetailAcrossTabs() {
+        let app = launchReadyApp()
+        app.tabBars.buttons["Discover"].tap()
+        XCTAssertTrue(app.navigationBars["Discover"].waitForExistence(timeout: 15))
+        let movie = app.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "Replacement Movie")
+        ).firstMatch
+        XCTAssertTrue(movie.waitForExistence(timeout: 15))
+        movie.tap()
+        XCTAssertTrue(app.navigationBars["Details"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Replacement Movie"].waitForExistence(timeout: 15))
+
+        app.tabBars.buttons["Watchlist"].tap()
+        XCTAssertTrue(app.navigationBars["Watchlist"].waitForExistence(timeout: 15))
+        app.tabBars.buttons["Discover"].tap()
+        XCTAssertTrue(
+            app.staticTexts["Replacement Movie"].waitForExistence(timeout: 15),
+            "Movie Detail did not survive a tab change"
         )
     }
 

@@ -29,11 +29,11 @@ App Store.
 
 **In:** iPhone; movies; Spain availability; English and Spanish; onboarding,
 Home with three recommendations, Pick, per-card feedback, Movie Detail,
-Search, Watchlist, My movies, Settings; a "watch on <service>" handoff after a Pick;
+Search, Discover, Watchlist, My movies, Settings; a "watch on <service>" handoff after a Pick;
 release assets, privacy policy, Archive, and TestFlight.
 
 **Out (deferred, not rejected):** iPad support and its M9 quality bar; the
-Detail visual redesign; M9 Home PR4's acceptance matrix; the Discover tab;
+Detail visual redesign; M9 Home PR4's acceptance matrix;
 Similar movies on Movie Detail; Pilot insights outside
 Debug builds; TV series; any LLM, backend, account, or remote
 analytics; further persistence hardening.
@@ -45,8 +45,8 @@ decision instead of the original acceptance matrix.
 
 1. Green baseline on the current Xcode: UI journeys, simulator names in
    `Makefile` and CI, the release-year inconsistency, UI smoke in the PR gate.
-2. Scope cut: iPhone-only target, four tabs, Similar movies hidden, Pilot
-   insights Debug-only.
+2. Scope cut: iPhone-only target, Similar movies hidden, Pilot insights
+   Debug-only. The Discover tab was cut here and restored on `2026-12-26`.
 3. Complete English/Spanish localization.
 4. "Watch on <service>" handoff after Pick.
 5. Product Owner check on their own iPhone of the merged steps 1–4. Release

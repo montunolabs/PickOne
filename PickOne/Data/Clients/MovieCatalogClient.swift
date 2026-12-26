@@ -1,7 +1,7 @@
 import Foundation
 
 protocol MovieCatalogClient: Sendable {
-    func getTopRated(page: Int) async throws -> MovieListResponseDTO
+    func getTopRated(page: Int, contentLocale: MovieContentLocale) async throws -> MovieListResponseDTO
     func getMovieDetail(id: Int) async throws -> MovieDetailDTO
     func getMovieDetail(id: Int, contentLocale: MovieContentLocale) async throws -> MovieDetailDTO
     func getSimilarMovies(id: Int, page: Int) async throws -> MovieListResponseDTO
@@ -49,11 +49,11 @@ final class TMDBMovieCatalogClient {
 }
 
 extension TMDBMovieCatalogClient: MovieCatalogClient {
-    func getTopRated(page: Int) async throws -> MovieListResponseDTO {
+    func getTopRated(page: Int, contentLocale: MovieContentLocale) async throws -> MovieListResponseDTO {
         try await httpClient.request(
             endpoint: Endpoint.topRated.path,
             method: .get,
-            parameters: buildParameters(page: page),
+            parameters: buildParameters(page: page, language: contentLocale.rawValue),
             headers: authHeaders,
             timeout: nil,
             body: nil

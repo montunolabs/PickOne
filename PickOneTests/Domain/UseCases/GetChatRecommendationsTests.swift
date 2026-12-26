@@ -180,7 +180,11 @@ private actor MockMovieRepository: MovieRepository {
         self.movieDetails = movieDetails
     }
 
-    func getTopRated(page: Int, policy: CachePolicy) async throws -> CacheResult<MoviePage> {
+    func getTopRated(
+        page: Int,
+        contentLocale _: MovieContentLocale,
+        policy: CachePolicy
+    ) async throws -> CacheResult<MoviePage> {
         fatalError("Unused in test")
     }
 

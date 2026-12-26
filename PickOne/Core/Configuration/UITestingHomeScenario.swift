@@ -252,6 +252,32 @@ struct UITestingSearchMoviesUseCase: SearchMoviesUseCase {
     }
 }
 
+struct UITestingDiscoveryFeedUseCase: GetDiscoveryFeedUseCase {
+    func execute(
+        page: Int,
+        contentLocale _: MovieContentLocale,
+        policy _: CachePolicy
+    ) async throws -> CacheResult<DiscoverySnapshot> {
+        CacheResult(
+            value: DiscoverySnapshot(
+                movies: [
+                    MovieSummary(
+                        id: 202,
+                        title: "Replacement Movie",
+                        posterPath: nil,
+                        releaseYear: 2023,
+                        rating: 7.5
+                    ),
+                ],
+                currentPage: page,
+                hasMorePages: false,
+                asOf: Date(timeIntervalSince1970: 1_700_000_000)
+            ),
+            isStale: false
+        )
+    }
+}
+
 struct UITestingMovieDetailUseCase: GetMovieDetailUseCase {
     func execute(
         id: Int,

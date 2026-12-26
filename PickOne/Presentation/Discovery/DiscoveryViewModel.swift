@@ -12,11 +12,16 @@ enum DiscoveryViewState: Equatable {
 @Observable
 final class DiscoveryViewModel {
     private let getDiscoveryFeed: GetDiscoveryFeedUseCase
+    private let contentLocale: MovieContentLocale
 
     var state: DiscoveryViewState = .idle
 
-    init(getDiscoveryFeed: GetDiscoveryFeedUseCase) {
+    init(
+        getDiscoveryFeed: GetDiscoveryFeedUseCase,
+        contentLocale: MovieContentLocale = MovieContentLocale(effectiveLocale: .current)
+    ) {
         self.getDiscoveryFeed = getDiscoveryFeed
+        self.contentLocale = contentLocale
     }
 
     func loadInitial() async {
@@ -43,10 +48,14 @@ final class DiscoveryViewModel {
 
     private func loadPage(_ page: Int, shouldAppend: Bool) async {
         do {
-            let cached = try await getDiscoveryFeed.execute(page: page, policy: .returnCacheElseLoad)
+            let cached = try await getDiscoveryFeed.execute(
+                page: page, contentLocale: contentLocale, policy: .returnCacheElseLoad
+            )
             apply(snapshot: cached.value, shouldAppend: shouldAppend)
             if cached.isStale {
-                let refreshed = try await getDiscoveryFeed.execute(page: page, policy: .refresh)
+                let refreshed = try await getDiscoveryFeed.execute(
+                    page: page, contentLocale: contentLocale, policy: .refresh
+                )
                 apply(snapshot: refreshed.value, shouldAppend: shouldAppend)
             }
         } catch {

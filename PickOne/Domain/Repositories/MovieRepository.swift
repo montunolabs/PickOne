@@ -1,7 +1,11 @@
 import Foundation
 
 protocol MovieRepository: Sendable {
-    func getTopRated(page: Int, policy: CachePolicy) async throws -> CacheResult<MoviePage>
+    func getTopRated(
+        page: Int,
+        contentLocale: MovieContentLocale,
+        policy: CachePolicy
+    ) async throws -> CacheResult<MoviePage>
     func getMovieDetail(id: Int, policy: CachePolicy) async throws -> CacheResult<Movie>
     func getMovieDetail(
         id: Int,

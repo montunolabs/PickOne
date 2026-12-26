@@ -23,16 +23,16 @@ struct DiscoveryView: View {
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     case let .error(errorMessage):
                         EmptyStateView(
-                            title: "Couldn't load movies",
+                            title: String(localized: "Couldn't load movies"),
                             message: errorMessage,
-                            actionTitle: "Retry",
+                            actionTitle: String(localized: "Retry"),
                             action: { Task { await model.loadInitial() } }
                         )
                     case let .loaded(data) where data.movies.isEmpty:
                         EmptyStateView(
-                            title: "No movies yet",
-                            message: "Try again in a moment.",
-                            actionTitle: "Reload",
+                            title: String(localized: "No movies yet"),
+                            message: String(localized: "Try again in a moment."),
+                            actionTitle: String(localized: "Reload"),
                             action: { Task { await model.loadInitial() } }
                         )
                     case let .loaded(data):
@@ -58,12 +58,11 @@ struct DiscoveryView: View {
                         }
                 }
             }
-            .navigationTitle("PickOne")
+            .navigationTitle("Discover")
             .navigationDestination(for: DiscoveryRoute.self) { route in
                 movieDetail(movieID: route.movieID)
             }
             .task {
-                guard !AppConfiguration.isUITesting else { return }
                 await model.loadInitial()
             }
         }

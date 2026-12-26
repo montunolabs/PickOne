@@ -20,12 +20,14 @@ struct DecisionCycleIdentity: Equatable, Sendable {
     let region: ViewingRegion
     let selectedProviderIDs: [Int]
     let reactions: [DecisionIdentityReaction]
+    let releaseWindow: ReleaseWindow
     let viewingContext: DecisionViewingContext
 
     init(
         engineModelVersion: DecisionEngineModelVersion,
         profile: ViewerProfile,
         reactions currentReactions: [Int: MovieReaction],
+        releaseWindow: ReleaseWindow = .anyTime,
         viewingContext: DecisionViewingContext = .milestone6DefaultV1
     ) {
         self.engineModelVersion = engineModelVersion
@@ -41,6 +43,7 @@ struct DecisionCycleIdentity: Equatable, Sendable {
                 )
             }
             .sorted { $0.movieID < $1.movieID }
+        self.releaseWindow = releaseWindow
         self.viewingContext = viewingContext
     }
 

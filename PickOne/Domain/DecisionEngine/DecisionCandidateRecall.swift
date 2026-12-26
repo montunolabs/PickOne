@@ -3,8 +3,13 @@ import Foundation
 struct DecisionCandidateContext: Equatable, Sendable {
     let region: ViewingRegion
     let selectedProviderIDs: [Int]
+    let releaseCutoff: ReleaseCutoff?
 
-    init?(region: ViewingRegion, selectedProviderIDs: [Int]) {
+    init?(
+        region: ViewingRegion,
+        selectedProviderIDs: [Int],
+        releaseCutoff: ReleaseCutoff? = nil
+    ) {
         let normalizedProviderIDs = Array(Set(selectedProviderIDs)).sorted()
         let allowlistedProviderIDs = Set(
             PilotStreamingService.allowlist.map(\.providerID)
@@ -19,6 +24,7 @@ struct DecisionCandidateContext: Equatable, Sendable {
 
         self.region = region
         self.selectedProviderIDs = normalizedProviderIDs
+        self.releaseCutoff = releaseCutoff
     }
 }
 

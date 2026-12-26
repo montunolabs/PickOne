@@ -30,6 +30,21 @@ struct DecisionSetRepositoryTests {
         #expect(signature.rawValue == "9e12e6ef19d6cfcdc5ceccc9121d0b83512aae33417d32607e058cedde596f28")
     }
 
+    @Test("each release window has its own signature")
+    func releaseWindowChangesSignature() throws {
+        let signer = StableDecisionCycleSigner()
+        let signatures = try ReleaseWindow.allCases.map { window in
+            try signer.signature(for: DecisionCycleIdentity(
+                engineModelVersion: .p1Model,
+                profile: profile(services: [.netflix], reactions: [:]),
+                reactions: [:],
+                releaseWindow: window
+            )).rawValue
+        }
+
+        #expect(Set(signatures).count == ReleaseWindow.allCases.count)
+    }
+
     @Test("every immutable cycle input changes the signature")
     func cycleResetInputs() throws {
         let signer = StableDecisionCycleSigner()

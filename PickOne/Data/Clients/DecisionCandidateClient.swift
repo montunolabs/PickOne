@@ -36,7 +36,7 @@ extension TMDBDecisionCandidateClient: DecisionCandidateClient {
         page: Int,
         context: DecisionCandidateContext
     ) -> [String: String] {
-        [
+        var parameters = [
             "include_adult": "false",
             "include_video": "false",
             "language": "es-ES",
@@ -52,5 +52,11 @@ extension TMDBDecisionCandidateClient: DecisionCandidateClient {
                 .map(String.init)
                 .joined(separator: "|"),
         ]
+        if let cutoff = context.releaseCutoff {
+            parameters["primary_release_date.gte"] = String(
+                format: "%04d-%02d-%02d", cutoff.year, cutoff.month, cutoff.day
+            )
+        }
+        return parameters
     }
 }

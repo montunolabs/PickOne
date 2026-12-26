@@ -42,6 +42,7 @@ final class AppContainer {
     // MARK: - ViewModels
 
     let discoveryViewModel: DiscoveryViewModel
+    let releaseWindowViewModel: ReleaseWindowViewModel
     let watchlistViewModel: WatchlistViewModel
     let searchViewModel: SearchViewModel
     let recommendationViewModel: RecommendationViewModel
@@ -115,9 +116,8 @@ final class AppContainer {
         getViewerStateRecoveryNotice = useCases.getViewerStateRecoveryNotice
         resetUnrecoverableViewerState = useCases.resetUnrecoverableViewerState
         resolveCalibrationCatalog = useCases.resolveCalibrationCatalog
-        discoveryViewModel = DiscoveryViewModel(
-            getDiscoveryFeed: getDiscoveryFeed
-        )
+        releaseWindowViewModel = ReleaseWindowViewModel(repository: repositories.releaseWindow)
+        discoveryViewModel = DiscoveryViewModel(getDiscoveryFeed: getDiscoveryFeed)
         let homeDecisionViewModel = Self.makeHomeDecisionModel(
             useCases: useCases, homeUseCase: homeUseCase, viewingDecisions: viewingDecisions
         )
@@ -201,6 +201,7 @@ private extension AppContainer {
         let viewerProfile: LocalViewerProfileRepositoryAdapter
         let watchlist: LocalViewerStateWatchlistAdapter
         let searchHistory: DefaultSearchHistoryRepository
+        let releaseWindow: UserDefaultsReleaseWindowRepository
         let recommendation: StubRecommendationRepository
         let decisionCandidate: DefaultDecisionCandidateRepository
         let decisionSet: DefaultDecisionSetRepository
@@ -382,6 +383,9 @@ private extension AppContainer {
                 repository: viewerState
             ),
             searchHistory: DefaultSearchHistoryRepository(localStore: localStore),
+            releaseWindow: UserDefaultsReleaseWindowRepository(
+                suiteName: AppConfiguration.isUITesting ? "PickOne.UITesting.ReleaseWindow" : nil
+            ),
             recommendation: StubRecommendationRepository(),
             decisionCandidate: DefaultDecisionCandidateRepository(
                 client: TMDBDecisionCandidateClient(
@@ -484,6 +488,7 @@ private extension AppContainer {
             threeForTonight: ThreeForTonightCoordinator(
                 viewerProfileRepository: repositories.viewerProfile,
                 viewerMovieStateRepository: repositories.viewerState,
+                releaseWindowRepository: repositories.releaseWindow,
                 decisionSetRepository: repositories.decisionSet,
                 inputAssembler: inputAssembler,
                 movieRepository: repositories.movie,

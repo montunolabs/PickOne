@@ -170,6 +170,12 @@ enum ThreeForTonightSnapshotFactory {
             if trustedState.recommendationExcludedMovieIDs.contains(movieID) {
                 return movieID
             }
+            guard trustedState.acceptsRelease(
+                ofMovieID: movieID,
+                releaseYear: recommendation.display.releaseYear
+            ) else {
+                return movieID
+            }
             if recommendation.evidence.requiresAnchorRepair(
                 reactions: trustedState.reactions
             ) {

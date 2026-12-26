@@ -18,7 +18,9 @@ struct StableDecisionCycleSigner: DecisionCycleSigning, Sendable {
                         reaction: $0.reaction.rawValue
                     )
                 },
-            viewingContext: identity.viewingContext.rawValue
+            viewingContext: identity.viewingContext.rawValue,
+            releaseWindow: identity.releaseWindow == .anyTime
+                ? nil : identity.releaseWindow.rawValue
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
@@ -40,6 +42,8 @@ private struct DecisionCycleIdentityV1DTO: Encodable {
     let selectedProviderIDs: [Int]
     let reactions: [DecisionIdentityReactionV1DTO]
     let viewingContext: String
+    /// Omitted for `.anyTime`, which keeps signatures from before the setting.
+    let releaseWindow: String?
 }
 
 private struct DecisionIdentityReactionV1DTO: Encodable {

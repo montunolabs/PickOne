@@ -624,6 +624,13 @@ unwatched Watchlist movie, whatever its popularity. A saved movie competes under
 the same eligibility, credibility, and recent-suppression rules as any other;
 saving it does not guarantee a place in the set.
 
+Home recommends only movies released within the viewer's release window. Settings
+offers the last 2, 5, or 10 years, or any date; the default is the last 2 years.
+A saved, unwatched Watchlist movie competes whatever its release date, because
+saving it is an explicit choice. A movie without a known release year is not
+recommended while a window applies. Changing the window regenerates Home and
+keeps its history; it does not affect Search, Discover, or the Watchlist.
+
 TMDB Discover may generate candidates, but it is not final availability proof.
 Before a movie becomes eligible, its movie-level provider response must contain
 an allowlisted selected provider under the active region's `flatrate` entries.

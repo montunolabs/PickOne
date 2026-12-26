@@ -1,3 +1,5 @@
+import Foundation
+
 enum TrustedDecisionStateLoadError: Error, Equatable, Sendable {
     case profileUnavailable
     case viewerStateUnavailable
@@ -7,6 +9,20 @@ enum TrustedDecisionStateLoadError: Error, Equatable, Sendable {
 struct TrustedDecisionState: Equatable, Sendable {
     let profile: ViewerProfile
     let viewerMovieState: ViewerMovieStateSnapshot
+    let releaseWindow: ReleaseWindow
+    let releaseCutoff: ReleaseCutoff?
+
+    init(
+        profile: ViewerProfile,
+        viewerMovieState: ViewerMovieStateSnapshot,
+        releaseWindow: ReleaseWindow = .anyTime,
+        asOf date: Date = Date()
+    ) {
+        self.profile = profile
+        self.viewerMovieState = viewerMovieState
+        self.releaseWindow = releaseWindow
+        releaseCutoff = releaseWindow.cutoff(asOf: date)
+    }
 
     var snapshotID: ViewerStateSnapshotID {
         viewerMovieState.id
@@ -29,6 +45,13 @@ struct TrustedDecisionState: Equatable, Sendable {
     var savedUnwatchedMovieIDs: Set<Int> {
         Set(ViewerMovieStateProjections.watchlist(from: viewerMovieState).map(\.movieID))
     }
+
+    /// Saving a movie is an explicit choice, so the release window never hides it.
+    func acceptsRelease(ofMovieID movieID: Int, releaseYear: Int?) -> Bool {
+        guard let releaseCutoff else { return true }
+        return releaseCutoff.allows(releaseYear: releaseYear)
+            || savedUnwatchedMovieIDs.contains(movieID)
+    }
 }
 
 protocol TrustedDecisionStateLoading: Sendable {
@@ -39,13 +62,19 @@ protocol TrustedDecisionStateLoading: Sendable {
 struct LoadTrustedDecisionState: TrustedDecisionStateLoading, Sendable {
     private let viewerProfileRepository: any ViewerProfileRepository
     private let viewerMovieStateRepository: any ViewerMovieStateRepository
+    private let releaseWindowRepository: (any ReleaseWindowRepository)?
+    private let clock: any DecisionSetClock
 
     init(
         viewerProfileRepository: any ViewerProfileRepository,
-        viewerMovieStateRepository: any ViewerMovieStateRepository
+        viewerMovieStateRepository: any ViewerMovieStateRepository,
+        releaseWindowRepository: (any ReleaseWindowRepository)? = nil,
+        clock: any DecisionSetClock = SystemDecisionSetClock()
     ) {
         self.viewerProfileRepository = viewerProfileRepository
         self.viewerMovieStateRepository = viewerMovieStateRepository
+        self.releaseWindowRepository = releaseWindowRepository
+        self.clock = clock
     }
 
     func load() async throws -> TrustedDecisionState {
@@ -59,7 +88,9 @@ struct LoadTrustedDecisionState: TrustedDecisionStateLoading, Sendable {
         }
         return TrustedDecisionState(
             profile: profile,
-            viewerMovieState: snapshotAfter
+            viewerMovieState: snapshotAfter,
+            releaseWindow: releaseWindowRepository?.releaseWindow() ?? .anyTime,
+            asOf: clock.now()
         )
     }
 

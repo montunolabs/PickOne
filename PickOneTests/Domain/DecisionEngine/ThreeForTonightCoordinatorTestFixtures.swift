@@ -10,6 +10,7 @@ enum CoordinatorTestFixtures {
         movieRepository: CoordinatorMovieRepository = CoordinatorMovieRepository(),
         snapshotID: ViewerStateSnapshotID = CoordinatorViewerMovieStateRepository.defaultSnapshotID,
         viewerMovieStates: [ViewerMovieState] = [],
+        releaseWindowRepository: (any ReleaseWindowRepository)? = nil,
         clock: any DecisionSetClock = SystemDecisionSetClock(),
         diagnosticsSink: any RecommendationGenerationDiagnosticsSink =
             NoOpRecommendationDiagnosticsSink()
@@ -22,6 +23,7 @@ enum CoordinatorTestFixtures {
         return ThreeForTonightCoordinator(
             viewerProfileRepository: profileRepository,
             viewerMovieStateRepository: viewerMovieStateRepository,
+            releaseWindowRepository: releaseWindowRepository,
             decisionSetRepository: decisionSetRepository,
             inputAssembler: AssembleDecisionEngineInput(
                 candidateRepository: candidateRepository,
@@ -81,13 +83,17 @@ enum CoordinatorTestFixtures {
     }
 
     static func candidate(_ movieID: Int) throws -> DecisionCandidateSeed {
+        try candidate(movieID, releaseYear: 2024)
+    }
+
+    static func candidate(_ movieID: Int, releaseYear: Int?) throws -> DecisionCandidateSeed {
         guard let candidate = DecisionCandidateSeed(
             movieID: movieID,
             localizedTitle: "Movie \(movieID)",
             posterPath: nil,
             backdropPath: nil,
             genres: [DecisionGenre(id: 18, name: "Drama")],
-            releaseYear: 2024,
+            releaseYear: releaseYear,
             voteAverage: 8.5,
             voteCount: 20000
         ) else {

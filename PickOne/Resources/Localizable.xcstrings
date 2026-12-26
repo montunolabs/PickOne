@@ -307,6 +307,23 @@
         }
       }
     },
+    "Any date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any date"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier fecha"
+          }
+        }
+      }
+    },
     "Ask PickOne" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1441,6 +1458,23 @@
         }
       }
     },
+    "Home only recommends movies released in this period, plus the ones on your Watchlist." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home only recommends movies released in this period, plus the ones on your Watchlist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio solo recomienda películas estrenadas en este periodo, además de las que tengas en Mi lista."
+          }
+        }
+      }
+    },
     "Home recommendations" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1674,6 +1708,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sé breve: basta con un estado de ánimo, un género, un ritmo, una década o una película de referencia."
+          }
+        }
+      }
+    },
+    "Last 2 years" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 2 years"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimos 2 años"
+          }
+        }
+      }
+    },
+    "Last 5 years" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 5 years"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimos 5 años"
+          }
+        }
+      }
+    },
+    "Last 10 years" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 10 years"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimos 10 años"
           }
         }
       }
@@ -2850,6 +2935,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registra tu elección sin marcar la película como vista."
+          }
+        }
+      }
+    },
+    "Release date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release date"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha de estreno"
           }
         }
       }

@@ -297,7 +297,11 @@ private actor InputAssemblyMovieRepository: MovieRepository {
         try await getMovieDetail(id: id, policy: policy)
     }
 
-    func getTopRated(page _: Int, policy _: CachePolicy) async throws -> CacheResult<MoviePage> {
+    func getTopRated(
+        page _: Int,
+        contentLocale _: MovieContentLocale,
+        policy _: CachePolicy
+    ) async throws -> CacheResult<MoviePage> {
         throw InputAssemblyTestError.failed
     }
 

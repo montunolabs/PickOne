@@ -746,6 +746,23 @@
         }
       }
     },
+    "Couldn't load movies" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load movies"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar las películas"
+          }
+        }
+      }
+    },
     "Couldn't load tonight's picks" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2986,6 +3003,23 @@
         }
       }
     },
+    "Reload" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reload"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recargar"
+          }
+        }
+      }
+    },
     "Retry" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3846,6 +3880,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reparto principal: %@"
+          }
+        }
+      }
+    },
+    "Try again in a moment." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again in a moment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a intentarlo en un momento."
           }
         }
       }

@@ -25,11 +25,11 @@ struct MovieRepositoryTests {
     @Test("Return cache when not expired")
     func returnsCachedValueWhenFresh() async throws {
         let (sut, client, cache) = makeSUT()
-        let key = CacheKey(rawValue: "discovery.topRated.page.1")
+        let key = CacheKey(rawValue: "discovery.topRated.es-ES.page.1")
         let cachedPage = MoviePage(page: 1, totalPages: 2, movies: [TestFixtures.movieSummaryA])
         await cache.seed(value: cachedPage, for: key, expiresAt: Date().addingTimeInterval(60))
 
-        let result = try await sut.getTopRated(page: 1, policy: .returnCacheElseLoad)
+        let result = try await sut.getTopRated(page: 1, contentLocale: .spanish, policy: .returnCacheElseLoad)
 
         #expect(result.value == cachedPage)
         #expect(result.isStale == false)
@@ -39,11 +39,11 @@ struct MovieRepositoryTests {
     @Test("Return stale cache and refresh in background")
     func returnsStaleCacheAndRefreshes() async throws {
         let (sut, client, cache) = makeSUT()
-        let key = CacheKey(rawValue: "discovery.topRated.page.1")
+        let key = CacheKey(rawValue: "discovery.topRated.es-ES.page.1")
         let cachedPage = MoviePage(page: 1, totalPages: 2, movies: [TestFixtures.movieSummaryA])
         await cache.seed(value: cachedPage, for: key, expiresAt: Date().addingTimeInterval(-10))
 
-        let result = try await sut.getTopRated(page: 1, policy: .returnCacheElseLoad)
+        let result = try await sut.getTopRated(page: 1, contentLocale: .spanish, policy: .returnCacheElseLoad)
 
         #expect(result.value == cachedPage)
         #expect(result.isStale == true)
@@ -58,15 +58,16 @@ struct MovieRepositoryTests {
     @Test("Refresh policy ignores cache")
     func refreshPolicyFetchesFromNetwork() async throws {
         let (sut, client, cache) = makeSUT()
-        let key = CacheKey(rawValue: "discovery.topRated.page.1")
+        let key = CacheKey(rawValue: "discovery.topRated.es-ES.page.1")
         let cachedPage = MoviePage(page: 1, totalPages: 2, movies: [TestFixtures.movieSummaryA])
         await cache.seed(value: cachedPage, for: key, expiresAt: Date().addingTimeInterval(60))
 
-        let result = try await sut.getTopRated(page: 1, policy: .refresh)
+        let result = try await sut.getTopRated(page: 1, contentLocale: .spanish, policy: .refresh)
 
         #expect(result.value == TestFixtures.topRatedPage)
         #expect(result.isStale == false)
         #expect(await client.topRatedCallCount == 1)
+        #expect(await client.topRatedContentLocales == [.spanish])
     }
 
     @Test("Deduplicates concurrent refresh requests")
@@ -74,8 +75,8 @@ struct MovieRepositoryTests {
         let (sut, client, _) = makeSUT()
         await client.setDelay(nanoseconds: 150_000_000)
 
-        async let first = sut.getTopRated(page: 1, policy: .refresh)
-        async let second = sut.getTopRated(page: 1, policy: .refresh)
+        async let first = sut.getTopRated(page: 1, contentLocale: .spanish, policy: .refresh)
+        async let second = sut.getTopRated(page: 1, contentLocale: .spanish, policy: .refresh)
 
         let result1 = try await first
         let result2 = try await second
@@ -218,6 +219,7 @@ private actor TestCacheStore: CacheStore {
 
 private actor MockMovieCatalogClient: MovieCatalogClient {
     private(set) var topRatedCallCount = 0
+    private(set) var topRatedContentLocales: [MovieContentLocale] = []
     private(set) var detailCallCount = 0
     private(set) var similarCallCount = 0
     private(set) var creditsCallCount = 0
@@ -238,8 +240,9 @@ private actor MockMovieCatalogClient: MovieCatalogClient {
         detailsUnavailable = true
     }
 
-    func getTopRated(page: Int) async throws -> MovieListResponseDTO {
+    func getTopRated(page: Int, contentLocale: MovieContentLocale) async throws -> MovieListResponseDTO {
         topRatedCallCount += 1
+        topRatedContentLocales.append(contentLocale)
         try await sleepIfNeeded()
         return TestFixtures.topRatedDTO
     }

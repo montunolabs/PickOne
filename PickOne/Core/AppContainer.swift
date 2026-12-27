@@ -97,7 +97,7 @@ final class AppContainer {
             }
         #endif
 
-        getDiscoveryFeed = useCases.getDiscoveryFeed
+        getDiscoveryFeed = Self.makeDiscoveryFeed(useCases: useCases)
         getMovieDetail = movieDetailUseCase
         checkMovieAvailability = availabilityUseCase
         preparePlaybackOptions = playbackOptionsUseCase
@@ -116,7 +116,7 @@ final class AppContainer {
         resetUnrecoverableViewerState = useCases.resetUnrecoverableViewerState
         resolveCalibrationCatalog = useCases.resolveCalibrationCatalog
         discoveryViewModel = DiscoveryViewModel(
-            getDiscoveryFeed: useCases.getDiscoveryFeed
+            getDiscoveryFeed: getDiscoveryFeed
         )
         let homeDecisionViewModel = Self.makeHomeDecisionModel(
             useCases: useCases, homeUseCase: homeUseCase, viewingDecisions: viewingDecisions
@@ -228,6 +228,10 @@ private extension AppContainer {
         let getViewerStateRecoveryNotice: GetViewerStateRecoveryNotice
         let resetUnrecoverableViewerState: ResetUnrecoverableViewerState
         let resolveCalibrationCatalog: ResolveCalibrationCatalog
+    }
+
+    static func makeDiscoveryFeed(useCases: UseCases) -> any GetDiscoveryFeedUseCase {
+        AppConfiguration.isUITesting ? UITestingDiscoveryFeedUseCase() : useCases.getDiscoveryFeed
     }
 
     static func makeSearchMovies(useCases: UseCases) -> any SearchMoviesUseCase {

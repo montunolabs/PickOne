@@ -10,7 +10,7 @@ struct GetDiscoveryFeedTests {
         let repository = MockMovieRepository(outcome: .success(isStale: false))
 
         let sut = GetDiscoveryFeed(repository: repository)
-        let result = try await sut.execute(page: 1, policy: .returnCacheElseLoad)
+        let result = try await sut.execute(page: 1, contentLocale: .spanish, policy: .returnCacheElseLoad)
 
         #expect(result.value.currentPage == 1)
         #expect(result.value.hasMorePages == true)
@@ -23,7 +23,7 @@ struct GetDiscoveryFeedTests {
         let repository = MockMovieRepository(outcome: .success(isStale: true))
 
         let sut = GetDiscoveryFeed(repository: repository)
-        let result = try await sut.execute(page: 1, policy: .returnCacheElseLoad)
+        let result = try await sut.execute(page: 1, contentLocale: .spanish, policy: .returnCacheElseLoad)
 
         #expect(result.isStale == true)
     }
@@ -35,7 +35,7 @@ struct GetDiscoveryFeedTests {
         let sut = GetDiscoveryFeed(repository: repository)
 
         await #expect(throws: TestError.self) {
-            _ = try await sut.execute(page: 1, policy: .returnCacheElseLoad)
+            _ = try await sut.execute(page: 1, contentLocale: .spanish, policy: .returnCacheElseLoad)
         }
     }
 }
@@ -48,7 +48,11 @@ private struct MockMovieRepository: MovieRepository {
 
     let outcome: Outcome
 
-    func getTopRated(page: Int, policy: CachePolicy) async throws -> CacheResult<MoviePage> {
+    func getTopRated(
+        page: Int,
+        contentLocale _: MovieContentLocale,
+        policy: CachePolicy
+    ) async throws -> CacheResult<MoviePage> {
         switch outcome {
             case let .success(isStale):
                 return CacheResult(value: TestFixtures.page, isStale: isStale)

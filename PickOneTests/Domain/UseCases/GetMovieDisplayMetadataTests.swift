@@ -144,7 +144,11 @@ private struct DisplayMovieRepository: MovieRepository {
         return CacheResult(value: movie, isStale: isStale)
     }
 
-    func getTopRated(page _: Int, policy _: CachePolicy) throws -> CacheResult<MoviePage> {
+    func getTopRated(
+        page _: Int,
+        contentLocale _: MovieContentLocale,
+        policy _: CachePolicy
+    ) throws -> CacheResult<MoviePage> {
         throw DisplayRepositoryError.unused
     }
 

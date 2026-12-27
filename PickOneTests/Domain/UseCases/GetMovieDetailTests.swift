@@ -93,7 +93,11 @@ private struct MockMovieRepository: MovieRepository {
     let similar: MockResult<MoviePage>
     let credits: MockResult<Credits>
 
-    func getTopRated(page: Int, policy: CachePolicy) async throws -> CacheResult<MoviePage> {
+    func getTopRated(
+        page: Int,
+        contentLocale _: MovieContentLocale,
+        policy: CachePolicy
+    ) async throws -> CacheResult<MoviePage> {
         CacheResult(value: MoviePage(page: 1, totalPages: 1, movies: []), isStale: false)
     }
 

@@ -35,11 +35,12 @@ Monetization and external user research remain deferred.
 On `2026-11-17` the Product Owner decided to ship: v1.0 targets TestFlight and
 then the App Store, with the scope fixed in
 [V1 release delivery](docs/process/v1-release-delivery.md). Where an older
-section of this document describes iPad support, the Discover tab,
-or pilot-only distribution, that v1.0 scope wins.
+section of this document describes iPad support or pilot-only distribution,
+that v1.0 scope wins.
 
-The v1.0 main tabs are, in order: `Home`, `Search`, `Watchlist`, and
-`Settings`.
+The v1.0 main tabs are, in order: `Home`, `Search`, `Discover`, `Watchlist`,
+and `Settings`. On `2026-12-26` the Product Owner returned Discover to v1.0 so
+people can browse and rate movies, which keeps those movies out of Home.
 
 V1.0 supports iPhone running iOS 26 or later. iPad support is deferred.
 

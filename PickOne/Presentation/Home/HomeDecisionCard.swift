@@ -2,34 +2,36 @@ import SwiftUI
 
 @MainActor
 struct HomeDecisionCard: View {
-    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.homeAccessibilityReductionForUITests) private var testAccessibilityReduction
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    @State private var artwork: HomeDecisionArtwork = .surface
+    @State private var artwork: UIImage?
     @State private var quickFeedbackTask: Task<Void, Never>?
     @State private var quickFeedbackModel: HomeQuickFeedbackViewModel
 
-    let isHero: Bool
-    let pickModel: HomePickViewModel?
     let item: HomeDecisionMovieItem
+    let isNew: Bool
+    let isRefreshing: Bool
+    let isFindingMore: Bool
+    let pickModel: HomePickViewModel?
     let imagePipeline: ImagePipeline
-    let feedbackDidCommit: @MainActor () -> Void
 
     init(
         item: HomeDecisionMovieItem,
-        isHero: Bool = false,
+        isNew: Bool = false,
+        isRefreshing: Bool = false,
+        isFindingMore: Bool = false,
         pickModel: HomePickViewModel? = nil,
         imagePipeline: ImagePipeline,
         updateViewerMovieState: any UpdateViewerMovieStateUseCase,
         viewerStateDidChange: @escaping @MainActor (DecisionViewerStateChange) -> Void,
         feedbackDidCommit: @escaping @MainActor () -> Void = {}
     ) {
-        self.isHero = isHero
-        self.pickModel = pickModel
         self.item = item
+        self.isNew = isNew
+        self.isRefreshing = isRefreshing
+        self.isFindingMore = isFindingMore
+        self.pickModel = pickModel
         self.imagePipeline = imagePipeline
-        self.feedbackDidCommit = feedbackDidCommit
         _quickFeedbackModel = State(initialValue: HomeQuickFeedbackViewModel(
             movieID: item.id,
             metadata: item.feedbackMetadata,
@@ -46,176 +48,251 @@ struct HomeDecisionCard: View {
         pickModel?.activeDecision?.recommendation.movieID == item.id
     }
 
+    private var hasPickFailure: Bool {
+        pickModel?.failedMovieIDs.contains(item.id) == true
+    }
+
+    private var isReplacing: Bool {
+        isFindingMore || quickFeedbackModel.state == .submitted
+    }
+
     var body: some View {
-        VStack(spacing: 0) {
-            if case let .poster(image) = artwork {
-                NavigationLink(value: HomeDecisionRoute(movieID: item.id)) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: .infinity)
-                        .frame(height: isHero ? 160 : 110)
-                        .background(.black)
-                        .overlay(HomeDecisionScrim.gradient)
-                        .accessibilityHidden(true)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Open movie details for \(item.title)")
-                .accessibilityIdentifier("home-poster-link-\(item.id)")
+        content
+            .accessibilityHidden(isReplacing)
+            .background(Color(.secondarySystemGroupedBackground))
+            .overlay {
+                if isReplacing { replacementCover }
             }
-
-            VStack(alignment: .leading, spacing: 12) {
-                NavigationLink(value: HomeDecisionRoute(movieID: item.id)) {
-                    HomeDecisionCardContent(
-                        item: item,
-                        photoBackground: showsBackdrop,
-                        isHero: isHero
-                    )
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("home-recommendation-\(item.id)")
-
-                HomeDecisionAvailabilityAndPick(
-                    item: item,
-                    imagePipeline: imagePipeline,
-                    pickModel: pickModel
-                )
-
+            .clipShape(.rect(cornerRadius: 24))
+            .overlay {
                 if isPicked {
-                    HomeWatchHandoff(item: item)
-                        .transition(.opacity)
+                    RoundedRectangle(cornerRadius: 24).strokeBorder(.tint, lineWidth: 2)
                 }
             }
-            .animation(.default, value: isPicked)
-            .padding(isHero ? 24 : 18)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                if showsBackdrop {
-                    backdropBackground
-                } else {
-                    Color(.secondarySystemBackground)
+            .alert(
+                "Couldn't save feedback",
+                isPresented: Binding(
+                    get: { quickFeedbackModel.state == .failed },
+                    set: { _ in }
+                )
+            ) {
+                Button("Try again") {
+                    performQuickFeedback(quickFeedbackModel.retry)
+                }
+                Button("Cancel", role: .cancel) {
+                    quickFeedbackModel.cancelFailure()
+                }
+            } message: {
+                Text("Your feedback wasn't saved. Please try again.")
+            }
+            .onChange(of: isRefreshing) { _, isRefreshing in
+                if !isRefreshing { quickFeedbackModel.updateDidFinish() }
+            }
+            .onDisappear {
+                quickFeedbackTask?.cancel()
+                quickFeedbackTask = nil
+            }
+            .task(id: artworkIdentity) {
+                let loaded = await HomeDecisionArtworkLoader.load(
+                    posterURL: item.posterURL,
+                    backdropURL: item.backdropURL,
+                    using: imagePipeline
+                )
+                guard !Task.isCancelled else { return }
+                artwork = loaded
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) {
+                poster.frame(height: 160)
+                details
+                    .padding(16)
+            }
+        } else {
+            GeometryReader { geometry in
+                HStack(spacing: 0) {
+                    poster.frame(width: geometry.size.height * HomeDecisionLayout.posterAspectRatio)
+                    details
+                        .padding(EdgeInsets(top: 14, leading: 14, bottom: 12, trailing: 12))
                 }
             }
-            .foregroundStyle(showsBackdrop ? .white : .primary)
-            .overlay(alignment: .topTrailing) {
-                quickFeedbackControl
-                    .foregroundStyle(showsBackdrop ? Color.white : Color.primary)
-                    .padding(12)
-            }
-        }
-        .clipShape(.rect(cornerRadius: 18))
-        .alert(
-            "Couldn't save feedback",
-            isPresented: Binding(
-                get: { quickFeedbackModel.state == .failed },
-                set: { _ in }
-            )
-        ) {
-            Button("Try again") {
-                performQuickFeedback(quickFeedbackModel.retry)
-            }
-            Button("Cancel", role: .cancel) {
-                quickFeedbackModel.cancelFailure()
-            }
-        } message: {
-            Text("Your feedback wasn't saved. Please try again.")
-        }
-        .onDisappear {
-            quickFeedbackTask?.cancel()
-            quickFeedbackTask = nil
-        }
-        .task(id: artworkIdentity) {
-            artwork = .surface
-            let loaded = await HomeDecisionArtworkLoader.load(
-                backdropURL: item.backdropURL,
-                posterURL: item.posterURL,
-                using: imagePipeline
-            )
-            guard !Task.isCancelled else { return }
-            artwork = loaded
         }
     }
 
     private var artworkIdentity: String {
-        "\(item.id)|\(item.backdropURL?.absoluteString ?? "")|\(item.posterURL?.absoluteString ?? "")"
+        "\(item.id)|\(item.posterURL?.absoluteString ?? "")|\(item.backdropURL?.absoluteString ?? "")"
     }
 
-    private var showsBackdrop: Bool {
-        artwork.isBackdrop && !reduceTransparency && !testAccessibilityReduction
-            && colorSchemeContrast != .increased
+    /// Its frame never depends on the image, so loading cannot move the card.
+    private var poster: some View {
+        NavigationLink(value: HomeDecisionRoute(movieID: item.id)) {
+            Color(.tertiarySystemFill)
+                .overlay {
+                    if let artwork {
+                        Image(uiImage: artwork)
+                            .resizable()
+                            .scaledToFill()
+                    } else {
+                        Image(systemName: "film")
+                            .font(.title2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .clipped()
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Open movie details for \(item.title)"))
+        .accessibilityIdentifier("home-poster-link-\(item.id)")
     }
 
-    private var backdropBackground: some View {
-        GeometryReader { geometry in
-            if case let .backdrop(image) = artwork {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
-                    .overlay(HomeDecisionScrim.gradient)
-                    .accessibilityHidden(true)
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            NavigationLink(value: HomeDecisionRoute(movieID: item.id)) {
+                HomeDecisionCardText(
+                    item: item,
+                    isNew: isNew,
+                    isPicked: isPicked,
+                    pickFailure: pickFailure
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home-recommendation-\(item.id)")
+
+            actions
+        }
+    }
+
+    private var pickFailure: String? {
+        guard hasPickFailure else { return nil }
+        return isPicked
+            ? String(localized: "Your choice couldn't be cancelled. Please try again.")
+            : String(localized: "Your choice couldn't be saved. Please try again.")
+    }
+
+    /// Pick keeps its position when it is used: last beside the feedback menu,
+    /// first when large text stacks the actions.
+    @ViewBuilder
+    private var actions: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
+                    pickControl
+                    if !hasPickFailure { secondaryControl }
+                    watchControl
+                }
+                if hasPickFailure { secondaryControl }
+            }
+            .padding(.top, 8)
+        } else {
+            HStack(spacing: 8) {
+                Spacer(minLength: 0)
+                secondaryControl
+                pickControl
+                watchControl
             }
         }
     }
 
     @ViewBuilder
+    private var secondaryControl: some View {
+        if hasPickFailure, let pickModel {
+            HomePickRetryButton(model: pickModel, movieID: item.id, title: item.title, isPicked: isPicked)
+        } else if !isPicked {
+            quickFeedbackControl
+        }
+    }
+
+    @ViewBuilder
+    private var pickControl: some View {
+        if let pickModel {
+            HomePickControl(
+                model: pickModel,
+                movieID: item.id,
+                title: item.title,
+                hasCurrentLocaleTitle: item.hasCurrentLocaleTitle
+            )
+        }
+    }
+
+    @ViewBuilder
+    private var watchControl: some View {
+        if isPicked, !hasPickFailure {
+            HomeWatchControl(item: item)
+        }
+    }
+
+    private var replacementCover: some View {
+        VStack(spacing: 10) {
+            ProgressView()
+            Text(isFindingMore ? "Finding more..." : "Finding another...")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.secondarySystemGroupedBackground))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Updating recommendations for \(item.title)"))
+        .accessibilityIdentifier("home-feedback-updating-\(item.id)")
+    }
+
+    @ViewBuilder
     private var quickFeedbackControl: some View {
-        if quickFeedbackModel.state == .saving || quickFeedbackModel.state == .submitted {
+        if quickFeedbackModel.state == .saving {
             ProgressView()
                 .controlSize(.small)
-                .frame(minWidth: 44, minHeight: 44)
-                .accessibilityLabel(quickFeedbackModel.state == .saving
-                    ? Text("Saving feedback for \(item.title)")
-                    : Text("Updating recommendations for \(item.title)"))
-                .accessibilityIdentifier(quickFeedbackModel.state == .saving
-                    ? "home-feedback-saving-\(item.id)" : "home-feedback-updating-\(item.id)")
+                .frame(width: 44, height: 44)
+                .accessibilityLabel(Text("Saving feedback for \(item.title)"))
+                .accessibilityIdentifier("home-feedback-saving-\(item.id)")
         } else {
-            Menu {
-                Section("Rate") {
-                    quickFeedbackButton(
-                        "Love it",
-                        systemImage: "heart.fill",
-                        action: .assignReaction(.loveIt)
-                    )
-                    quickFeedbackButton(
-                        "Like it",
-                        systemImage: "hand.thumbsup.fill",
-                        action: .assignReaction(.likeIt)
-                    )
-                    quickFeedbackButton(
-                        "It was okay",
-                        systemImage: "hand.thumbsup",
-                        action: .assignReaction(.itWasOkay)
-                    )
-                    quickFeedbackButton(
-                        "Didn't like it",
-                        systemImage: "hand.thumbsdown.fill",
-                        action: .assignReaction(.didNotLikeIt)
-                    )
-                }
-
-                quickFeedbackButton(
-                    "Already watched",
-                    systemImage: "eye",
-                    action: .markWatched
-                )
-                quickFeedbackButton(
-                    "Not interested",
-                    systemImage: "hand.thumbsdown",
-                    action: .setNotInterested
-                )
-            } label: {
-                Image(systemName: "ellipsis")
-                    .frame(width: 30, height: 30)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
-            .frame(minWidth: 44, minHeight: 44)
-            .accessibilityLabel("More options for \(item.title)")
-            .accessibilityIdentifier("home-feedback-menu-\(item.id)")
+            feedbackMenu
         }
+    }
+
+    private var feedbackMenu: some View {
+        Menu {
+            Section("Rate") {
+                quickFeedbackButton(
+                    "Love it",
+                    systemImage: "heart.fill",
+                    action: .assignReaction(.loveIt)
+                )
+                quickFeedbackButton(
+                    "Like it",
+                    systemImage: "hand.thumbsup.fill",
+                    action: .assignReaction(.likeIt)
+                )
+                quickFeedbackButton(
+                    "It was okay",
+                    systemImage: "hand.thumbsup",
+                    action: .assignReaction(.itWasOkay)
+                )
+                quickFeedbackButton(
+                    "Didn't like it",
+                    systemImage: "hand.thumbsdown.fill",
+                    action: .assignReaction(.didNotLikeIt)
+                )
+            }
+
+            quickFeedbackButton(
+                "Already watched",
+                systemImage: "eye",
+                action: .markWatched
+            )
+            quickFeedbackButton(
+                "Not interested",
+                systemImage: "hand.thumbsdown",
+                action: .setNotInterested
+            )
+        } label: {
+            Image(systemName: "ellipsis")
+        }
+        .buttonStyle(HomeCardButtonStyle(isIcon: true))
+        .accessibilityLabel("More options for \(item.title)")
+        .accessibilityIdentifier("home-feedback-menu-\(item.id)")
     }
 
     private func quickFeedbackButton(
@@ -244,181 +321,78 @@ struct HomeDecisionCard: View {
 }
 
 @MainActor
-private struct HomeDecisionCardContent: View {
+private struct HomeDecisionCardText: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     let item: HomeDecisionMovieItem
-    let photoBackground: Bool
-    let isHero: Bool
+    let isNew: Bool
+    let isPicked: Bool
+    let pickFailure: String?
+
+    private var lineLimit: Int? {
+        dynamicTypeSize.isAccessibilitySize ? nil : 2
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(item.role)
-                .font(.caption.bold())
-                .padding(.trailing, 56)
-
-            if photoBackground {
-                Color.clear
-                    .frame(height: isHero ? 108 : 20)
-                    .accessibilityHidden(true)
-            }
+        VStack(alignment: .leading, spacing: 3) {
+            status
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.tint)
 
             Text(item.title)
-                .font(isHero ? .system(.largeTitle, design: .serif) : .system(.title3, design: .serif))
-                .fixedSize(horizontal: false, vertical: true)
+                .font(.system(.title3, design: .serif, weight: .semibold))
+                .lineLimit(lineLimit)
+                .layoutPriority(2)
 
-            if !item.details.isEmpty {
-                Text(item.details)
-                    .font(.caption)
+            // A failure takes the space it needs to be read in full.
+            if pickFailure == nil {
+                Text(metadata)
+                    .accessibilityLabel(join(item.providers.map(\.name).formatted(), item.details))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(lineLimit)
+                    .layoutPriority(1)
             }
 
-            Text(item.reason)
-                .font(.subheadline)
-                .fixedSize(horizontal: false, vertical: true)
-
-            if item.isSaved {
-                Label("Saved", systemImage: "bookmark.fill")
-                    .font(.caption)
-            }
+            Text(pickFailure ?? item.reason)
+                .font(.footnote)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize || pickFailure != nil ? nil : 3)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(
+            maxWidth: .infinity,
+            maxHeight: dynamicTypeSize.isAccessibilitySize ? nil : .infinity,
+            alignment: .topLeading
+        )
+        .contentShape(.rect)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Open movie details")
     }
-}
 
-/// After a Pick, offers to open the chosen movie in each service that
-/// includes it, so the decision ends in watching rather than in PickOne.
-@MainActor
-private struct HomeWatchHandoff: View {
-    @Environment(\.openURL) private var openURL
-    let item: HomeDecisionMovieItem
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach(item.providers) { provider in
-                if let url = StreamingServiceLink.searchURL(providerID: provider.id, title: item.title) {
-                    Button {
-                        openURL(url)
-                    } label: {
-                        Label(String(localized: "Watch on \(provider.name)"), systemImage: "play.fill")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .accessibilityHint(String(localized: "Opens \(provider.name) to search for \(item.title)"))
-                    .accessibilityIdentifier("home-watch-\(provider.id)-\(item.id)")
-                }
-            }
-        }
-    }
-}
-
-@MainActor
-private struct HomeDecisionAvailabilityAndPick: View {
-    let item: HomeDecisionMovieItem
-    let imagePipeline: ImagePipeline
-    let pickModel: HomePickViewModel?
-
-    var body: some View {
-        HomeDecisionAvailabilityPickLayout(spacing: 12) {
-            providers
-            pick
-        }
-    }
-
-    private var providers: some View {
-        HomeDecisionProviderRow(providers: item.providers, imagePipeline: imagePipeline, movieID: item.id)
-    }
-
-    @ViewBuilder
-    private var pick: some View {
-        if let pickModel {
-            HomePickControl(
-                model: pickModel,
-                movieID: item.id,
-                title: item.title,
-                hasCurrentLocaleTitle: item.hasCurrentLocaleTitle
-            )
-        }
-    }
-}
-
-@MainActor
-private struct HomeDecisionProviderRow: View {
-    let providers: [HomeDecisionProviderItem]
-    let imagePipeline: ImagePipeline
-    let movieID: Int
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Included with your subscription")
-                .font(.caption2)
-                .fixedSize(horizontal: false, vertical: true)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    providerMarks
-                }
-                .fixedSize(horizontal: true, vertical: false)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        providerMarks
-                    }
-                }
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Included with \(providers.map(\.name).formatted())")
-        .accessibilityIdentifier("home-providers-\(movieID)")
-    }
-
-    private var providerMarks: some View {
-        ForEach(providers) { provider in
-            HomeDecisionProviderLogo(provider: provider, imagePipeline: imagePipeline)
-        }
-    }
-}
-
-@MainActor
-private struct HomeDecisionProviderLogo: View {
-    @ScaledMetric(relativeTo: .caption) private var logoSize = 32.0
-    @State private var logo: UIImage?
-    @State private var didFailToLoad = false
-
-    let provider: HomeDecisionProviderItem
-    let imagePipeline: ImagePipeline
-
-    var body: some View {
-        Group {
-            if let logo {
-                Image(uiImage: logo)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: min(logoSize, 48), height: min(logoSize, 48))
-                    .clipShape(.rect(cornerRadius: 6))
-                    .accessibilityLabel(provider.name)
-            } else if provider.logoURL != nil, !didFailToLoad {
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(.quaternary)
-                    .frame(width: min(logoSize, 48), height: min(logoSize, 48))
-                    .accessibilityHidden(true)
+    private var status: some View {
+        HStack(spacing: 6) {
+            if isPicked {
+                Label("Picked", systemImage: "checkmark")
+                    .labelStyle(.titleAndIcon)
+            } else if isNew {
+                Text("New · \(item.role)")
             } else {
-                Text(provider.name)
-                    .font(.caption)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(item.role)
+            }
+            if item.isSaved {
+                Image(systemName: "bookmark.fill")
+                    .accessibilityLabel(Text("Saved"))
             }
         }
-        .accessibilityIdentifier("home-provider-\(provider.id)")
-        .task(id: provider.logoURL) {
-            logo = nil
-            didFailToLoad = false
-            guard let logoURL = provider.logoURL else {
-                didFailToLoad = true
-                return
-            }
-            let loaded = try? await imagePipeline.loadImage(from: logoURL)
-            guard !Task.isCancelled else { return }
-            logo = loaded
-            didFailToLoad = loaded == nil
-        }
+        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+    }
+
+    /// The service comes first because long genre lists are shortened.
+    private var metadata: String {
+        join(item.providerSummary, item.details)
+    }
+
+    private func join(_ parts: String...) -> String {
+        parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 

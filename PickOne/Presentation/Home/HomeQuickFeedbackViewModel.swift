@@ -78,6 +78,12 @@ final class HomeQuickFeedbackViewModel {
         await submit(failedAction)
     }
 
+    /// The set settled. A card that is still visible accepts feedback again.
+    func updateDidFinish() {
+        guard state == .submitted else { return }
+        state = .idle
+    }
+
     func cancelFailure() {
         guard state == .failed else { return }
         failedAction = nil

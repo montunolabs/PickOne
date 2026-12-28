@@ -1,70 +1,19 @@
 import SwiftUI
 
 enum HomeDecisionLayout {
-    /// Two readable columns need room for a full hero and a 400-point alternative.
-    static let minimumWideWidth: CGFloat = 1050
+    static let rowCount: CGFloat = 3
+    static let rowSpacing: CGFloat = 12
+    static let verticalPadding: CGFloat = 8
+    static let maximumRowHeight: CGFloat = 240
+    static let posterAspectRatio: CGFloat = 0.63
 
-    static func usesColumns(availableWidth: CGFloat, dynamicTypeSize: DynamicTypeSize) -> Bool {
-        availableWidth >= minimumWideWidth && dynamicTypeSize < .xxxLarge
-    }
-}
-
-/// Places availability and Pick on one row only when both intrinsic widths fit.
-/// The provider group keeps its horizontal order; only Pick moves below it.
-struct HomeDecisionAvailabilityPickLayout: Layout {
-    let spacing: CGFloat
-
-    func sizeThatFits(
-        proposal: ProposedViewSize,
-        subviews: Subviews,
-        cache _: inout ()
-    ) -> CGSize {
-        guard let providers = subviews.first else { return .zero }
-        let providerSize = providers.sizeThatFits(.unspecified)
-        guard subviews.count > 1 else { return providerSize }
-        let pickSize = subviews[1].sizeThatFits(.unspecified)
-        let width = proposal.width ?? providerSize.width + spacing + pickSize.width
-        if providerSize.width + spacing + pickSize.width <= width {
-            return CGSize(width: width, height: max(providerSize.height, pickSize.height))
-        }
-        let wrappedProviders = providers.sizeThatFits(ProposedViewSize(width: width, height: nil))
-        return CGSize(width: width, height: wrappedProviders.height + spacing + pickSize.height)
-    }
-
-    func placeSubviews(
-        in bounds: CGRect,
-        proposal _: ProposedViewSize,
-        subviews: Subviews,
-        cache _: inout ()
-    ) {
-        guard let providers = subviews.first else { return }
-        let providerSize = providers.sizeThatFits(.unspecified)
-        guard subviews.count > 1 else {
-            providers.place(at: bounds.origin, proposal: ProposedViewSize(providerSize))
-            return
-        }
-        let pick = subviews[1]
-        let pickSize = pick.sizeThatFits(.unspecified)
-        if providerSize.width + spacing + pickSize.width <= bounds.width {
-            providers.place(
-                at: CGPoint(x: bounds.minX, y: bounds.maxY - providerSize.height),
-                proposal: ProposedViewSize(providerSize)
-            )
-            pick.place(
-                at: CGPoint(x: bounds.maxX - pickSize.width, y: bounds.maxY - pickSize.height),
-                proposal: ProposedViewSize(pickSize)
-            )
-        } else {
-            let wrappedProviders = providers.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
-            providers.place(
-                at: bounds.origin,
-                proposal: ProposedViewSize(width: bounds.width, height: wrappedProviders.height)
-            )
-            pick.place(
-                at: CGPoint(x: bounds.maxX - pickSize.width, y: bounds.minY + wrappedProviders.height + spacing),
-                proposal: ProposedViewSize(pickSize)
-            )
-        }
+    /// Every row has the same height, whatever its movie, artwork, or state.
+    /// Three rows fill the screen; a screen or text size that cannot fit them
+    /// keeps the readable minimum and scrolls.
+    static func rowHeight(availableHeight: CGFloat, minimum: CGFloat) -> CGFloat {
+        let gaps = rowSpacing * (rowCount - 1) + verticalPadding * 2
+        let fitting = ((availableHeight - gaps) / rowCount).rounded(.down)
+        return max(minimum, min(fitting, maximumRowHeight))
     }
 }
 
@@ -74,50 +23,47 @@ enum HomeDecisionTransition {
     }
 }
 
-enum HomeDecisionScrim {
-    // Even a white photograph remains behind dark enough pixels for white labels.
-    static let topOpacity = 0.72
-    static let middleOpacity = 0.74
-    static let bottomOpacity = 0.86
-
-    static var gradient: LinearGradient {
-        LinearGradient(
-            stops: [
-                .init(color: .black.opacity(topOpacity), location: 0),
-                .init(color: .black.opacity(middleOpacity), location: 0.5),
-                .init(color: .black.opacity(bottomOpacity), location: 1),
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-    }
-}
-
-enum HomeDecisionArtwork {
-    case backdrop(UIImage)
-    case poster(UIImage)
-    case surface
-
-    var isBackdrop: Bool {
-        if case .backdrop = self { return true }
-        return false
-    }
-}
-
 @MainActor
 enum HomeDecisionArtworkLoader {
     static func load(
-        backdropURL: URL?,
         posterURL: URL?,
+        backdropURL: URL?,
         using loader: any ImageLoading
-    ) async -> HomeDecisionArtwork {
-        if let backdropURL, let image = try? await loader.loadImage(from: backdropURL) {
-            return .backdrop(image)
-        }
-        guard !Task.isCancelled else { return .surface }
+    ) async -> UIImage? {
         if let posterURL, let image = try? await loader.loadImage(from: posterURL) {
-            return .poster(image)
+            return image
         }
-        return .surface
+        guard !Task.isCancelled else { return nil }
+        if let backdropURL, let image = try? await loader.loadImage(from: backdropURL) {
+            return image
+        }
+        return nil
+    }
+}
+
+/// A capsule or circle that stays quiet until its action is the one to take.
+struct HomeCardButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    var isProminent = false
+    var isIcon = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        ZStack {
+            // Icons take the height of a line of text, so swapping one for the
+            // other never resizes the card.
+            Text(verbatim: " ").accessibilityHidden(true)
+            configuration.label
+        }
+        .font(.subheadline.weight(.semibold))
+        .padding(.horizontal, isIcon ? 0 : 14)
+        .frame(minWidth: 44, minHeight: 44)
+        .foregroundStyle(isProminent ? AnyShapeStyle(.white) : AnyShapeStyle(.tint))
+        .background(
+            isProminent ? AnyShapeStyle(.tint) : AnyShapeStyle(Color(.tertiarySystemFill)),
+            in: .capsule
+        )
+        .contentShape(.capsule)
+        .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.4)
     }
 }

@@ -28,6 +28,7 @@ final class HomeDecisionViewModel {
     @ObservationIgnored private var contentLocale = MovieContentLocale(effectiveLocale: .current)
     @ObservationIgnored private var activeSnapshot: ThreeForTonightSnapshot?
     @ObservationIgnored private var displayProjection = HomeMovieDisplayProjection()
+    @ObservationIgnored private var displayOrder: [Int] = []
     @ObservationIgnored private var displayTask: Task<Void, Never>?
     @ObservationIgnored private var displayLoadID = UUID()
     @ObservationIgnored private var activeTask: Task<Void, Never>?
@@ -46,6 +47,9 @@ final class HomeDecisionViewModel {
 
     var state: HomeDecisionViewState = .idle
     var updateFeedback: String?
+    /// Movies that replaced another one since the viewer last asked for a set.
+    private(set) var replacementMovieIDs: Set<Int> = []
+    private(set) var isFindingMore = false
     var exhaustion: HomeDecisionExhaustionPresentation?
 
     init(
@@ -142,6 +146,7 @@ final class HomeDecisionViewModel {
         let operationID = UUID()
         activeOperationID = operationID
         activeOperation = operation
+        isFindingMore = operation == .refresh
         prepareState(for: operation)
         activeTask = Task { [weak self] in
             guard let self else { return }
@@ -169,6 +174,7 @@ final class HomeDecisionViewModel {
         guard activeOperationID == operationID else { return }
         activeTask = nil
         activeOperation = nil
+        isFindingMore = false
         if !pendingReconciliations.isEmpty {
             start(pendingReconciliations.removeFirst())
         } else if isReconciliationPending {
@@ -203,6 +209,9 @@ final class HomeDecisionViewModel {
         _ result: ThreeForTonightResult,
         operation: Operation
     ) {
+        let previousMovieIDs = visibleMovieIDs
+        if operation == .refresh { displayOrder = [] }
+        defer { updateReplacements(from: previousMovieIDs, after: operation) }
         switch result {
             case let .usable(snapshot):
                 exhaustionTask?.cancel()
@@ -368,7 +377,8 @@ final class HomeDecisionViewModel {
             snapshot: snapshot,
             locale: contentLocale.locale,
             projection: displayProjection
-        )
+        ).arranged(keeping: displayOrder)
+        displayOrder = model.items.map(\.id)
         for item in model.items where item.hasCurrentLocaleTitle {
             pickModel?.rememberProjectedTitle(item.title, movieID: item.id)
         }
@@ -430,8 +440,25 @@ final class HomeDecisionViewModel {
             displayTask = nil
         }
     }
+}
 
-    private func blockingMessage(for reason: ThreeForTonightFailureReason) -> String {
+private extension HomeDecisionViewModel {
+    var visibleMovieIDs: Set<Int> {
+        guard case let .loaded(set, _, _) = state else { return [] }
+        return Set(set.items.map(\.id))
+    }
+
+    func updateReplacements(from previous: Set<Int>, after operation: Operation) {
+        let current = visibleMovieIDs
+        if operation.isReconciliation, !previous.isEmpty {
+            replacementMovieIDs.formUnion(current.subtracting(previous))
+        } else if operation == .refresh, current != previous {
+            replacementMovieIDs = []
+        }
+        replacementMovieIDs.formIntersection(current)
+    }
+
+    func blockingMessage(for reason: ThreeForTonightFailureReason) -> String {
         switch reason {
             case .profileUnavailable:
                 String(localized: "Your preferences couldn't be loaded. Please try again.")

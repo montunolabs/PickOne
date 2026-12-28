@@ -39,6 +39,27 @@ struct HomeDecisionPresentationMapperTests {
         if adjacent { #expect(item.reason.contains("2010")) }
     }
 
+    @Test("names one service and counts the others")
+    func providerSummary() throws {
+        let item = try #require(HomeDecisionPresentationMapper.map(
+            snapshot: HomeDecisionTestFixtures.snapshot(),
+            locale: MovieContentLocale.english.locale,
+            projection: englishProjection
+        ).items.first)
+        func summary(_ names: [String]) -> String {
+            HomeDecisionMovieItem(
+                id: item.id, title: item.title, hasCurrentLocaleTitle: true,
+                posterURL: nil, backdropURL: nil, decisionRole: item.decisionRole,
+                role: item.role, reason: item.reason, details: item.details,
+                providers: names.enumerated().map { HomeDecisionProviderItem(id: $0.offset, name: $0.element) },
+                isSaved: false, feedbackMetadata: item.feedbackMetadata
+            ).providerSummary
+        }
+        #expect(summary([]).isEmpty)
+        #expect(summary(["Netflix"]) == "Netflix")
+        #expect(summary(["Netflix", "HBO Max", "Disney Plus"]) == "Netflix +2")
+    }
+
     @Test("maps role, evidence, providers, metadata, and transient saved state")
     func mapsRecommendation() throws {
         let snapshot = try HomeDecisionTestFixtures.snapshot(savedMovieIDs: [101])

@@ -150,17 +150,8 @@ final class AppContainer {
 private extension AppContainer {
     static func makeImagePipeline() -> ImagePipeline {
         let imageCache = ImageCache()
-        if AppConfiguration.usesHomeTwoProvidersForUITests || AppConfiguration.usesHomeFourProvidersForUITests {
-            UITestingHomeArtwork.primeProviderLogos(in: imageCache)
-        }
         if AppConfiguration.usesHomePosterScenarioForUITests {
             UITestingHomeArtwork.primePoster(in: imageCache)
-        }
-        if AppConfiguration.usesHomeBrightBackdropForUITests {
-            UITestingHomeArtwork.primeBackdrop(in: imageCache, bright: true)
-        }
-        if AppConfiguration.usesHomeDarkBackdropForUITests {
-            UITestingHomeArtwork.primeBackdrop(in: imageCache, bright: false)
         }
         return ImagePipeline(cache: imageCache)
     }
@@ -170,14 +161,7 @@ private extension AppContainer {
         homeUseCase: any ThreeForTonightUseCase,
         viewingDecisions: any ViewingDecisionRepository
     ) -> HomeDecisionViewModel {
-        let pickFeedbackSleep: @Sendable (Duration) async throws -> Void = { duration in
-            // CI simulators are slow enough that a 3-second notice can vanish
-            // before a UI journey looks for it. Keep it longer under UI tests.
-            let uiTestingDuration = max(duration, .seconds(6))
-            try await Task.sleep(for: AppConfiguration.holdsHomePickNoticeForUITests
-                ? AppConfiguration.heldHomeNoticeDuration : AppConfiguration.isUITesting ? uiTestingDuration : duration)
-        }
-        return HomeDecisionViewModel(
+        HomeDecisionViewModel(
             threeForTonight: homeUseCase,
             // UI journeys use fixture movie IDs. Hydrating them from live TMDB
             // replaces fixture titles with real ones and makes the tests
@@ -185,11 +169,8 @@ private extension AppContainer {
             getMovieDisplayMetadata: AppConfiguration.isUITesting
                 ? nil : useCases.getMovieDisplayMetadata,
             pickModel: HomePickViewModel(
-                manage: ManageViewingDecision(repository: viewingDecisions),
-                feedbackSleep: pickFeedbackSleep
-            ),
-            feedbackDuration: AppConfiguration.holdsHomePickNoticeForUITests
-                ? AppConfiguration.heldHomeNoticeDuration : .seconds(3)
+                manage: ManageViewingDecision(repository: viewingDecisions)
+            )
         )
     }
 

@@ -2,6 +2,21 @@ import Foundation
 
 struct HomeDecisionSetPresentationModel: Equatable {
     let items: [HomeDecisionMovieItem]
+
+    /// Replacing one movie can give the others a different role. They keep
+    /// their place anyway, and each new movie takes a place that was vacated.
+    func arranged(keeping order: [Int]) -> HomeDecisionSetPresentationModel {
+        var newItems = items.filter { !order.contains($0.id) }
+        var arranged: [HomeDecisionMovieItem] = []
+        for movieID in order {
+            if let retained = items.first(where: { $0.id == movieID }) {
+                arranged.append(retained)
+            } else if !newItems.isEmpty {
+                arranged.append(newItems.removeFirst())
+            }
+        }
+        return HomeDecisionSetPresentationModel(items: arranged + newItems)
+    }
 }
 
 struct HomeDecisionMovieItem: Identifiable, Equatable {
@@ -18,25 +33,16 @@ struct HomeDecisionMovieItem: Identifiable, Equatable {
     let isSaved: Bool
     let feedbackMetadata: MovieFeedbackMetadata
 
-    var slot: HomeDecisionSlot {
-        switch decisionRole {
-            case .safeChoice: .safe
-            case .stretchChoice: .stretch
-            case .discoveryChoice: .discovery
-        }
+    /// Names one service and counts the rest, so the line fits its card.
+    var providerSummary: String {
+        guard let first = providers.first else { return "" }
+        return providers.count == 1 ? first.name : "\(first.name) +\(providers.count - 1)"
     }
-}
-
-enum HomeDecisionSlot: String, Hashable {
-    case safe
-    case stretch
-    case discovery
 }
 
 struct HomeDecisionProviderItem: Identifiable, Equatable, Hashable {
     let id: Int
     let name: String
-    let logoURL: URL?
 }
 
 struct HomeMovieDisplayProjection: Equatable, Sendable {
@@ -110,11 +116,7 @@ enum HomeDecisionPresentationMapper {
             reason: reason,
             details: details(recommendation.display, locale: locale, projection: projection),
             providers: recommendation.availability.matchingProviders.map { provider in
-                HomeDecisionProviderItem(
-                    id: provider.providerID,
-                    name: provider.name,
-                    logoURL: ImageURLBuilder.providerLogoURL(path: provider.logoPath)
-                )
+                HomeDecisionProviderItem(id: provider.providerID, name: provider.name)
             },
             isSaved: isSaved,
             feedbackMetadata: feedbackMetadata

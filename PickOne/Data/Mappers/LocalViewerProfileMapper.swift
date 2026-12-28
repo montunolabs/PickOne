@@ -90,14 +90,15 @@ struct LocalViewerProfileMapper: Sendable {
     }
 
     func completedProfile(
-        selectedServices: [PilotStreamingService],
+        selectedServices: [StreamingService],
         catalogReference: CalibrationCatalogReferenceV2DTO
     ) -> CompletedViewerProfileV2DTO {
         CompletedViewerProfileV2DTO(
             profileSchemaVersion: CompletedViewerProfileV2DTO.schemaVersion,
             lastCompletedCatalogReference: catalogReference,
-            regionCode: ViewingRegion.spain.code,
-            selectedProviderIDs: selectedServices.map(\.providerID)
+            regionCode: ViewingRegion.launchDefault.code,
+            selectedProviderIDs: selectedServices.map(\.providerID),
+            selectedServices: selectedServices.map(SelectedStreamingServiceDTO.init)
         )
     }
 
@@ -117,7 +118,7 @@ struct LocalViewerProfileMapper: Sendable {
                 let draft = try FirstOnboardingDraft(
                     catalog: catalog,
                     step: step,
-                    selectedServices: services(from: providerIDs),
+                    selectedServices: services(from: providerIDs, details: dto.selectedServices),
                     reactions: reactions,
                     currentCatalogPosition: dto.currentCatalogPosition,
                     optionalExtensionAccepted: dto.optionalExtensionAccepted,
@@ -167,7 +168,7 @@ struct LocalViewerProfileMapper: Sendable {
             profileSchemaVersion: ViewerProfile.currentSchemaVersion,
             catalogID: catalogID(from: dto.lastCompletedCatalogReference),
             region: ViewingRegion(code: dto.regionCode),
-            selectedServices: services(from: dto.selectedProviderIDs),
+            selectedServices: services(from: dto.selectedProviderIDs, details: dto.selectedServices),
             reactions: ViewerMovieStateProjections.reactions(from: snapshot)
                 .mapValues(CalibrationReaction.init)
         )
@@ -189,7 +190,8 @@ struct LocalViewerProfileMapper: Sendable {
                     reactionsByMovieID: draft.reactions.mapValues(\.rawValue),
                     currentCatalogPosition: draft.currentCatalogPosition,
                     optionalExtensionAccepted: draft.optionalExtensionAccepted,
-                    catalogIsFrozen: draft.isCatalogFrozen
+                    catalogIsFrozen: draft.isCatalogFrozen,
+                    selectedServices: draft.selectedServices.map(SelectedStreamingServiceDTO.init)
                 )
             case let .recalibration(draft):
                 try ViewerProfileValidator.validate(draft: draft, catalog: catalog)
@@ -290,18 +292,15 @@ struct LocalViewerProfileMapper: Sendable {
         ).viewerProfileCatalogID
     }
 
-    private func services(from providerIDs: [Int]) throws -> [PilotStreamingService] {
-        let allowlist = Dictionary(
-            uniqueKeysWithValues: PilotStreamingService.allowlist.map { ($0.providerID, $0) }
-        )
-        let services = try providerIDs.map { id in
-            guard let service = allowlist[id] else {
-                throw LocalViewerProfileMappingError.invalidState
-            }
-            return service
+    private func services(
+        from ids: [Int],
+        details: [SelectedStreamingServiceDTO]? = nil
+    ) throws -> [StreamingService] {
+        do {
+            return try SelectedStreamingServices.resolve(providerIDs: ids, details: details)
+        } catch {
+            throw LocalViewerProfileMappingError.invalidState
         }
-        try ViewerProfileValidator.validateServices(services)
-        return services
     }
 
     private func reactions(from values: [Int: String]) throws -> [Int: CalibrationReaction] {

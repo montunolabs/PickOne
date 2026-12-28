@@ -32,6 +32,8 @@ struct HomeDecisionMovieItem: Identifiable, Equatable {
     let providers: [HomeDecisionProviderItem]
     let isSaved: Bool
     let feedbackMetadata: MovieFeedbackMetadata
+    /// TMDB's page with the movie's viewing options in the viewer's region.
+    var playbackOptionsURL: URL?
 
     /// Names one service and counts the rest, so the line fits its card.
     var providerSummary: String {
@@ -119,7 +121,8 @@ enum HomeDecisionPresentationMapper {
                 HomeDecisionProviderItem(id: provider.providerID, name: provider.name)
             },
             isSaved: isSaved,
-            feedbackMetadata: feedbackMetadata
+            feedbackMetadata: feedbackMetadata,
+            playbackOptionsURL: recommendation.availability.regionalWatchURL
         )
     }
 

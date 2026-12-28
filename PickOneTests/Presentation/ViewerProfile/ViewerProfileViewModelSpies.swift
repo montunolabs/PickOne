@@ -114,7 +114,7 @@ actor ViewerProfileManageSpy: ManageViewerProfileUseCase {
     }
 
     func selectServices(
-        _ services: [PilotStreamingService],
+        _ services: [StreamingService],
         in draft: FirstOnboardingDraft
     ) async throws -> FirstOnboardingDraft {
         FirstOnboardingDraft(
@@ -239,7 +239,7 @@ actor ViewerProfileManageSpy: ManageViewerProfileUseCase {
     }
 
     func updateServices(
-        _ services: [PilotStreamingService]
+        _ services: [StreamingService]
     ) async throws -> ViewerProfile {
         let profile = makeCompletedProfile()
         return ViewerProfile(

@@ -360,7 +360,7 @@ struct AvailabilityRepositoryTests {
 }
 
 private struct TestViewingContext: GetCurrentViewingContextUseCase {
-    let services: [PilotStreamingService]
+    let services: [StreamingService]
 
     func execute() async throws -> AvailabilityViewingContext {
         AvailabilityViewingContext(

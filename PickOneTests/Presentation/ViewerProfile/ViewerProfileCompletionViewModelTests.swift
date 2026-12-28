@@ -344,7 +344,7 @@ private actor CompletionManageSpy: ManageViewerProfileUseCase {
     }
 
     func selectServices(
-        _: [PilotStreamingService],
+        _: [StreamingService],
         in _: FirstOnboardingDraft
     ) async throws -> FirstOnboardingDraft {
         throw CompletionTestError.unexpectedCall
@@ -420,7 +420,7 @@ private actor CompletionManageSpy: ManageViewerProfileUseCase {
     }
 
     func updateServices(
-        _: [PilotStreamingService]
+        _: [StreamingService]
     ) async throws -> ViewerProfile {
         throw CompletionTestError.unexpectedCall
     }

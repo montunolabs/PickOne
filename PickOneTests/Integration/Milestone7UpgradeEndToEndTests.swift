@@ -162,7 +162,7 @@ struct Milestone7UpgradeEndToEndTests {
                     profileSchemaVersion: 1,
                     calibrationCatalogVersion: CalibrationCatalogID.spainHouseholdV1.rawValue,
                     regionCode: ViewingRegion.spain.code,
-                    selectedProviderIDs: [PilotStreamingService.netflix.providerID],
+                    selectedProviderIDs: [StreamingService.netflix.providerID],
                     reactionsByMovieID: profileReactions.mapValues(\.rawValue)
                 ),
                 profileDraft: nil
@@ -244,7 +244,7 @@ struct Milestone7UpgradeEndToEndTests {
                 shownMovieIDs: shownMovieIDs.sorted()
             ),
             regionCode: ViewingRegion.spain.code,
-            selectedProviderIDs: [PilotStreamingService.netflix.providerID],
+            selectedProviderIDs: [StreamingService.netflix.providerID],
             recommendations: []
         )
         let encoder = JSONEncoder()

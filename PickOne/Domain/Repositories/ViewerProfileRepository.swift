@@ -10,7 +10,7 @@ protocol ViewerProfileRepository: Sendable {
     func beginRecalibration(snapshot: CalibrationCatalogSnapshot) async throws -> RecalibrationDraft
     func saveRecalibrationDraft(_ draft: RecalibrationDraft) async throws
     func completeRecalibration() async throws -> ViewerProfile
-    func updateServices(_ services: [PilotStreamingService]) async throws -> ViewerProfile
+    func updateServices(_ services: [StreamingService]) async throws -> ViewerProfile
     func resetDraft() async throws
     func resetProfileAndDraft() async throws
 }

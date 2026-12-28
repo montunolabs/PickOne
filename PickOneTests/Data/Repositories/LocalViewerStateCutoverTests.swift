@@ -118,7 +118,7 @@ struct LocalViewerStateCutoverTests {
         let stateRepository = repository(files: files, ids: [secondID])
         let repository = LocalViewerProfileRepositoryAdapter(repository: stateRepository)
         let replacementService = try #require(
-            PilotStreamingService.allowlist.first { $0.providerID != 8 }
+            StreamingService.pilotServices.first { $0.providerID != 8 }
         )
 
         let profile = try await repository.updateServices([replacementService])
@@ -131,6 +131,42 @@ struct LocalViewerStateCutoverTests {
             replacementService.providerID,
         ])
         #expect(files.previousData == active)
+    }
+
+    @Test("a downloaded service survives a relaunch with its own name")
+    func downloadedServiceSurvivesRelaunch() async throws {
+        let firstID = try LocalViewerStateTestFixtures.uuid(LocalViewerStateTestFixtures.firstID)
+        let secondID = try LocalViewerStateTestFixtures.uuid(LocalViewerStateTestFixtures.secondID)
+        let active = try LocalViewerStateTestFixtures.encoded(
+            envelope(id: firstID, completedProfile: completedProfile(providerIDs: [8, 1899]))
+        )
+        let files = InMemoryLocalViewerStateFileStore(activeData: active)
+        let sut = LocalViewerProfileRepositoryAdapter(repository: repository(files: files, ids: [secondID]))
+        guard case let .completed(legacy, _) = await sut.loadState() else {
+            Issue.record("Expected a profile saved with IDs only to load")
+            return
+        }
+        #expect(legacy.selectedServices == [.netflix, .hboMax])
+        let filmin = StreamingService(
+            providerID: 63, name: "Filmin", logoPath: "/filmin.jpg", productOrder: 6
+        )
+
+        let updated = try await sut.updateServices([.netflix, filmin])
+
+        #expect(updated.selectedServices == [.netflix, filmin])
+        let relaunched = LocalViewerProfileRepositoryAdapter(repository: repository(files: files, ids: []))
+        #expect(await relaunched.loadState() == .completed(profile: updated, recalibrationDraft: nil))
+    }
+
+    @Test("stored service details that contradict the selection are damaged data")
+    func contradictoryServiceDetails() throws {
+        let details = [SelectedStreamingServiceDTO(.netflix)]
+        #expect(throws: SelectedStreamingServicesError.invalidSelection) {
+            _ = try SelectedStreamingServices.resolve(providerIDs: [63], details: details)
+        }
+        #expect(throws: SelectedStreamingServicesError.invalidSelection) {
+            _ = try SelectedStreamingServices.resolve(providerIDs: [63])
+        }
     }
 
     @Test("normal preference reset preserves watched facts and Watchlist intent")

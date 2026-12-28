@@ -303,7 +303,8 @@ extension LocalViewerStateRepository {
             profileSchemaVersion: CompletedViewerProfileV2DTO.schemaVersion,
             lastCompletedCatalogReference: storedDraft.frozenCatalog.reference,
             regionCode: activeProfile.regionCode,
-            selectedProviderIDs: activeProfile.selectedProviderIDs
+            selectedProviderIDs: activeProfile.selectedProviderIDs,
+            selectedServices: activeProfile.selectedServices
         )
         let inputsChanged = completed != activeProfile || states != current.snapshot.states
         let persisted = try persistProfileState(
@@ -319,7 +320,7 @@ extension LocalViewerStateRepository {
     }
 
     func updateProfileServices(
-        _ services: [PilotStreamingService]
+        _ services: [StreamingService]
     ) throws -> ViewerProfile {
         do {
             try ViewerProfileValidator.validateServices(services)
@@ -337,7 +338,8 @@ extension LocalViewerStateRepository {
             profileSchemaVersion: activeProfile.profileSchemaVersion,
             lastCompletedCatalogReference: activeProfile.lastCompletedCatalogReference,
             regionCode: activeProfile.regionCode,
-            selectedProviderIDs: services.map(\.providerID)
+            selectedProviderIDs: services.map(\.providerID),
+            selectedServices: services.map(SelectedStreamingServiceDTO.init)
         )
         let persisted = try persistProfileState(
             LocalViewerProfileStateV2DTO(
@@ -346,7 +348,7 @@ extension LocalViewerStateRepository {
             ),
             states: current.snapshot.states,
             current: current,
-            recommendationInputsChanged: completed != activeProfile
+            recommendationInputsChanged: completed.selectedProviderIDs != activeProfile.selectedProviderIDs
         )
         return try completedProfile(from: persisted)
     }

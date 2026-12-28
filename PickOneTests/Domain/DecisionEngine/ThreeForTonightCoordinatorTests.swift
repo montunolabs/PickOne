@@ -408,10 +408,10 @@ private extension ThreeForTonightCoordinatorTests {
             genres: [DecisionGenre(id: 18, name: "Drama")]
         )
         let provider = try DecisionProviderSnapshot(
-            providerID: PilotStreamingService.netflix.providerID,
-            name: PilotStreamingService.netflix.name,
+            providerID: StreamingService.netflix.providerID,
+            name: StreamingService.netflix.name,
             logoPath: "/netflix.jpg",
-            productOrder: PilotStreamingService.netflix.productOrder
+            productOrder: StreamingService.netflix.productOrder
         )
         let recommendation = try PersistedDecisionRecommendation(
             role: .safeChoice,
@@ -446,8 +446,8 @@ private extension ThreeForTonightCoordinatorTests {
                 region: .spain,
                 watchURL: "https://www.themoviedb.org/movie/\(movieID)/watch",
                 flatrate: [ProviderOfferEvidence(
-                    providerID: PilotStreamingService.netflix.providerID,
-                    sourceName: PilotStreamingService.netflix.name,
+                    providerID: StreamingService.netflix.providerID,
+                    sourceName: StreamingService.netflix.name,
                     logoPath: "/netflix.jpg"
                 )],
                 rent: [],

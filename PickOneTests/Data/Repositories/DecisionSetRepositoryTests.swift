@@ -359,7 +359,7 @@ struct DecisionSetRepositoryTests {
 
 private extension DecisionSetRepositoryTests {
     func profile(
-        services: [PilotStreamingService],
+        services: [StreamingService],
         reactions: [Int: CalibrationReaction]
     ) -> ViewerProfile {
         ViewerProfile(

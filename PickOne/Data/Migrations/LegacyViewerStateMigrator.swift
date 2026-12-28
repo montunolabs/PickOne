@@ -320,22 +320,14 @@ struct LegacyViewerStateMigrator: Sendable {
         return catalog
     }
 
-    private func services(from ids: [Int]) throws -> [PilotStreamingService] {
-        let allowlist = Dictionary(
-            uniqueKeysWithValues: PilotStreamingService.allowlist.map { ($0.providerID, $0) }
-        )
-        let services = try ids.map { id in
-            guard let service = allowlist[id] else {
-                throw LegacyViewerStateMigrationError.corruptData
-            }
-            return service
-        }
+    private func services(
+        from ids: [Int]
+    ) throws -> [StreamingService] {
         do {
-            try ViewerProfileValidator.validateServices(services)
+            return try SelectedStreamingServices.resolve(providerIDs: ids)
         } catch {
             throw LegacyViewerStateMigrationError.corruptData
         }
-        return services
     }
 
     private func reactions(from values: [Int: String]) throws -> [Int: CalibrationReaction] {

@@ -356,7 +356,7 @@ private extension HomeExhaustionRecoveryIntegrationTests {
                         localeIdentifier: "es-ES"
                     ),
                     regionCode: ViewingRegion.spain.code,
-                    selectedProviderIDs: [PilotStreamingService.netflix.providerID]
+                    selectedProviderIDs: [StreamingService.netflix.providerID]
                 ),
                 profileDraft: nil
             ),
@@ -414,7 +414,7 @@ private extension HomeExhaustionRecoveryIntegrationTests {
             ),
             sourceViewerStateSnapshotID: snapshotID,
             regionCode: ViewingRegion.spain.code,
-            selectedProviderIDs: [PilotStreamingService.netflix.providerID],
+            selectedProviderIDs: [StreamingService.netflix.providerID],
             recommendations: []
         )
     }

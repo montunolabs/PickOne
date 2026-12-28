@@ -42,7 +42,7 @@
             guard let metadata = try? MovieFeedbackMetadata(
                 title: title, releaseYear: 2016, posterPath: nil
             ) else { return nil }
-            let services = Array(PilotStreamingService.allowlist.prefix(providerCount))
+            let services = Array(StreamingService.pilotServices.prefix(providerCount))
             return HomeDecisionMovieItem(
                 id: isSafeChoice ? 101 : 202,
                 title: title,

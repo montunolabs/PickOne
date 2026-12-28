@@ -1,10 +1,6 @@
 import Foundation
 
 enum ViewerProfileCopy {
-    static let serviceTitle = String(localized: "Streaming services")
-    static let region = String(localized: "Availability region: Spain")
-    static let serviceGuidance =
-        String(localized: "Choose the services where you can watch movies without paying extra.")
     static let progress = String(localized: "8 taste signals help us start with more confidence.")
     static let lowSignalTitle = String(localized: "Want to rate a few more?")
     static let lowSignalBody =

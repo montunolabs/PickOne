@@ -3,7 +3,7 @@ import Testing
 
 @Suite("Manage viewer profile tests")
 struct ManageViewerProfileTests {
-    @Test("service selection validates allowlist and requires one before calibration")
+    @Test("service selection rejects invalid services and requires one before calibration")
     func serviceValidation() async throws {
         let (repository, sut) = makeSUT()
         let draft = try await sut.beginFirstOnboarding()
@@ -15,8 +15,8 @@ struct ManageViewerProfileTests {
             )
         }
 
-        let unsupported = PilotStreamingService(
-            providerID: 999,
+        let unsupported = StreamingService(
+            providerID: 0,
             name: "Unsupported",
             productOrder: 0
         )

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. ADR-017 replaces its fixed provider allowlist.
 
 ## Context
 

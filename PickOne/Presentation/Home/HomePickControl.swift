@@ -147,6 +147,20 @@ struct HomeWatchControl: View {
             }
             .buttonStyle(HomeCardButtonStyle(isProminent: true))
             .accessibilityIdentifier("home-watch-menu-\(item.id)")
+        } else if let url = item.playbackOptionsURL {
+            // PickOne has no link for these services, so the button names the
+            // page it really opens.
+            Button {
+                openURL(url)
+            } label: {
+                ViewThatFits(in: .horizontal) {
+                    Text("Open TMDB").fixedSize()
+                    Label("Watch", systemImage: "arrow.up.right")
+                }
+            }
+            .buttonStyle(HomeCardButtonStyle(isProminent: true))
+            .accessibilityLabel(Text("View playback options on TMDB"))
+            .accessibilityIdentifier("home-watch-tmdb-\(item.id)")
         }
     }
 }

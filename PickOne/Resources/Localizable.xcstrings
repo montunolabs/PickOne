@@ -341,19 +341,19 @@
         }
       }
     },
-    "Availability region: Spain" : {
+    "Available in %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Availability region: Spain"
+            "value" : "Available in %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disponibilidad en España"
+            "value" : "Disponibles en %@"
           }
         }
       }
@@ -560,6 +560,23 @@
         }
       }
     },
+    "Check your connection and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check your connection and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba tu conexión e inténtalo de nuevo."
+          }
+        }
+      }
+    },
     "Choice cancelled." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -577,19 +594,19 @@
         }
       }
     },
-    "Choose the services where you can watch movies without paying extra." : {
+    "Choose the services you already pay for in %@. We only recommend what you can watch without paying extra." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose the services where you can watch movies without paying extra."
+            "value" : "Choose the services you already pay for in %@. We only recommend what you can watch without paying extra."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige las plataformas en las que puedes ver películas sin pagar nada más."
+            "value" : "Elige los servicios que ya pagas en %@. Solo te recomendaremos lo que puedas ver sin pagar más."
           }
         }
       }
@@ -759,6 +776,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudieron cargar las películas"
+          }
+        }
+      }
+    },
+    "Couldn't load services" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load services"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido cargar los servicios"
           }
         }
       }
@@ -1267,6 +1301,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca una película por su título"
+          }
+        }
+      }
+    },
+    "Find a service" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find a service"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar servicio"
+          }
+        }
+      }
+    },
+    "Find another service" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find another service"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar otro servicio"
           }
         }
       }
@@ -1844,6 +1912,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cargando preferencias..."
+          }
+        }
+      }
+    },
+    "Loading services…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading services…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando servicios…"
           }
         }
       }
@@ -3512,6 +3597,23 @@
         }
       }
     },
+    "Services" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Services"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servicios"
+          }
+        }
+      }
+    },
     "Sessions confirmed watched" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3799,6 +3901,23 @@
         }
       }
     },
+    "That service isn't on the list for your country." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That service isn't on the list for your country."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese servicio no está en la lista de tu país."
+          }
+        }
+      }
+    },
     "The action could not be completed. Please try again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3812,6 +3931,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo completar la acción. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "The list updates by itself. Services you already chose stay here." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The list updates by itself. Services you already chose stay here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lista se actualiza sola. Los servicios que ya elegiste se conservan."
           }
         }
       }
@@ -4139,6 +4275,23 @@
         }
       }
     },
+    "Open TMDB" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open TMDB"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir TMDB"
+          }
+        }
+      }
+    },
     "View playback options on TMDB" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4445,6 +4598,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Qué te pareció?"
+          }
+        }
+      }
+    },
+    "Where do you watch movies?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where do you watch movies?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Dónde ves películas?"
           }
         }
       }

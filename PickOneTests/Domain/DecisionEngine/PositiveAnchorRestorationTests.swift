@@ -189,10 +189,10 @@ struct PositiveAnchorRestorationTests {
             ),
             availability: DecisionAvailabilitySnapshot(
                 matchingProviders: [DecisionProviderSnapshot(
-                    providerID: PilotStreamingService.netflix.providerID,
-                    name: PilotStreamingService.netflix.name,
+                    providerID: StreamingService.netflix.providerID,
+                    name: StreamingService.netflix.name,
                     logoPath: "/netflix.jpg",
-                    productOrder: PilotStreamingService.netflix.productOrder
+                    productOrder: StreamingService.netflix.productOrder
                 )],
                 verifiedAt: Date(timeIntervalSince1970: 2000),
                 regionalWatchURL: URL(string: "https://www.themoviedb.org/movie/10/watch")
@@ -246,10 +246,10 @@ struct PositiveAnchorRestorationTests {
             ),
             availability: DecisionAvailabilitySnapshot(
                 matchingProviders: [DecisionProviderSnapshot(
-                    providerID: PilotStreamingService.netflix.providerID,
-                    name: PilotStreamingService.netflix.name,
+                    providerID: StreamingService.netflix.providerID,
+                    name: StreamingService.netflix.name,
                     logoPath: "/netflix.jpg",
-                    productOrder: PilotStreamingService.netflix.productOrder
+                    productOrder: StreamingService.netflix.productOrder
                 )],
                 verifiedAt: Date(timeIntervalSince1970: 2000),
                 regionalWatchURL: URL(string: "https://www.themoviedb.org/movie/10/watch")

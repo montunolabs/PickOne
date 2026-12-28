@@ -201,9 +201,9 @@ struct DecisionSetEvidenceRecoveryTests {
                         in: safe.availability,
                         with: DecisionProviderSnapshotV1DTO(
                             providerID: safeProvider.providerID,
-                            name: "Disney Plus",
+                            name: " ",
                             logoPath: "/tmdb-logo.jpg",
-                            productOrder: 3
+                            productOrder: safeProvider.productOrder
                         )
                     )
                 )

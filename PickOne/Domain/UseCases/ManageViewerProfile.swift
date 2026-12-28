@@ -4,7 +4,7 @@ protocol ManageViewerProfileUseCase: Sendable {
     func loadState() async -> ViewerProfileLoadState
     func beginFirstOnboarding() async throws -> FirstOnboardingDraft
     func selectServices(
-        _ services: [PilotStreamingService],
+        _ services: [StreamingService],
         in draft: FirstOnboardingDraft
     ) async throws -> FirstOnboardingDraft
     func beginCalibration(
@@ -27,7 +27,7 @@ protocol ManageViewerProfileUseCase: Sendable {
     func completeFirstOnboarding() async throws -> ViewerProfile
     func beginRecalibration(snapshot: CalibrationCatalogSnapshot) async throws -> RecalibrationDraft
     func completeRecalibration() async throws -> ViewerProfile
-    func updateServices(_ services: [PilotStreamingService]) async throws -> ViewerProfile
+    func updateServices(_ services: [StreamingService]) async throws -> ViewerProfile
     func resetDraft() async throws
     func resetProfileAndDraft() async throws
 }
@@ -53,7 +53,7 @@ struct ManageViewerProfile: ManageViewerProfileUseCase {
     }
 
     func selectServices(
-        _ services: [PilotStreamingService],
+        _ services: [StreamingService],
         in draft: FirstOnboardingDraft
     ) async throws -> FirstOnboardingDraft {
         let updated = try FirstOnboardingDraft(
@@ -202,7 +202,7 @@ struct ManageViewerProfile: ManageViewerProfileUseCase {
         try await repository.completeRecalibration()
     }
 
-    func updateServices(_ services: [PilotStreamingService]) async throws -> ViewerProfile {
+    func updateServices(_ services: [StreamingService]) async throws -> ViewerProfile {
         try await repository.updateServices(validatedServices(services))
     }
 
@@ -267,15 +267,13 @@ struct ManageViewerProfile: ManageViewerProfileUseCase {
     }
 
     private func validatedServices(
-        _ services: [PilotStreamingService]
-    ) throws -> [PilotStreamingService] {
-        let selectedIDs = Set(services.map(\.providerID))
-        let normalized = PilotStreamingService.allowlist.filter {
-            selectedIDs.contains($0.providerID)
+        _ services: [StreamingService]
+    ) throws -> [StreamingService] {
+        do {
+            try ViewerProfileValidator.validateServices(services)
+        } catch let error as ViewerProfileValidationError {
+            throw ViewerProfileRepositoryError.validation(error)
         }
-        guard normalized.count == services.count else {
-            throw ViewerProfileRepositoryError.validation(.unsupportedService)
-        }
-        return normalized
+        return services.inProductOrder()
     }
 }

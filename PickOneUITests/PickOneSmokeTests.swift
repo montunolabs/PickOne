@@ -150,6 +150,34 @@ final class PickOneSmokeTests: XCTestCase {
     }
 
     @MainActor
+    func testFindingAServiceOutsideTheBestKnownOnes() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-ui-testing", "-ui-testing-reset-viewer-profile",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+        ]
+        app.launch()
+
+        XCTAssertTrue(app.buttons["streaming-service-8"].waitForExistence(timeout: 15))
+        XCTAssertFalse(app.buttons["Continue"].isEnabled)
+        XCTAssertFalse(app.buttons["streaming-service-11"].exists)
+        app.buttons["all-streaming-services"].tap()
+
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 15))
+        search.tap()
+        search.typeText("mubi")
+        XCTAssertTrue(app.buttons["streaming-service-8"].waitForNonExistence(timeout: 15))
+        app.buttons["streaming-service-11"].tap()
+        XCTAssertTrue(app.buttons["streaming-service-11"].wait(for: \.isSelected, toEqual: true, timeout: 15))
+        app.terminate()
+
+        app.launchArguments.removeAll { $0 == "-ui-testing-reset-viewer-profile" }
+        app.launch()
+        XCTAssertTrue(app.buttons["streaming-service-8"].waitForExistence(timeout: 15))
+    }
+
+    @MainActor
     private func launchReadyApp(extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
@@ -158,7 +186,7 @@ final class PickOneSmokeTests: XCTestCase {
         app.launchArguments.append(contentsOf: extraArguments)
         app.launch()
 
-        XCTAssertTrue(app.staticTexts["Streaming services"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Where do you watch movies?"].waitForExistence(timeout: 15))
         tapButton("Netflix", in: app)
         tapButton("Continue", in: app)
 

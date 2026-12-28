@@ -15,6 +15,7 @@ struct AppRootView: View {
                 case .onboarding:
                     FirstOnboardingView(
                         model: profileModel,
+                        streamingServicesModel: container.streamingServicesViewModel,
                         imagePipeline: container.imagePipeline
                     )
                 case .main:

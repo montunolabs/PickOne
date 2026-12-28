@@ -89,8 +89,27 @@ struct CheckMovieAvailabilityTests {
         }
     }
 
-    @Test("unselected and non-allowlisted providers are ineligible")
-    func unselectedAndNonAllowlistedAreIneligible() async throws {
+    @Test("a selected service outside the pilot four is eligible")
+    func downloadedServiceIsEligible() async throws {
+        let filmin = StreamingService(providerID: 63, name: "Filmin", productOrder: 6)
+        let sut = makeSUT(
+            evidence: AvailabilityTestFixtures.verifiedEvidence(
+                flatrate: [AvailabilityTestFixtures.offer(id: 63)]
+            ),
+            context: AvailabilityViewingContext(region: .spain, selectedServices: [filmin])
+        )
+
+        let outcome = try await sut.execute(movieID: 42)
+
+        guard case let .eligible(providers, _) = outcome else {
+            Issue.record("Expected eligible")
+            return
+        }
+        #expect(providers.map(\.name) == ["Filmin"])
+    }
+
+    @Test("unselected providers are ineligible")
+    func unselectedAreIneligible() async throws {
         let evidence = AvailabilityTestFixtures.verifiedEvidence(
             flatrate: [
                 AvailabilityTestFixtures.offer(id: 337),
@@ -99,14 +118,7 @@ struct CheckMovieAvailabilityTests {
         )
         let context = AvailabilityViewingContext(
             region: .spain,
-            selectedServices: [
-                .netflix,
-                PilotStreamingService(
-                    providerID: 999,
-                    name: "Unsupported",
-                    productOrder: 0
-                ),
-            ]
+            selectedServices: [.netflix]
         )
         let sut = makeSUT(evidence: evidence, context: context)
 
@@ -171,7 +183,7 @@ struct CheckMovieAvailabilityTests {
 
 private let spainPilotContext = AvailabilityViewingContext(
     region: .spain,
-    selectedServices: PilotStreamingService.allowlist
+    selectedServices: StreamingService.pilotServices
 )
 
 private struct StaticViewingContext: GetCurrentViewingContextUseCase {

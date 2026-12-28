@@ -28,7 +28,20 @@ struct MyMoviesViewModelTests {
             return
         }
         #expect(items.map(\.id) == [movie.movieID])
-        #expect(items.first?.stateLabel == String(localized: "Watched"))
+        #expect(items.first?.status?.text == String(localized: "Watched"))
+    }
+
+    @Test("a movie rated in calibration gets its poster when shown")
+    func missingPosterIsLoaded() async {
+        let item = MyMoviesItemPresentation(id: 9, title: "Movie", releaseYear: nil, posterURL: nil)
+        let sut = MyMoviesViewModel(
+            getMyMovies: MyMoviesUseCaseStub(states: []),
+            getMovieMetadata: PosterMetadataStub()
+        )
+
+        await sut.loadPosterIfMissing(for: item)
+
+        #expect(sut.posterURL(for: item)?.lastPathComponent == "poster-9.jpg")
     }
 
     @Test("load failure is blocking and retryable")
@@ -93,5 +106,16 @@ private actor MyMoviesUseCaseStub: GetMyMoviesUseCase {
     ) {
         self.states = states
         self.error = error
+    }
+}
+
+private struct PosterMetadataStub: GetCalibrationMovieMetadataUseCase {
+    func execute(movieID: Int) async throws -> CalibrationMovieMetadata {
+        CalibrationMovieMetadata(
+            title: "Movie",
+            originalTitle: "Movie",
+            releaseYear: nil,
+            posterPath: "/poster-\(movieID).jpg"
+        )
     }
 }

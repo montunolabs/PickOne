@@ -11,10 +11,7 @@ struct MovieFeedbackSection: View {
     let toggleWatchlist: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Your feedback")
-                .font(.headline)
-
+        CardSection(title: "Have you seen it?") {
             switch state {
                 case .loading:
                     ProgressView("Loading your feedback...")
@@ -39,7 +36,6 @@ struct MovieFeedbackSection: View {
                     )
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Movie feedback")
         .accessibilityIdentifier("movie-feedback-section")
@@ -48,8 +44,6 @@ struct MovieFeedbackSection: View {
 
 @MainActor
 private struct MovieFeedbackControls: View {
-    @ScaledMetric(relativeTo: .body) private var minimumReactionWidth = 138.0
-
     let model: MovieFeedbackPresentationModel
     let isSaving: Bool
     let canSubmit: Bool
@@ -60,107 +54,56 @@ private struct MovieFeedbackControls: View {
     let toggleWatchlist: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            LazyVGrid(
-                columns: [GridItem(
-                    .adaptive(minimum: minimumReactionWidth),
-                    alignment: .leading
-                )],
-                alignment: .leading,
-                spacing: 8
-            ) {
-                ForEach(MovieReaction.allCases, id: \.rawValue) { reaction in
-                    MovieReactionButton(
-                        reaction: reaction,
-                        isSelected: model.reaction == reaction,
-                        action: { setReaction(reaction) }
-                    )
+        VStack(alignment: .leading, spacing: 8) {
+            MovieReactionPicker(
+                selected: model.reaction,
+                identifierPrefix: "movie-feedback-reaction",
+                select: { reaction in
+                    reaction == model.reaction ? removeReaction() : setReaction(reaction)
                 }
-            }
-
-            if model.reaction != nil {
-                Button("Remove rating", action: removeReaction)
-                    .buttonStyle(.bordered)
-                    .accessibilityIdentifier("movie-feedback-remove-reaction")
-            }
-
-            Button(action: toggleWatched) {
-                Label(
-                    model.isWatched ? "Mark unwatched" : "Mark watched",
-                    systemImage: model.isWatched ? "eye.slash" : "eye"
+            )
+            // The tile names the state. VoiceOver and Voice Control also get
+            // the action, because the same tile sets and clears it.
+            FeedbackTileGrid(columns: 3) {
+                FeedbackTile(
+                    title: String(localized: "Watchlist"),
+                    systemImage: "bookmark",
+                    isSelected: model.isInWatchlist,
+                    action: toggleWatchlist
                 )
-            }
-            .buttonStyle(.bordered)
-            .accessibilityIdentifier("movie-feedback-watched")
-
-            if !model.isWatched {
-                Divider()
-
-                Button(action: toggleNotInterested) {
-                    Label(
-                        model.isNotInterested ? "Undo Not interested" : "Not interested",
-                        systemImage: model.isNotInterested ? "hand.thumbsdown.fill" : "hand.thumbsdown"
-                    )
-                }
-                .buttonStyle(.bordered)
-                .tint(model.isNotInterested ? .orange : nil)
-                .accessibilityAddTraits(model.isNotInterested ? .isSelected : [])
-                .accessibilityIdentifier("movie-feedback-not-interested")
-
-                Button(action: toggleWatchlist) {
-                    Label(
-                        model.isInWatchlist ? "Remove from Watchlist" : "Add to Watchlist",
-                        systemImage: model.isInWatchlist ? "bookmark.fill" : "bookmark"
-                    )
-                }
-                .buttonStyle(.bordered)
-                .tint(model.isInWatchlist ? .green : nil)
-                .accessibilityAddTraits(model.isInWatchlist ? .isSelected : [])
+                .accessibilityLabel(model.isInWatchlist ? "Remove from Watchlist" : "Add to Watchlist")
+                .accessibilityInputLabels([Text("Watchlist")])
                 .accessibilityIdentifier("movie-feedback-watchlist")
+                .disabled(model.isWatched)
+
+                FeedbackTile(
+                    title: String(localized: "Watched"),
+                    systemImage: "eye",
+                    isSelected: model.isWatched,
+                    action: toggleWatched
+                )
+                .accessibilityLabel(model.isWatched ? "Mark unwatched" : "Mark watched")
+                .accessibilityInputLabels([Text("Watched")])
+                .accessibilityIdentifier("movie-feedback-watched")
+
+                FeedbackTile(
+                    title: String(localized: "Not interested"),
+                    systemImage: "nosign",
+                    isSelected: model.isNotInterested,
+                    action: toggleNotInterested
+                )
+                .accessibilityLabel(model.isNotInterested ? "Undo Not interested" : "Not interested")
+                .accessibilityInputLabels([Text("Not interested")])
+                .accessibilityIdentifier("movie-feedback-not-interested")
+                .disabled(model.isWatched)
             }
 
-            if isSaving {
-                ProgressView("Saving...")
-                    .controlSize(.small)
-                    .accessibilityIdentifier("movie-feedback-saving")
-            } else if !canSubmit {
+            if !isSaving, !canSubmit {
                 Text("Feedback controls are unavailable until movie details can be loaded.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
         .disabled(isSaving || !canSubmit)
-    }
-}
-
-@MainActor
-private struct MovieReactionButton: View {
-    let reaction: MovieReaction
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Label(
-                reaction.feedbackTitle,
-                systemImage: isSelected ? "checkmark.circle.fill" : "circle"
-            )
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .buttonStyle(.bordered)
-        .tint(isSelected ? .accentColor : nil)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier("movie-feedback-reaction-\(reaction.rawValue)")
-    }
-}
-
-private extension MovieReaction {
-    var feedbackTitle: String {
-        switch self {
-            case .loveIt: String(localized: "Love it")
-            case .likeIt: String(localized: "Like it")
-            case .itWasOkay: String(localized: "It was okay")
-            case .didNotLikeIt: String(localized: "Didn't like it")
-        }
     }
 }

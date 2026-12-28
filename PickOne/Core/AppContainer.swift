@@ -45,6 +45,7 @@ final class AppContainer {
     let releaseWindowViewModel: ReleaseWindowViewModel
     let watchlistViewModel: WatchlistViewModel
     let searchViewModel: SearchViewModel
+    let movieMarksModel: MovieMarksModel
     let recommendationViewModel: RecommendationViewModel
     let homeDecisionViewModel: HomeDecisionViewModel
     let viewerProfileViewModel: ViewerProfileViewModel
@@ -73,18 +74,15 @@ final class AppContainer {
                 && !AppConfiguration.usesHomeCompositionScenarioForUITests
                 ? HomeRecoveryUITestingScenario.makeHomeUseCase()
                 : UITestingThreeForTonightUseCase()
-        } else {
-            movieDetailUseCase = useCases.getMovieDetail
-            availabilityUseCase = useCases.checkMovieAvailability
-            playbackOptionsUseCase = useCases.preparePlaybackOptions
-            homeUseCase = useCases.threeForTonight
-        }
-        if AppConfiguration.isUITesting {
             homeViewerMovieStateUpdateUseCase = UITestingHomeFeedbackUpdate(
                 base: useCases.updateViewerMovieState,
                 failsFirstUpdate: AppConfiguration.failsFirstHomeFeedbackForUITests
             )
         } else {
+            movieDetailUseCase = useCases.getMovieDetail
+            availabilityUseCase = useCases.checkMovieAvailability
+            playbackOptionsUseCase = useCases.preparePlaybackOptions
+            homeUseCase = useCases.threeForTonight
             homeViewerMovieStateUpdateUseCase = useCases.updateViewerMovieState
         }
         #if DEBUG
@@ -130,16 +128,18 @@ final class AppContainer {
                 homeDecisionViewModel?.repair(after: change)
             }
         )
-        searchViewModel = SearchViewModel(
-            searchMovies: searchMovies,
-            searchHistory: useCases.searchHistory
+        movieMarksModel = MovieMarksModel(
+            getViewerMovieStates: useCases.getViewerMovieStates,
+            updateViewerMovieState: useCases.updateViewerMovieState
         )
-        recommendationViewModel = RecommendationViewModel(
-            getChatRecommendations: useCases.getChatRecommendations
-        )
+        searchViewModel = SearchViewModel(searchMovies: searchMovies, searchHistory: useCases.searchHistory)
+        recommendationViewModel = RecommendationViewModel(getChatRecommendations: useCases.getChatRecommendations)
         viewerProfileViewModel = Self.makeViewerProfileModel(useCases: useCases)
         streamingServicesViewModel = StreamingServicesViewModel(getCatalog: useCases.getStreamingServiceCatalog)
-        let myMovies = MyMoviesViewModel(getMyMovies: useCases.getMyMovies)
+        let myMovies = MyMoviesViewModel(
+            getMyMovies: useCases.getMyMovies,
+            getMovieMetadata: AppConfiguration.isUITesting ? nil : useCases.getCalibrationMovieMetadata
+        )
         viewingConfirmationViewModel = Self.makeConfirmationModel(
             decisions: viewingDecisions, viewerState: repositories.viewerState, movie: repositories.movie,
             home: homeDecisionViewModel, myMovies: myMovies
@@ -202,6 +202,7 @@ private extension AppContainer {
         let getWatchlist: GetWatchlist
         let setWatchlistMembership: SetWatchlistMembership
         let getMyMovies: GetMyMovies
+        let getViewerMovieStates: GetViewerMovieStates
         let getViewerMovieState: GetViewerMovieState
         let updateViewerMovieState: UpdateViewerMovieState
         let searchMovies: SearchMovies
@@ -469,6 +470,7 @@ private extension AppContainer {
             getWatchlist: GetWatchlist(repository: repositories.watchlist),
             setWatchlistMembership: SetWatchlistMembership(repository: repositories.watchlist),
             getMyMovies: GetMyMovies(repository: repositories.viewerState),
+            getViewerMovieStates: GetViewerMovieStates(repository: repositories.viewerState),
             getViewerMovieState: GetViewerMovieState(
                 repository: repositories.viewerState
             ),

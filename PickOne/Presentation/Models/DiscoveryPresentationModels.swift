@@ -13,4 +13,5 @@ struct DiscoveryMovieItem: Identifiable, Equatable {
     let posterURL: URL?
     let releaseYearText: String?
     let ratingText: String
+    var feedbackMetadata: MovieFeedbackMetadata?
 }

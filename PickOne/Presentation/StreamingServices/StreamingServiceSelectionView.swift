@@ -153,6 +153,7 @@ private struct AllStreamingServicesView: View {
     let selectedProviderIDs: Set<Int>
     let imagePipeline: ImagePipeline
     let toggle: (StreamingService) -> Void
+    @Environment(\.dismiss) private var dismiss
     @State private var query = ""
 
     var body: some View {
@@ -173,5 +174,19 @@ private struct AllStreamingServicesView: View {
             prompt: Text("Find a service")
         )
         .autocorrectionDisabled()
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 8) {
+                Text("Services chosen: \(selectedProviderIDs.count)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Button { dismiss() } label: {
+                    Text("Done").font(.headline).frame(maxWidth: .infinity)
+                }
+                .primaryAction()
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .background(Color(.systemGroupedBackground))
+        }
     }
 }

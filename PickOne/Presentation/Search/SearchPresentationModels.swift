@@ -28,7 +28,7 @@ struct SearchMovieItem: Identifiable, Equatable {
     let title: String
     let posterURL: URL?
     let releaseYear: String?
-    let rating: String
+    let rating: String?
     let overview: String
 
     /// The MovieSummary for passing to use cases
@@ -54,7 +54,7 @@ enum SearchPresentationMapper {
             title: movie.title,
             posterURL: posterURL(for: movie.posterPath),
             releaseYear: movie.releaseYear.map(String.init),
-            rating: String(format: "%.1f", movie.rating),
+            rating: MovieDisplayText.rating(movie.rating),
             overview: "", // Summary doesn't have overview
             movieSummary: movie
         )

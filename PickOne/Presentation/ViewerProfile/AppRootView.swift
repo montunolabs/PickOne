@@ -126,20 +126,21 @@ private struct ViewerProfileRecoveryView: View {
             case .corruptData:
                 ViewerProfileCopy.corruptBody
             case .loadFailed:
-                "Your saved movie data couldn't be loaded. Your data was preserved."
+                String(localized: "Your saved movie data couldn't be loaded. Your data was preserved.")
         }
     }
 
     var body: some View {
-        ContentUnavailableView {
-            Label(title, systemImage: "exclamationmark.triangle")
-        } description: {
-            Text(message)
-        } actions: {
-            Button("Try again", action: tryAgain)
-            if let reset {
-                Button("Reset all movie data", role: .destructive, action: reset)
+        EmptyStateView(
+            title: title,
+            message: message,
+            systemImage: "exclamationmark.triangle",
+            actionTitle: "Try again",
+            action: tryAgain,
+            secondaryAction: reset.map {
+                .init(title: "Reset all movie data", role: .destructive, perform: $0)
             }
-        }
+        )
+        .background(Color(.systemGroupedBackground))
     }
 }

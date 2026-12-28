@@ -2,6 +2,7 @@ import SwiftUI
 
 @MainActor
 struct CalibrationFlowView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Bindable var model: ViewerProfileViewModel
     let mode: CalibrationPresentationMode
     let imagePipeline: ImagePipeline
@@ -15,6 +16,7 @@ struct CalibrationFlowView: View {
                 calibrationContent
             }
         }
+        .background(Color(.systemGroupedBackground))
         .navigationTitle(mode == .firstOnboarding ? "Taste calibration" : "Repeat calibration")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -25,9 +27,10 @@ struct CalibrationFlowView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Cancel calibration", role: .destructive) {
+                    Button("Cancel", role: .destructive) {
                         confirmsCancelCalibration = true
                     }
+                    .accessibilityLabel("Cancel calibration")
                 }
             }
         }
@@ -59,64 +62,99 @@ struct CalibrationFlowView: View {
         }
     }
 
+    @ViewBuilder
     private var movieCard: some View {
-        ScrollView {
-            VStack(spacing: 18) {
-                Text(ViewerProfileCopy.progress)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+        if dynamicTypeSize.isAccessibilitySize {
+            ScrollView {
+                movieContent { poster.frame(height: 300) }
+            }
+        } else {
+            movieContent { poster.frame(maxHeight: .infinity) }
+        }
+    }
 
-                Text("Movie \(model.draftPosition(for: mode) + 1)")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
+    private func movieContent(@ViewBuilder poster: () -> some View) -> some View {
+        VStack(spacing: 14) {
+            progress
+            poster()
+            if let movie = model.currentMovie {
+                VStack(spacing: 4) {
+                    Text(verbatim: movie.primaryText)
+                        .font(.system(.title2, design: .serif, weight: .semibold))
+                    if let secondary = movie.secondaryText {
+                        Text(verbatim: secondary)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .multilineTextAlignment(.center)
+            }
+            reactionButtons
+            Button("Back") {
+                Task { await model.goBack(mode: mode) }
+            }
+            .frame(minHeight: 44)
+            .disabled(model.isSaving)
+        }
+        .padding(.horizontal, ScreenStyle.margin)
+        .padding(.top, 8)
+    }
 
-                if let movie = model.currentMovie {
+    /// Counts the movies the viewer has rated, because the ones they have not
+    /// seen do not bring the end closer.
+    private var progress: some View {
+        let target = CalibrationFlow.confidenceTarget
+        let rated = min(model.ratedMovieCount(for: mode), target)
+        return VStack(spacing: 8) {
+            HStack(spacing: 6) {
+                ForEach(0 ..< target, id: \.self) { index in
+                    Capsule()
+                        .fill(index < rated ? AnyShapeStyle(.tint) : AnyShapeStyle(Color(.tertiarySystemFill)))
+                        .frame(height: 5)
+                }
+            }
+            .accessibilityHidden(true)
+            Text("\(rated) of \(target) movies rated")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private var poster: some View {
+        if let movie = model.currentMovie {
+            Color(.tertiarySystemFill)
+                .aspectRatio(2 / 3, contentMode: .fit)
+                .overlay {
                     RemoteImageView(
                         url: movie.posterURL,
                         loader: imagePipeline,
                         contentMode: .fill,
                         accessibilityLabel: movie.fallbackTitle
                     )
-                    .frame(width: 210, height: 315)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-
-                    VStack(spacing: 4) {
-                        Text(movie.primaryText)
-                            .font(.title2.bold())
-                            .multilineTextAlignment(.center)
-                        if let secondary = movie.secondaryText {
-                            Text(secondary)
-                                .font(.headline)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                        }
-                    }
+                    .id(movie.id)
                 }
-
-                reactionButtons
-
-                Button("Back") {
-                    Task { await model.goBack(mode: mode) }
-                }
-                .disabled(model.isSaving)
-            }
-            .padding()
+                .clipShape(.rect(cornerRadius: ScreenStyle.cardRadius))
         }
     }
 
     private var reactionButtons: some View {
-        LazyVGrid(
-            columns: [GridItem(.flexible()), GridItem(.flexible())],
-            spacing: 10
-        ) {
-            ForEach(CalibrationReaction.allCases, id: \.rawValue) { reaction in
-                Button(reaction.title) {
-                    Task { await model.react(reaction, mode: mode) }
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(selectedReaction == reaction ? .accentColor : .secondary)
-                .disabled(model.isSaving)
+        VStack(spacing: 8) {
+            reactionTiles(CalibrationReaction.allCases.filter(\.isInformativeSignal), columns: 4)
+            reactionTiles(CalibrationReaction.allCases.filter { !$0.isInformativeSignal }, columns: 2)
+        }
+        .disabled(model.isSaving)
+    }
+
+    private func reactionTiles(_ reactions: [CalibrationReaction], columns: Int) -> some View {
+        FeedbackTileGrid(columns: columns) {
+            ForEach(reactions, id: \.rawValue) { reaction in
+                FeedbackTile(
+                    title: reaction.title,
+                    systemImage: reaction.symbolName,
+                    isSelected: selectedReaction == reaction,
+                    action: { Task { await model.react(reaction, mode: mode) } }
+                )
             }
         }
     }
@@ -126,31 +164,23 @@ struct CalibrationFlowView: View {
     }
 
     private var lowSignalDecision: some View {
-        VStack(spacing: 20) {
-            Spacer()
-            Text(ViewerProfileCopy.lowSignalTitle)
-                .font(.largeTitle.bold())
-                .multilineTextAlignment(.center)
-            Text(ViewerProfileCopy.lowSignalBody)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            Spacer()
-            Button("Rate more movies") {
-                Task { await model.acceptOptionalExtension(mode: mode) }
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            if mode == .firstOnboarding {
-                Button("Continue") {
-                    Task { await model.continueWithLowSignals() }
-                }
-            } else {
-                Button("Continue") {
-                    Task { await model.complete(mode: mode) }
+        EmptyStateView(
+            title: ViewerProfileCopy.lowSignalTitle,
+            message: ViewerProfileCopy.lowSignalBody,
+            systemImage: "sparkles",
+            actionTitle: "Rate more movies",
+            action: { Task { await model.acceptOptionalExtension(mode: mode) } },
+            secondaryAction: .init(title: "Start now") {
+                Task {
+                    if mode == .firstOnboarding {
+                        await model.continueWithLowSignals()
+                    } else {
+                        await model.complete(mode: mode)
+                    }
                 }
             }
-        }
-        .padding()
+        )
+        .disabled(model.isSaving)
     }
 
     @ViewBuilder
@@ -159,11 +189,24 @@ struct CalibrationFlowView: View {
             Button("Try again") {
                 Task { await model.retryLastAction() }
             }
-            .buttonStyle(.borderedProminent)
+            .primaryAction()
             .disabled(model.isSaving)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             Color.clear
+        }
+    }
+}
+
+private extension CalibrationReaction {
+    var symbolName: String {
+        switch self {
+            case .loveIt: "heart"
+            case .likeIt: "hand.thumbsup"
+            case .itWasOkay: "face.smiling"
+            case .didNotLikeIt: "hand.thumbsdown"
+            case .haveNotSeenIt: "eye.slash"
+            case .doNotKnowIt: "questionmark.circle"
         }
     }
 }

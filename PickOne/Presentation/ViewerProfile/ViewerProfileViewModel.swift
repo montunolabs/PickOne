@@ -413,6 +413,13 @@ final class ViewerProfileViewModel {
         }
     }
 
+    func ratedMovieCount(for mode: CalibrationPresentationMode) -> Int {
+        switch mode {
+            case .firstOnboarding: firstDraft?.informativeSignalCount ?? 0
+            case .recalibration: recalibrationDraft?.informativeSignalCount ?? 0
+        }
+    }
+
     func reactionForCurrentMovie(mode: CalibrationPresentationMode) -> CalibrationReaction? {
         let position = draftPosition(for: mode)
         guard catalog.movies.indices.contains(position) else { return nil }

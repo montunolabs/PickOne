@@ -35,6 +35,7 @@ struct MainTabView: View {
             Tab("Search", systemImage: "magnifyingglass", value: MainTab.search) {
                 SearchView(
                     model: container.searchViewModel,
+                    marksModel: container.movieMarksModel,
                     getMovieDetail: container.getMovieDetail,
                     getViewerMovieState: container.getViewerMovieState,
                     updateViewerMovieState: container.updateViewerMovieState,
@@ -49,6 +50,7 @@ struct MainTabView: View {
             Tab("Discover", systemImage: "film", value: MainTab.discover) {
                 DiscoveryView(
                     model: container.discoveryViewModel,
+                    marksModel: container.movieMarksModel,
                     getMovieDetail: container.getMovieDetail,
                     getViewerMovieState: container.getViewerMovieState,
                     updateViewerMovieState: container.updateViewerMovieState,
@@ -69,6 +71,7 @@ struct MainTabView: View {
                     checkAvailability: container.checkMovieAvailability,
                     preparePlaybackOptions: container.preparePlaybackOptions,
                     imagePipeline: container.imagePipeline,
+                    openDiscover: { selectedTab = .discover },
                     viewerStateDidChange: reconcileHome,
                     eligibilityDidChange: repairHome
                 )

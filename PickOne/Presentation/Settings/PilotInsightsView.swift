@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 @MainActor
 struct PilotInsightsView: View {
     @Bindable var model: PilotInsightsViewModel
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var confirmsDeletion = false
     @State private var exportsFile = false
 
@@ -33,7 +34,9 @@ struct PilotInsightsView: View {
                 measurementActions
             }
         }
+        .background(Color(.systemGroupedBackground))
         .navigationTitle("Pilot insights")
+        .navigationBarTitleDisplayMode(.inline)
         .task { await model.load() }
         .confirmationDialog(
             "Delete completed measurement?",
@@ -84,7 +87,8 @@ struct PilotInsightsView: View {
         .buttonStyle(.bordered)
         .disabled(model.isBusy)
         .padding()
-        .background(.bar)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
     }
 
     @ViewBuilder
@@ -92,13 +96,20 @@ struct PilotInsightsView: View {
         if summary.sessions == 0, summary.picks == 0, summary.searches == 0 {
             Text("No local measurement yet.")
         }
+        Section {
+            LazyVGrid(columns: summaryColumns, spacing: 10) {
+                card("Recommendation sessions", summary.sessions.formatted())
+                card("Pick rate per session", percent(summary.pickRate))
+                card("Mean seconds to final Pick", number(summary.finalPickMeanSeconds))
+                card("Confirmed watched", summary.confirmedWatched.formatted())
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+        }
         Section("Decision funnel") {
-            metric("Recommendation sessions", summary.sessions)
             metric("Sessions with a Pick", summary.sessionsWithPick)
             metric("Sessions confirmed watched", summary.sessionsConfirmedWatched)
             metric("Picks", summary.picks)
-            metric("Confirmed watched", summary.confirmedWatched)
-            value("Pick rate per session", percent(summary.pickRate))
             value("Confirmed watched per Pick", percent(summary.confirmationRate))
             metric("Pending Picks", summary.pending)
             metric("Replaced Picks", summary.superseded)
@@ -116,7 +127,6 @@ struct PilotInsightsView: View {
         Section("Foreground decision time") {
             value("Mean seconds to first Pick", number(summary.firstPickMeanSeconds))
             metric("First Pick timing samples", summary.firstPickSamples)
-            value("Mean seconds to final Pick", number(summary.finalPickMeanSeconds))
             metric("Final Pick timing samples", summary.finalPickSamples)
             Text("Unavailable timing is excluded from averages.")
             metric("Observed Decision Sets", summary.observedSets)
@@ -140,6 +150,30 @@ struct PilotInsightsView: View {
             value("Mean search seconds", number(summary.searchMeanSeconds))
             Text("Includes the latest 1,000 retained recommendation searches. Search text is never recorded.")
         }
+    }
+
+    private var summaryColumns: [GridItem] {
+        Array(
+            repeating: GridItem(.flexible(), spacing: 10, alignment: .top),
+            count: dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        )
+    }
+
+    private func card(_ title: LocalizedStringKey, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: text)
+                .font(.system(.title, design: .serif, weight: .semibold))
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+            Text(title)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .lineLimit(2, reservesSpace: !dynamicTypeSize.isAccessibilitySize)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardBackground()
+        .accessibilityElement(children: .combine)
     }
 
     private func metric(_ title: LocalizedStringKey, _ count: Int) -> some View {

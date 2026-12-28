@@ -17,7 +17,12 @@ enum DiscoveryPresentationMapper {
             title: summary.title,
             posterURL: ImageURLBuilder.posterURL(path: summary.posterPath, size: .posterMedium),
             releaseYearText: summary.releaseYear.map(String.init),
-            ratingText: String(format: "%.1f", summary.rating)
+            ratingText: String(format: "%.1f", summary.rating),
+            feedbackMetadata: try? MovieFeedbackMetadata(
+                title: summary.title,
+                releaseYear: summary.releaseYear,
+                posterPath: summary.posterPath
+            )
         )
     }
 }

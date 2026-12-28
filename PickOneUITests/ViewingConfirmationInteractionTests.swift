@@ -17,6 +17,16 @@ final class ViewingConfirmationInteractionTests: XCTestCase {
     }
 
     @MainActor
+    private func openMyMovies(in app: XCUIApplication, language: String) {
+        let row = app.buttons[language == "es" ? "Mis películas" : "My movies"]
+        // Large text leaves the row below the fold.
+        for _ in 0 ..< 6 where !row.exists || !row.isHittable {
+            app.swipeUp()
+        }
+        row.tap()
+    }
+
+    @MainActor
     private func verifyConfirmation(language: String, reacts: Bool) {
         let app = XCUIApplication()
         app.launchArguments = [
@@ -64,7 +74,7 @@ final class ViewingConfirmationInteractionTests: XCTestCase {
         }
         answer.tap()
         app.tabBars.buttons[language == "es" ? "Ajustes" : "Settings"].tap()
-        app.buttons[language == "es" ? "Mis películas" : "My movies"].tap()
+        openMyMovies(in: app, language: language)
         let badge = app.staticTexts["pickone-provenance-101"]
         XCTAssertTrue(badge.waitForExistence(timeout: 15))
         let screenshot = XCTAttachment(screenshot: app.screenshot())
@@ -74,7 +84,7 @@ final class ViewingConfirmationInteractionTests: XCTestCase {
         app.terminate()
         app.launch()
         app.tabBars.buttons[language == "es" ? "Ajustes" : "Settings"].tap()
-        app.buttons[language == "es" ? "Mis películas" : "My movies"].tap()
+        openMyMovies(in: app, language: language)
         XCTAssertTrue(badge.waitForExistence(timeout: 15), "Provenance survives process recreation")
     }
 }

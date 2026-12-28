@@ -19,7 +19,7 @@ struct MyMoviesPresentationMapperTests {
         let items = MyMoviesPresentationMapper.map(states)
 
         #expect(items.map(\.id) == [1, 2, 3, 4, 5, 6])
-        #expect(items.map(\.stateLabel) == [
+        #expect(items.map(\.status?.text) == [
             String(localized: "Love it"),
             String(localized: "Like it"),
             String(localized: "It was okay"),
@@ -30,6 +30,21 @@ struct MyMoviesPresentationMapperTests {
         #expect(items.first?.title == "Movie 1")
         #expect(items.first?.releaseYear == "2024")
         #expect(items.first?.posterURL?.absoluteString == "https://image.tmdb.org/t/p/w342/poster-1.jpg")
+    }
+
+    @Test("groups each movie under the filters that apply to it")
+    func groupsMoviesByFilter() throws {
+        let items = try MyMoviesPresentationMapper.map([
+            state(id: 1, preference: .reaction(.loveIt)),
+            state(id: 2, preference: nil),
+            state(id: 3, watched: false, preference: .notInterested),
+        ])
+
+        #expect(items.map(\.filters) == [
+            [.all, .rated, .watched],
+            [.all, .watched],
+            [.all, .notInterested],
+        ])
     }
 
     private func state(

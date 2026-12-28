@@ -15,6 +15,8 @@ final class ViewingConfirmationViewModel {
     private(set) var manual: [ViewingDecision] = []
     private(set) var satisfaction: ViewingDecision?
     private(set) var titles: [Int: String] = [:]
+    private(set) var posterURLs: [Int: URL] = [:]
+    private var closedPromptID: ViewingDecisionID?
     private(set) var isSaving = false
     private(set) var failure = false
 
@@ -55,7 +57,11 @@ final class ViewingConfirmationViewModel {
             for decision in manual + [automatic].compactMap({ $0 }) {
                 let metadata = try? await coordinator.displayMetadata(movieID: decision.recommendation.movieID)
                 guard generation == token, !Task.isCancelled else { return }
-                if let metadata { titles[decision.recommendation.movieID] = metadata.title }
+                if let metadata {
+                    titles[decision.recommendation.movieID] = metadata.title
+                    posterURLs[decision.recommendation.movieID] =
+                        ImageURLBuilder.posterURL(path: metadata.posterPath)
+                }
             }
         } catch {
             // A measurement failure must not replace the core Home or My movies state.
@@ -64,6 +70,21 @@ final class ViewingConfirmationViewModel {
             manual = []
             failure = true
         }
+    }
+
+    /// What Home should ask about now.
+    var prompt: ViewingDecision? {
+        satisfaction ?? automatic.flatMap { $0.id == closedPromptID ? nil : $0 }
+    }
+
+    /// Closes the question without answering it. The movie stays unconfirmed
+    /// and Home asks again the next time the app starts.
+    func dismissPrompt() {
+        guard !isSaving else { return }
+        closedPromptID = automatic?.id ?? closedPromptID
+        satisfaction = nil
+        pendingAction = nil
+        failure = false
     }
 
     func watched(_ decision: ViewingDecision) {

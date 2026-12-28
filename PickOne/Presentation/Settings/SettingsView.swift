@@ -15,59 +15,73 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack(path: $navigationPath) {
             List {
-                Section("Preferences") {
-                    NavigationLink("My movies", value: SettingsRoute.myMovies)
-
-                    NavigationLink(
-                        "Streaming services",
-                        value: SettingsRoute.streamingServices
-                    )
-
-                    Button(
-                        model.recalibrationDraft == nil
-                            ? "Repeat calibration"
-                            : "Continue calibration"
-                    ) {
+                Section("Recommendations") {
+                    NavigationLink(value: SettingsRoute.streamingServices) {
+                        SettingsRow(
+                            title: "Services",
+                            systemImage: "tv",
+                            detail: selectedServices
+                        )
+                    }
+                    Button {
                         Task { await model.startRecalibration() }
+                    } label: {
+                        SettingsRow(
+                            title: model.recalibrationDraft == nil
+                                ? "Repeat calibration"
+                                : "Continue calibration",
+                            systemImage: "star"
+                        )
                     }
-
-                    Button("Reset preferences", role: .destructive) {
-                        confirmsResetProfile = true
-                    }
+                    .foregroundStyle(Color.primary)
                 }
 
                 Section {
-                    Picker(
-                        "Release date",
-                        selection: Binding(
-                            get: { releaseWindowModel.selection },
-                            set: { releaseWindowModel.select($0) }
-                        )
-                    ) {
-                        ForEach(ReleaseWindow.allCases, id: \.self) { window in
-                            Text(window.title).tag(window)
-                        }
-                    }
-                    .accessibilityIdentifier("release-window-picker")
+                    releaseWindow
                 } footer: {
                     Text("Home only recommends movies released in this period, plus the ones on your Watchlist.")
                 }
 
+                Section("Your activity") {
+                    NavigationLink(value: SettingsRoute.myMovies) {
+                        SettingsRow(
+                            title: "My movies",
+                            systemImage: "film.stack",
+                            detail: String(localized: "Rated, watched and dismissed")
+                        )
+                    }
+                }
+
                 Section {
+                    NavigationLink {
+                        AboutView(showsDoneButton: false)
+                    } label: {
+                        SettingsRow(title: "About", systemImage: "info.circle")
+                    }
                     // Local pilot measurement is a development tool, not a
                     // feature of the published app.
                     #if DEBUG
-                        NavigationLink("Pilot insights") {
+                        NavigationLink {
                             PilotInsightsView(model: pilotInsightsModel)
+                        } label: {
+                            SettingsRow(title: "Pilot insights", systemImage: "chart.bar")
                         }
                         .accessibilityIdentifier("pilot-insights-link")
                     #endif
-                    NavigationLink("About") {
-                        AboutView(showsDoneButton: false)
+                } header: {
+                    Text(verbatim: "PickOne")
+                }
+
+                Section {
+                    Button(role: .destructive) {
+                        confirmsResetProfile = true
+                    } label: {
+                        SettingsRow(title: "Reset preferences", systemImage: "trash")
                     }
+                    .tint(.red)
                 }
             }
-            .navigationTitle("Settings")
+            .screenTitle("Settings")
             .navigationDestination(for: SettingsRoute.self) { route in
                 switch route {
                     case .myMovies:
@@ -99,10 +113,59 @@ struct SettingsView: View {
         }
     }
 
+    private var selectedServices: String {
+        (model.activeProfile?.selectedServices ?? [])
+            .map(\.displayName)
+            .joined(separator: ", ")
+    }
+
+    private var releaseWindow: some View {
+        Picker(
+            selection: Binding(
+                get: { releaseWindowModel.selection },
+                set: { releaseWindowModel.select($0) }
+            )
+        ) {
+            ForEach(ReleaseWindow.allCases, id: \.self) { window in
+                Text(window.title).tag(window)
+            }
+        } label: {
+            SettingsRow(title: "Release date", systemImage: "calendar")
+        }
+        .accessibilityIdentifier("release-window-picker")
+    }
+
     private var myMoviesDetailDependencies: MovieDetailNavigationDependencies {
         movieDetailDependencies.refreshingProjection {
             await myMoviesModel.load()
         }
+    }
+}
+
+@MainActor
+private struct SettingsRow: View {
+    let title: LocalizedStringKey
+    let systemImage: String
+    var detail: String?
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: systemImage)
+                .foregroundStyle(.tint)
+                .frame(minWidth: 26)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                if let detail, !detail.isEmpty {
+                    Text(verbatim: detail)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(title))
+        .accessibilityValue(Text(verbatim: detail ?? ""))
     }
 }
 

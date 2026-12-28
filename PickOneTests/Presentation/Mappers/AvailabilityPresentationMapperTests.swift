@@ -39,7 +39,7 @@ struct AvailabilityPresentationMapperTests {
         }
         #expect(data.providers.map(\.name) == [
             "Netflix",
-            "Amazon Prime Video",
+            "Prime Video",
         ])
         #expect(
             data.providers[0].logoURL?.absoluteString

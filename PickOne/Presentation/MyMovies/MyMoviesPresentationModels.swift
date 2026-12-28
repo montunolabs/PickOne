@@ -1,12 +1,29 @@
-import Foundation
+import SwiftUI
 
 struct MyMoviesItemPresentation: Identifiable, Equatable {
     let id: Int
     let title: String
     let releaseYear: String?
     let posterURL: URL?
-    let stateLabel: String
+    var status: MovieCardStatus?
+    var filters: Set<MyMoviesFilter> = [.all]
     var hasPickOneProvenance = false
+}
+
+enum MyMoviesFilter: CaseIterable {
+    case all
+    case rated
+    case watched
+    case notInterested
+
+    var title: LocalizedStringKey {
+        switch self {
+            case .all: "All"
+            case .rated: "Rated"
+            case .watched: "Seen"
+            case .notInterested: "Dismissed"
+        }
+    }
 }
 
 @MainActor
@@ -15,33 +32,25 @@ enum MyMoviesPresentationMapper {
         _ states: [ViewerMovieState]
     ) -> [MyMoviesItemPresentation] {
         states.map { state in
-            MyMoviesItemPresentation(
+            let status = MovieCardStatus(MovieFeedbackPresentationMapper.map(state: state))
+            return MyMoviesItemPresentation(
                 id: state.movieID,
                 title: state.displayMetadata.title,
                 releaseYear: state.displayMetadata.releaseYear.map(String.init),
                 posterURL: posterURL(for: state.displayMetadata.posterPath),
-                stateLabel: stateLabel(for: state),
+                status: status,
+                filters: filters(for: state),
                 hasPickOneProvenance: state.watchState.isWatched && state.pickOneProvenance != nil
             )
         }
     }
 
-    private static func stateLabel(
-        for state: ViewerMovieState
-    ) -> String {
-        if let reaction = state.reaction {
-            switch reaction {
-                case .loveIt:
-                    return String(localized: "Love it")
-                case .likeIt:
-                    return String(localized: "Like it")
-                case .itWasOkay:
-                    return String(localized: "It was okay")
-                case .didNotLikeIt:
-                    return String(localized: "Didn't like it")
-            }
-        }
-        return state.isNotInterested ? String(localized: "Not interested") : String(localized: "Watched")
+    private static func filters(for state: ViewerMovieState) -> Set<MyMoviesFilter> {
+        var filters: Set<MyMoviesFilter> = [.all]
+        if state.reaction != nil { filters.insert(.rated) }
+        if state.watchState.isWatched { filters.insert(.watched) }
+        if state.isNotInterested { filters.insert(.notInterested) }
+        return filters
     }
 
     private static func posterURL(for path: String?) -> URL? {

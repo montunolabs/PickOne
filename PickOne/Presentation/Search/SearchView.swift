@@ -10,6 +10,7 @@ import SwiftUI
 @MainActor
 struct SearchView: View {
     let model: SearchViewModel
+    let marksModel: MovieMarksModel
     let getMovieDetail: GetMovieDetailUseCase
     let getViewerMovieState: GetViewerMovieStateUseCase
     let updateViewerMovieState: UpdateViewerMovieStateUseCase
@@ -27,8 +28,7 @@ struct SearchView: View {
                         historyView(history: history)
 
                     case .searching:
-                        ProgressView("Searching...")
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        MovieCardPlaceholders(label: "Searching...")
 
                     case let .results(data):
                         resultsView(data: data)
@@ -37,6 +37,7 @@ struct SearchView: View {
                         EmptyStateView(
                             title: String(localized: "No results"),
                             message: String(localized: "No movies found for \"\(query)\""),
+                            systemImage: "magnifyingglass",
                             actionTitle: "Clear",
                             action: { model.clearSearch() }
                         )
@@ -45,12 +46,13 @@ struct SearchView: View {
                         EmptyStateView(
                             title: String(localized: "Search failed"),
                             message: message,
+                            systemImage: "wifi.slash",
                             actionTitle: "Try again",
                             action: { model.selectHistoryItem(model.query) }
                         )
                 }
             }
-            .navigationTitle("Search")
+            .screenTitle("Search")
             .navigationDestination(for: SearchRoute.self) { route in
                 movieDetail(movieID: route.movieID)
             }
@@ -59,8 +61,10 @@ struct SearchView: View {
                     get: { model.query },
                     set: { model.onQueryChange($0) }
                 ),
-                prompt: String(localized: "Movie titles")
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: Text("Movie title")
             )
+            .task { await marksModel.load() }
             .onAppear {
                 model.handleAppear()
             }
@@ -75,6 +79,7 @@ struct SearchView: View {
             EmptyStateView(
                 title: String(localized: "Search for movies"),
                 message: String(localized: "Find a movie by title"),
+                systemImage: "magnifyingglass",
                 actionTitle: nil,
                 action: nil
             )
@@ -85,14 +90,15 @@ struct SearchView: View {
                         Button {
                             model.selectHistoryItem(query)
                         } label: {
-                            HStack {
-                                Image(systemName: "clock.arrow.circlepath")
+                            HStack(spacing: 12) {
+                                Image(systemName: "clock")
                                     .foregroundStyle(.secondary)
                                     .accessibilityHidden(true)
                                 Text(query)
-                                    .foregroundStyle(.primary)
-                                Spacer()
+                                    .foregroundStyle(Color.primary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                             }
+                            .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
                     }
@@ -103,7 +109,8 @@ struct SearchView: View {
                         Button("Clear") {
                             model.clearHistory()
                         }
-                        .font(.caption)
+                        .font(.subheadline.weight(.semibold))
+                        .frame(minHeight: 44)
                     }
                 }
             }
@@ -112,29 +119,32 @@ struct SearchView: View {
     }
 
     private func resultsView(data: SearchPresentationModel) -> some View {
-        List {
-            ForEach(data.items) { item in
-                NavigationLink(value: SearchRoute(movieID: item.id)) {
-                    SearchResultRow(item: item, imagePipeline: imagePipeline)
-                        .task {
-                            // Load next page when reaching last item
-                            if item.id == data.items.last?.id {
-                                await model.loadNextPage()
-                            }
+        ScrollView {
+            LazyVStack(spacing: ScreenStyle.cardSpacing) {
+                ForEach(data.items) { item in
+                    NavigationLink(value: SearchRoute(movieID: item.id)) {
+                        MovieCardRow(
+                            title: item.title,
+                            detail: MovieDisplayText.facts(item.releaseYear, item.rating),
+                            posterURL: item.posterURL,
+                            status: MovieCardStatus(marksModel.marks[item.id]),
+                            imagePipeline: imagePipeline
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .task {
+                        if item.id == data.items.last?.id {
+                            await model.loadNextPage()
                         }
+                    }
+                }
+                if data.isLoadingNextPage {
+                    ProgressView().padding()
                 }
             }
-
-            if data.isLoadingNextPage {
-                HStack {
-                    Spacer()
-                    ProgressView()
-                    Spacer()
-                }
-                .listRowSeparator(.hidden)
-            }
+            .padding(.horizontal, ScreenStyle.margin)
+            .padding(.vertical, 8)
         }
-        .listStyle(.plain)
     }
 
     private func movieDetail(movieID: Int) -> some View {
@@ -152,79 +162,6 @@ struct SearchView: View {
             imagePipeline: imagePipeline,
             navigationDependencies: dependencies
         )
-    }
-}
-
-// MARK: - Row
-
-@MainActor
-private struct SearchResultRow: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .body) private var scaledPosterWidth = 60.0
-
-    let item: SearchMovieItem
-    let imagePipeline: ImagePipeline
-
-    var body: some View {
-        rowLayout {
-            RemoteImageView(
-                url: item.posterURL,
-                loader: imagePipeline,
-                contentMode: .fill,
-                accessibilityLabel: item.title
-            )
-            .frame(width: posterWidth, height: posterWidth * 1.5)
-            .clipped()
-            .clipShape(.rect(cornerRadius: 6))
-            .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(item.title)
-                    .font(.headline)
-                    .lineLimit(2)
-
-                metadataLayout {
-                    if let year = item.releaseYear {
-                        Text(year)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    HStack(spacing: 2) {
-                        Image(systemName: "star.fill")
-                            .foregroundStyle(.yellow)
-                            .font(.caption)
-                            .accessibilityHidden(true)
-                        Text(item.rating)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .combine)
-    }
-
-    private var rowLayout: AnyLayout {
-        if dynamicTypeSize.isAccessibilitySize {
-            AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-        } else {
-            AnyLayout(HStackLayout(spacing: 12))
-        }
-    }
-
-    private var metadataLayout: AnyLayout {
-        if dynamicTypeSize.isAccessibilitySize {
-            AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-        } else {
-            AnyLayout(HStackLayout(spacing: 8))
-        }
-    }
-
-    private var posterWidth: CGFloat {
-        min(scaledPosterWidth, 90)
     }
 }
 

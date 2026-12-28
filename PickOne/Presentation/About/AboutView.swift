@@ -16,7 +16,7 @@ struct AboutView: View {
         let build = Bundle.main.object(
             forInfoDictionaryKey: "CFBundleVersion"
         ) as? String ?? "—"
-        return "Version \(version) (\(build))"
+        return String(localized: "Version \(version) (\(build))")
     }
 
     var body: some View {
@@ -34,54 +34,51 @@ struct AboutView: View {
 
     private var content: some View {
         ScrollView {
-            VStack(spacing: 24) {
+            VStack(spacing: 20) {
                 Image("PilotIcon")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 96, height: 96)
-                    .clipShape(RoundedRectangle(cornerRadius: 22))
+                    .clipShape(.rect(cornerRadius: 22))
+                    .accessibilityHidden(true)
 
                 VStack(spacing: 6) {
-                    Text("PickOne")
-                        .font(.title.bold())
+                    Text(verbatim: "PickOne")
+                        .font(.system(.largeTitle, design: .serif, weight: .semibold))
                     Text(versionText)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
 
-                Divider()
-
-                VStack(spacing: 16) {
-                    Image("TMDBLogo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: 140, maxHeight: 100)
-                        .accessibilityLabel("The Movie Database")
-
+                CardSection(title: "Where the data comes from") {
                     Text(
                         "This product uses the TMDB API but is not endorsed or certified by TMDB."
                     )
-                    .font(.footnote)
-                    .multilineTextAlignment(.center)
-
+                    .foregroundStyle(.secondary)
                     Text(
                         "Streaming availability data is provided by JustWatch."
                     )
-                    .font(.footnote)
-                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
+                    Image("TMDBLogo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: 120, maxHeight: 80)
+                        .accessibilityLabel("The Movie Database")
+                }
 
-                    if let tmdbURL = URL(string: "https://www.themoviedb.org") {
-                        Link(
-                            "Visit The Movie Database",
-                            destination: tmdbURL
-                        )
-                        .font(.footnote.weight(.semibold))
+                if let tmdbURL = URL(string: "https://www.themoviedb.org") {
+                    Link(destination: tmdbURL) {
+                        Label("Visit The Movie Database", systemImage: "arrow.up.right.square")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .cardBackground()
                     }
                 }
             }
-            .padding(24)
+            .padding(ScreenStyle.margin)
             .frame(maxWidth: .infinity)
         }
+        .background(Color(.systemGroupedBackground))
         .navigationTitle("About")
         .navigationBarTitleDisplayMode(.inline)
     }

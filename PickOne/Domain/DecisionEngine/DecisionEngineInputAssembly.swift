@@ -110,7 +110,7 @@ struct AssembleDecisionEngineInput: Sendable {
     func prepare(
         trustedState: TrustedDecisionState
     ) async throws -> PreparedDecisionEngineInput {
-        let context = try candidateContext(for: trustedState.profile)
+        let context = try candidateContext(for: trustedState)
         let tasteProfile: P1TasteProfile
         do {
             tasteProfile = try await tasteProfileHydrator.execute(
@@ -209,6 +209,12 @@ struct AssembleDecisionEngineInput: Sendable {
         candidates: [DecisionInputCandidate],
         currentCycleShownMovieIDs: Set<Int>
     ) -> DecisionEngineInputSnapshot {
+        let candidates = candidates.filter {
+            prepared.trustedState.acceptsRelease(
+                ofMovieID: $0.seed.movieID,
+                releaseYear: $0.seed.releaseYear
+            )
+        }
         let input = DecisionEngineInput(
             profile: prepared.profile,
             candidates: candidates.map(\.decisionCandidate),
@@ -225,11 +231,12 @@ struct AssembleDecisionEngineInput: Sendable {
     }
 
     private func candidateContext(
-        for profile: ViewerProfile
+        for trustedState: TrustedDecisionState
     ) throws -> DecisionCandidateContext {
         guard let context = DecisionCandidateContext(
-            region: profile.region,
-            selectedProviderIDs: profile.selectedServices.map(\.providerID)
+            region: trustedState.profile.region,
+            selectedProviderIDs: trustedState.profile.selectedServices.map(\.providerID),
+            releaseCutoff: trustedState.releaseCutoff
         ) else {
             throw DecisionEngineInputAssemblyError.invalidCandidateContext
         }

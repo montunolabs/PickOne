@@ -3,6 +3,7 @@ import SwiftUI
 @MainActor
 struct SettingsView: View {
     @Bindable var model: ViewerProfileViewModel
+    let releaseWindowModel: ReleaseWindowViewModel
     let pilotInsightsModel: PilotInsightsViewModel
     let myMoviesModel: MyMoviesViewModel
     let imagePipeline: ImagePipeline
@@ -32,6 +33,23 @@ struct SettingsView: View {
                     Button("Reset preferences", role: .destructive) {
                         confirmsResetProfile = true
                     }
+                }
+
+                Section {
+                    Picker(
+                        "Release date",
+                        selection: Binding(
+                            get: { releaseWindowModel.selection },
+                            set: { releaseWindowModel.select($0) }
+                        )
+                    ) {
+                        ForEach(ReleaseWindow.allCases, id: \.self) { window in
+                            Text(window.title).tag(window)
+                        }
+                    }
+                    .accessibilityIdentifier("release-window-picker")
+                } footer: {
+                    Text("Home only recommends movies released in this period, plus the ones on your Watchlist.")
                 }
 
                 Section {
@@ -79,6 +97,17 @@ struct SettingsView: View {
     private var myMoviesDetailDependencies: MovieDetailNavigationDependencies {
         movieDetailDependencies.refreshingProjection {
             await myMoviesModel.load()
+        }
+    }
+}
+
+private extension ReleaseWindow {
+    var title: LocalizedStringKey {
+        switch self {
+            case .lastTwoYears: "Last 2 years"
+            case .lastFiveYears: "Last 5 years"
+            case .lastTenYears: "Last 10 years"
+            case .anyTime: "Any date"
         }
     }
 }

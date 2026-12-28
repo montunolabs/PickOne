@@ -23,6 +23,7 @@ actor ThreeForTonightCoordinator: ThreeForTonightUseCase {
     init(
         viewerProfileRepository: any ViewerProfileRepository,
         viewerMovieStateRepository: any ViewerMovieStateRepository,
+        releaseWindowRepository: (any ReleaseWindowRepository)? = nil,
         decisionSetRepository: any DecisionSetRepository,
         inputAssembler: AssembleDecisionEngineInput,
         movieRepository: any MovieRepository,
@@ -41,7 +42,9 @@ actor ThreeForTonightCoordinator: ThreeForTonightUseCase {
         self.init(
             trustedStateLoader: LoadTrustedDecisionState(
                 viewerProfileRepository: viewerProfileRepository,
-                viewerMovieStateRepository: viewerMovieStateRepository
+                viewerMovieStateRepository: viewerMovieStateRepository,
+                releaseWindowRepository: releaseWindowRepository,
+                clock: clock
             ),
             decisionSetRepository: decisionSetRepository,
             inputAssembler: inputAssembler,
@@ -521,7 +524,8 @@ extension ThreeForTonightCoordinator {
         try signer.signature(for: DecisionCycleIdentity(
             engineModelVersion: .p1Model,
             profile: trusted.profile,
-            reactions: trusted.reactions
+            reactions: trusted.reactions,
+            releaseWindow: trusted.releaseWindow
         ))
     }
 

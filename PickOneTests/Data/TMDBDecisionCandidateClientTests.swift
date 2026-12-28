@@ -45,6 +45,30 @@ struct TMDBDecisionCandidateClientTests {
         #expect(values["with_watch_monetization_types"] == "flatrate")
         #expect(values["with_watch_providers"] == "8|337")
         #expect(values["sort_by"] == "popularity.desc")
+        #expect(values["primary_release_date.gte"] == nil)
+    }
+
+    @Test("A release cutoff limits the primary release date")
+    func requestsReleaseCutoff() async throws {
+        transport.setSuccessResponse(data: responseData)
+        let sut = TMDBDecisionCandidateClient(
+            httpClient: URLSessionHTTPClient(
+                baseURL: "https://api.themoviedb.org/3",
+                session: transport.createMockSession()
+            ),
+            apiKey: "test-token"
+        )
+        let context = try #require(DecisionCandidateContext(
+            region: .spain,
+            selectedProviderIDs: [8],
+            releaseCutoff: ReleaseCutoff(year: 2024, month: 2, day: 6)
+        ))
+
+        _ = try await sut.discoverPage(4, context: context)
+
+        let requestURL = try #require(transport.capturedRequests.first?.url)
+        let query = URLComponents(url: requestURL, resolvingAgainstBaseURL: false)?.queryItems
+        #expect(query?.first { $0.name == "primary_release_date.gte" }?.value == "2024-02-06")
     }
 
     private var responseData: Data {

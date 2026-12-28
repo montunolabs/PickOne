@@ -366,6 +366,14 @@ The set should contain:
 3. **Discovery Choice** — a less obvious option with a credible connection to
    the viewer's preferences or current context
 
+Home is titled `Tonight` / `Esta noche`. The three recommendations are equal
+rows, poster on the left and decision facts on the right, that fit together on
+an iPhone screen at standard text sizes. A smaller screen or larger text grows
+the rows and scrolls instead of hiding content. A row keeps its size while its
+artwork loads, while it is chosen, and while its movie is replaced, so no action
+moves the other two. The remaining movies keep their place even when the engine
+gives them a different role, and the replacement takes the vacated one.
+
 The labels presented to users may evolve, but the set should feel deliberate
 rather than like three interchangeable results.
 
@@ -405,12 +413,15 @@ signal as unrenderable; it must not fall back to copy such as `genre 28`.
 
 #### Pick and decision sessions
 
-Every recommendation exposes a compact native Liquid Glass pill with visible
+Every recommendation exposes a compact, visually quiet pill with visible
 `Pick` / `Elegir` text and no icon in its normal state, a movie-specific
 accessibility label, and a hint explaining that choosing does not mark the
 movie watched. While saving, it shows progress and cannot be activated again;
 only after durable success does the active card show a checkmark with `Picked` /
-`Elegida`. System accessibility adaptations, including Reduce Transparency,
+`Elegida` and an outline. The chosen card then replaces its Pick and feedback
+actions, in the same space, with a cancel button and the prominent action that
+opens a service that includes the movie. There is no separate visual notice; the
+result is announced to VoiceOver. System accessibility adaptations, including Reduce Transparency,
 take precedence over decorative transparency and preserve legibility. The
 earlier icon-only Pick proposal and its first-use coach-mark
 requirement are superseded. Pick is a session decision, not watched state,
@@ -444,7 +455,8 @@ The set changes when:
 - the active profile, region, services, or viewing context changes
 - an accepted freshness policy expires the set
 
-Provide a visible action such as `Give me three more`. Pull to refresh may exist
+Provide a visible action such as `Give me three more`. It stays in the Home
+header as `Three more` / `Otras tres`, reachable without scrolling. Pull to refresh may exist
 as a secondary shortcut, but it must not be the only way to request a new set.
 
 The active set cannot repeat as the result of a replacement request. Watched,
@@ -526,7 +538,9 @@ Changing a Movie reaction recalculates the Taste Profile and regenerates Home
 from the latest state snapshot identity while preserving complete diagnostic
 history. Other visible recommendations remain when their evidence can be
 rebuilt as eligible, credible, and explainable under the new snapshot. Home
-communicates a successful update discreetly. A stale generation can never
+communicates a successful update discreetly: the affected row says that it is
+finding another movie, and the replacement appears in the same place marked as
+`New` / `Nueva`, without a notice that covers or moves the cards. A stale generation can never
 replace a result built from newer Viewer Movie State.
 
 Every Home recommendation keeps the existing native per-card feedback menu,

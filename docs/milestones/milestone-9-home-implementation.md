@@ -108,6 +108,12 @@ Home-to-Detail title for the same ID.
 
 ## Home layout and state behavior
 
+> The three-row Home defined in [`PRODUCT.md`](../../PRODUCT.md) supersedes the
+> hero, column, backdrop, scrim, provider-logo, and glass-pill rules below. A
+> title longer than two lines or a reason longer than three is shortened at
+> standard text sizes; the full text stays in Detail and VoiceOver, and accessibility text sizes
+> show it whole. State, focus, and recovery rules still apply.
+
 - Compose by **available width and content fit**, not device name or fixed
   Figma frame height. iPhone portrait and narrow iPad use one vertical
   sequence: hero, alternatives heading, two alternatives. Wide iPad landscape

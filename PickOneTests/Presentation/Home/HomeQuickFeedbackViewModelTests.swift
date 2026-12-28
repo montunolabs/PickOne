@@ -27,6 +27,26 @@ struct HomeQuickFeedbackViewModelTests {
         #expect(await update.transitions.count == 2)
     }
 
+    @Test("a card that stays after the update accepts feedback again")
+    func retainedCardAcceptsFeedbackAgain() async throws {
+        let update = RecordingHomeQuickFeedbackUpdate(outcomes: [
+            .success(change(impact: .tasteChanged)), .success(change(impact: .eligibilityChanged)),
+        ])
+        let sut = try HomeQuickFeedbackViewModel(
+            movieID: 101, metadata: metadata(), updateViewerMovieState: update,
+            viewerStateDidChange: { _ in }
+        )
+
+        sut.updateDidFinish()
+        #expect(sut.state == .idle)
+        await sut.submit(.assignReaction(.loveIt))
+        #expect(sut.state == .submitted)
+        sut.updateDidFinish()
+        #expect(sut.state == .idle)
+        await sut.submit(.markWatched)
+        #expect(await update.transitions.count == 2)
+    }
+
     @Test func onlySuccessfulAlreadyWatchedContributesEvidence() async throws {
         let update = RecordingHomeQuickFeedbackUpdate(outcomes: [
             .failure, .success(change(impact: .eligibilityChanged)),

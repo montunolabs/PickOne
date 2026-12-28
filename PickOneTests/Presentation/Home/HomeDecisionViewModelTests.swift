@@ -23,6 +23,7 @@ struct HomeDecisionViewModelTests {
 
         sut.load()
         await waitForItems([101, 202, 303], in: sut)
+        #expect(sut.replacementMovieIDs.isEmpty)
         let change = try #require(DecisionViewerStateChange(
             movieID: 202,
             impact: .eligibilityChanged,
@@ -34,16 +35,21 @@ struct HomeDecisionViewModelTests {
             Issue.record("Expected replacement set")
             return
         }
-        #expect(afterFeedback.items.map(\.slot) == [.safe, .stretch, .discovery])
+        #expect(afterFeedback.items.map(\.decisionRole) == [.safeChoice, .stretchChoice, .discoveryChoice])
         #expect(afterFeedback.items.map(\.id) == [101, 404, 303])
+        #expect(sut.replacementMovieIDs == [404], "Only the replacement is new")
+        #expect(!sut.isFindingMore, "Replacing one movie must not cover the others")
 
         sut.refresh()
+        #expect(sut.isFindingMore)
         await waitForItems([501, 502, 503], in: sut)
         guard case let .loaded(afterRefresh, _, _) = sut.state else {
             Issue.record("Expected explicit refresh set")
             return
         }
         #expect(afterRefresh.items.map(\.id) == [501, 502, 503])
+        #expect(sut.replacementMovieIDs.isEmpty, "A set the viewer asked for is not marked")
+        #expect(!sut.isFindingMore)
     }
 
     @Test("load maps a usable set and an honest empty set")

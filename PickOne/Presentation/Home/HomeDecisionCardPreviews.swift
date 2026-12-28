@@ -4,14 +4,14 @@
     @MainActor
     private enum HomeDecisionCardPreviews {
         static func card(
-            isHero: Bool,
+            isSafeChoice: Bool,
             providerCount: Int,
             title: String = "La llegada",
             fallback: Bool = false
         ) -> some View {
             Group {
                 if let item = item(
-                    isHero: isHero,
+                    isSafeChoice: isSafeChoice,
                     providerCount: providerCount,
                     title: title,
                     fallback: fallback
@@ -19,7 +19,6 @@
                     ScrollView {
                         HomeDecisionCard(
                             item: item,
-                            isHero: isHero,
                             pickModel: HomePickViewModel(
                                 manage: ManageViewingDecision(repository: PreviewPickRepository())
                             ),
@@ -35,7 +34,7 @@
         }
 
         private static func item(
-            isHero: Bool,
+            isSafeChoice: Bool,
             providerCount: Int,
             title: String,
             fallback: Bool
@@ -45,21 +44,19 @@
             ) else { return nil }
             let services = Array(PilotStreamingService.allowlist.prefix(providerCount))
             return HomeDecisionMovieItem(
-                id: isHero ? 101 : 202,
+                id: isSafeChoice ? 101 : 202,
                 title: title,
                 hasCurrentLocaleTitle: true,
                 posterURL: nil,
                 backdropURL: fallback ? nil : URL(string: "https://preview.invalid/home-backdrop.png"),
-                decisionRole: isHero ? .safeChoice : .stretchChoice,
-                role: isHero ? "01 · LA APUESTA SEGURA" : "02 · CAMBIA DE REGISTRO",
+                decisionRole: isSafeChoice ? .safeChoice : .stretchChoice,
+                role: isSafeChoice ? "01 · LA APUESTA SEGURA" : "02 · CAMBIA DE REGISTRO",
                 reason: "Ciencia ficción y drama, como Interstellar, que te encantó.",
                 details: "2016 · 116 min · Ciencia ficción",
-                providers: services.enumerated().map { index, service in
+                providers: services.map { service in
                     HomeDecisionProviderItem(
                         id: service.providerID,
-                        name: service.name,
-                        logoURL: fallback ? nil
-                            : URL(string: "https://preview.invalid/logo-\(index).png")
+                        name: service.name
                     )
                 },
                 isSaved: false,
@@ -78,15 +75,6 @@
             }
             if let url = URL(string: "https://preview.invalid/home-backdrop.png") {
                 cache.insert(artwork, for: url)
-            }
-            for index in 0 ..< 4 {
-                let logo = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).image { context in
-                    [UIColor.systemRed, .systemBlue, .systemTeal, .systemPurple][index].setFill()
-                    context.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
-                }
-                if let url = URL(string: "https://preview.invalid/logo-\(index).png") {
-                    cache.insert(logo, for: url)
-                }
             }
             return ImagePipeline(cache: cache)
         }
@@ -114,27 +102,27 @@
     }
 
     #Preview("Safe · one service") {
-        HomeDecisionCardPreviews.card(isHero: true, providerCount: 1)
+        HomeDecisionCardPreviews.card(isSafeChoice: true, providerCount: 1)
     }
 
     #Preview("Alternative · two services") {
-        HomeDecisionCardPreviews.card(isHero: false, providerCount: 2)
+        HomeDecisionCardPreviews.card(isSafeChoice: false, providerCount: 2)
     }
 
     #Preview("Safe · four services") {
-        HomeDecisionCardPreviews.card(isHero: true, providerCount: 4)
+        HomeDecisionCardPreviews.card(isSafeChoice: true, providerCount: 4)
     }
 
     #Preview("Safe · long title · XXXL") {
         HomeDecisionCardPreviews.card(
-            isHero: true,
+            isSafeChoice: true,
             providerCount: 4,
             title: "Una película extraordinariamente larga que debe leerse por completo"
         )
         .environment(\.dynamicTypeSize, .accessibility5)
     }
 
-    #Preview("Safe · no artwork or logos") {
-        HomeDecisionCardPreviews.card(isHero: true, providerCount: 4, fallback: true)
+    #Preview("Safe · no artwork") {
+        HomeDecisionCardPreviews.card(isSafeChoice: true, providerCount: 4, fallback: true)
     }
 #endif

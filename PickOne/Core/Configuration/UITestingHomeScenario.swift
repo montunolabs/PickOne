@@ -4,35 +4,11 @@ import UIKit
 
 enum UITestingHomeArtwork {
     static let posterPath = "/home-poster-fixture.png"
-    static let brightBackdropPath = "/home-bright-backdrop-fixture.png"
-    static let darkBackdropPath = "/home-dark-backdrop-fixture.png"
-    static let providerLogoPaths = [
-        "/home-netflix-logo.png", "/home-prime-logo.png",
-        "/home-disney-logo.png", "/home-max-logo.png",
-    ]
-
-    @MainActor
-    static func primeProviderLogos(in cache: ImageCache) {
-        let colors: [UIColor] = [.systemRed, .systemBlue, .systemTeal, .systemPurple]
-        for (path, color) in zip(providerLogoPaths, colors) {
-            guard let url = ImageURLBuilder.providerLogoURL(path: path) else { continue }
-            cache.insert(image(color: color, size: CGSize(width: 64, height: 64)), for: url)
-        }
-    }
 
     @MainActor
     static func primePoster(in cache: ImageCache) {
         guard let url = ImageURLBuilder.posterURL(path: posterPath, size: .posterLarge) else { return }
-        cache.insert(image(color: .white, size: CGSize(width: 200, height: 300)), for: url)
-    }
-
-    @MainActor
-    static func primeBackdrop(in cache: ImageCache, bright: Bool) {
-        let path = bright ? brightBackdropPath : darkBackdropPath
-        guard let url = ImageURLBuilder.backdropURL(path: path) else { return }
-        let color: UIColor = bright ? .white
-            : UIColor(red: 0.2, green: 0.38, blue: 0.48, alpha: 1)
-        cache.insert(image(color: color, size: CGSize(width: 600, height: 400)), for: url)
+        cache.insert(image(color: .systemIndigo, size: CGSize(width: 200, height: 300)), for: url)
     }
 
     @MainActor
@@ -149,12 +125,11 @@ actor UITestingThreeForTonightUseCase: ThreeForTonightUseCase {
             : AppConfiguration.usesHomeTwoProvidersForUITests
             ? Array(PilotStreamingService.allowlist.prefix(2)) : [PilotStreamingService.netflix]
         let providerEvidence = try DecisionAvailabilitySnapshot(
-            matchingProviders: services.enumerated().map { index, service in
+            matchingProviders: services.map { service in
                 try DecisionProviderSnapshot(
                     providerID: service.providerID,
                     name: service.name,
-                    logoPath: services.count == 1 ? "/missing-provider-logo.png"
-                        : UITestingHomeArtwork.providerLogoPaths[index],
+                    logoPath: nil,
                     productOrder: service.productOrder
                 )
             },
@@ -191,7 +166,7 @@ actor UITestingThreeForTonightUseCase: ThreeForTonightUseCase {
                     localizedTitle: movie.2,
                     posterPath: movie.0 == 101 && AppConfiguration.usesHomePosterScenarioForUITests
                         ? UITestingHomeArtwork.posterPath : nil,
-                    backdropPath: movie.0 == 101 ? compositionBackdropPath : nil,
+                    backdropPath: nil,
                     runtimeMinutes: 112,
                     releaseYear: 2024,
                     genres: []
@@ -215,16 +190,6 @@ actor UITestingThreeForTonightUseCase: ThreeForTonightUseCase {
             recommendations: recommendations
         )
         return ThreeForTonightSnapshot(decisionSet: set, savedMovieIDs: [])
-    }
-
-    private static var compositionBackdropPath: String? {
-        if AppConfiguration.usesHomeBrightBackdropForUITests {
-            return UITestingHomeArtwork.brightBackdropPath
-        }
-        if AppConfiguration.usesHomeDarkBackdropForUITests {
-            return UITestingHomeArtwork.darkBackdropPath
-        }
-        return nil
     }
 }
 

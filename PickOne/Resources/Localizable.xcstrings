@@ -290,23 +290,6 @@
         }
       }
     },
-    "Another path." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Another path."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otro camino."
-          }
-        }
-      }
-    },
     "Any date" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1288,6 +1271,23 @@
         }
       }
     },
+    "Finding another..." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finding another..."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando otra…"
+          }
+        }
+      }
+    },
     "Finding more..." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1623,23 +1623,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Incluida en %@"
-          }
-        }
-      }
-    },
-    "Included with your subscription" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Included with your subscription"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Incluida en tu suscripción"
           }
         }
       }
@@ -2163,6 +2146,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mis películas"
+          }
+        }
+      }
+    },
+    "New · %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New · %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva · %@"
           }
         }
       }
@@ -3918,6 +3918,23 @@
         }
       }
     },
+    "Three more" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three more"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otras tres"
+          }
+        }
+      }
+    },
     "To Watch" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3931,6 +3948,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Por ver"
+          }
+        }
+      }
+    },
+    "Tonight" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tonight"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta noche"
           }
         }
       }
@@ -4016,23 +4050,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reintentar"
-          }
-        }
-      }
-    },
-    "Two other paths." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Two other paths."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otros dos caminos."
           }
         }
       }
@@ -4186,6 +4203,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Valoras unas cuantas más?"
+          }
+        }
+      }
+    },
+    "Watch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver"
           }
         }
       }

@@ -254,10 +254,8 @@ final class PickOneSmokeTests: XCTestCase {
         )
         XCTAssertFalse(app.buttons["Undo Not interested"].exists)
 
-        app.navigationBars["Details"].buttons["Home"].tap()
-        XCTAssertTrue(
-            app.staticTexts["Recommendations updated."].waitForExistence(timeout: 15)
-        )
+        app.navigationBars["Details"].buttons["Tonight"].tap()
+        XCTAssertTrue(app.buttons["home-recommendation-101"].waitForExistence(timeout: 15))
         app.tabBars.buttons["Watchlist"].tap()
         let watchlistRow = app.buttons["watchlist-row-202"]
         XCTAssertTrue(watchlistRow.waitForExistence(timeout: 15))

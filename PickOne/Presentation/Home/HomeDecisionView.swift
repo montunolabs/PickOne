@@ -25,6 +25,8 @@ struct HomeDecisionView: View {
                     pickModel: model.pickModel,
                     exhaustion: model.exhaustion,
                     updateFeedback: model.updateFeedback,
+                    replacementMovieIDs: model.replacementMovieIDs,
+                    isFindingMore: model.isFindingMore,
                     imagePipeline: imagePipeline,
                     updateViewerMovieState: updateViewerMovieState,
                     viewerStateDidChange: model.reconcile,
@@ -47,7 +49,22 @@ struct HomeDecisionView: View {
                 model.setContentLocale(locale)
                 model.pickModel?.dismissPickFeedback()
             }
-            .navigationTitle("Home")
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle("Tonight")
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar(removing: .title)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Text("Tonight")
+                        .font(.system(.title, design: .serif, weight: .semibold))
+                        .fixedSize()
+                        .accessibilityAddTraits(.isHeader)
+                }
+                .sharedBackgroundVisibility(.hidden)
+                if showsRefresh {
+                    ToolbarItem(placement: .topBarTrailing) { refreshButton }
+                }
+            }
             .navigationDestination(for: HomeDecisionRoute.self) { route in
                 movieDetail(movieID: route.movieID)
             }
@@ -57,6 +74,32 @@ struct HomeDecisionView: View {
             guard !oldPath.isEmpty, newPath.isEmpty else { return }
             model.load()
         }
+    }
+
+    /// An empty or exhausted Home explains itself and offers its own actions.
+    private var showsRefresh: Bool {
+        guard case .loaded = model.state else { return false }
+        return model.exhaustion == nil
+    }
+
+    private var isRefreshing: Bool {
+        guard case let .loaded(_, isRefreshing, _) = model.state else { return false }
+        return isRefreshing
+    }
+
+    private var refreshButton: some View {
+        Button(action: model.refresh) {
+            // A toolbar reduces a Label to its icon. The words must stay visible.
+            HStack(spacing: 6) {
+                Image(systemName: "arrow.clockwise")
+                    .accessibilityHidden(true)
+                Text("Three more")
+            }
+            .font(.subheadline.weight(.semibold))
+        }
+        .disabled(isRefreshing)
+        .accessibilityHint(Text("Give me three more"))
+        .accessibilityIdentifier("home-refresh")
     }
 
     private func movieDetail(movieID: Int) -> some View {
@@ -83,6 +126,8 @@ private struct HomeDecisionContent: View {
     let pickModel: HomePickViewModel?
     let exhaustion: HomeDecisionExhaustionPresentation?
     let updateFeedback: String?
+    let replacementMovieIDs: Set<Int>
+    let isFindingMore: Bool
     let imagePipeline: ImagePipeline
     let updateViewerMovieState: any UpdateViewerMovieStateUseCase
     let viewerStateDidChange: @MainActor (DecisionViewerStateChange) -> Void
@@ -106,6 +151,8 @@ private struct HomeDecisionContent: View {
                     set: set,
                     pickModel: pickModel,
                     updateFeedback: updateFeedback,
+                    replacementMovieIDs: replacementMovieIDs,
+                    isFindingMore: isFindingMore,
                     isRefreshing: isRefreshing,
                     refreshError: refreshError,
                     exhaustion: exhaustion,
@@ -141,12 +188,15 @@ private struct HomeDecisionLoadedView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.homeAccessibilityReductionForUITests) private var testAccessibilityReduction
-    @AccessibilityFocusState private var focusedSlot: HomeDecisionSlot?
-    @State private var focusAnchorSlot: HomeDecisionSlot?
+    @AccessibilityFocusState private var focusedPlace: Int?
+    @State private var focusAnchorPlace: Int?
+    @ScaledMetric(relativeTo: .body) private var minimumRowHeight = 196.0
 
     let set: HomeDecisionSetPresentationModel
     let pickModel: HomePickViewModel?
     let updateFeedback: String?
+    let replacementMovieIDs: Set<Int>
+    let isFindingMore: Bool
     let isRefreshing: Bool
     let refreshError: String?
     let exhaustion: HomeDecisionExhaustionPresentation?
@@ -159,38 +209,8 @@ private struct HomeDecisionLoadedView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let availableWidth = max(0, min(geometry.size.width - 2 * horizontalPadding, 1280))
-            let usesColumns = HomeDecisionLayout.usesColumns(
-                availableWidth: availableWidth,
-                dynamicTypeSize: dynamicTypeSize
-            )
-
             ScrollView {
-                // At most three eager cards retain their movie-ID state during reflow.
-                VStack(alignment: .leading, spacing: 20) {
-                    let layout = usesColumns
-                        ? AnyLayout(HStackLayout(alignment: .top, spacing: 28))
-                        : AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
-                    layout {
-                        if let hero = set.items.first(where: { $0.decisionRole == .safeChoice })
-                            ?? set.items.first
-                        {
-                            card(for: hero, isHero: true)
-                                .frame(maxWidth: usesColumns ? availableWidth * 0.53 : .infinity)
-                        }
-
-                        if !alternatives.isEmpty {
-                            VStack(alignment: .leading, spacing: 12) {
-                                Text(alternativesHeading)
-                                    .font(.system(.title2, design: .serif))
-                                ForEach(alternatives, id: \.slot) { item in
-                                    card(for: item, isHero: false)
-                                }
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                    }
-
+                VStack(alignment: .leading, spacing: HomeDecisionLayout.rowSpacing) {
                     if let exhaustion {
                         HomeDecisionExhaustionControls(
                             exhaustion: exhaustion,
@@ -199,116 +219,75 @@ private struct HomeDecisionLoadedView: View {
                             reviewMyMovies: reviewMyMovies,
                             reviewStreamingServices: reviewStreamingServices
                         )
-                    } else {
-                        HomeDecisionRefreshControls(
-                            isRefreshing: isRefreshing,
-                            refreshError: refreshError,
-                            refresh: refresh
-                        )
+                    } else if let refreshError {
+                        Label(refreshError, systemImage: "exclamationmark.circle")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    // At most three eager rows. Each place keeps its height, so a
+                    // replacement fades in without moving the others.
+                    ForEach(Array(set.items.enumerated()), id: \.offset) { place, item in
+                        ZStack { card(for: item, at: place) }
+                            .frame(height: rowHeight(in: geometry))
                     }
                 }
-                .frame(maxWidth: 1280, alignment: .leading)
-                .padding(.horizontal, horizontalPadding)
-                .padding(.vertical, 20)
-                .frame(maxWidth: .infinity)
+                .padding(.horizontal, dynamicTypeSize.isAccessibilitySize ? 16 : 20)
+                .padding(.vertical, HomeDecisionLayout.verticalPadding)
                 .animation(
                     HomeDecisionTransition.animation(reduceMotion: reduceMotion || testAccessibilityReduction),
                     value: set.items.map(\.id)
                 )
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                HomeDecisionStatusRegion(
-                    pickFeedback: pickModel?.pickFeedback,
-                    updateFeedback: updateFeedback
-                )
-            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .onChange(of: updateFeedback) { _, feedback in
+            if let feedback { AccessibilityNotification.Announcement(feedback).post() }
+        }
+        .onChange(of: pickModel?.pickFeedback) { _, feedback in
+            if let feedback { AccessibilityNotification.Announcement(feedback.announcement).post() }
         }
         .onChange(of: set.items.map(\.id)) { oldIDs, newIDs in
-            guard oldIDs != newIDs, let slot = focusAnchorSlot else { return }
-            focusedSlot = nil
+            guard oldIDs != newIDs, let place = focusAnchorPlace else { return }
+            focusedPlace = nil
             Task { @MainActor in
                 await Task.yield()
-                focusedSlot = slot
+                focusedPlace = place
             }
         }
-        .onChange(of: focusedSlot) { _, newSlot in
-            if let newSlot { focusAnchorSlot = newSlot }
+        .onChange(of: focusedPlace) { _, newPlace in
+            if let newPlace { focusAnchorPlace = newPlace }
         }
     }
 
-    private var horizontalPadding: CGFloat {
-        dynamicTypeSize.isAccessibilitySize ? 16 : 24
+    private func rowHeight(in geometry: GeometryProxy) -> CGFloat? {
+        guard !dynamicTypeSize.isAccessibilitySize else { return nil }
+        return HomeDecisionLayout.rowHeight(
+            availableHeight: geometry.size.height, minimum: minimumRowHeight
+        )
     }
 
-    private var alternatives: [HomeDecisionMovieItem] {
-        guard let heroID = (set.items.first(where: { $0.decisionRole == .safeChoice })
-            ?? set.items.first)?.id else { return [] }
-        return set.items.filter { $0.id != heroID }
-    }
-
-    private var alternativesHeading: LocalizedStringKey {
-        alternatives.count == 1 ? "Another path." : "Two other paths."
-    }
-
-    private func card(for item: HomeDecisionMovieItem, isHero: Bool) -> some View {
+    private func card(for item: HomeDecisionMovieItem, at place: Int) -> some View {
         HomeDecisionCard(
             item: item,
-            isHero: isHero,
+            isNew: replacementMovieIDs.contains(item.id),
+            isRefreshing: isRefreshing,
+            isFindingMore: isFindingMore,
             pickModel: pickModel,
             imagePipeline: imagePipeline,
             updateViewerMovieState: updateViewerMovieState,
             viewerStateDidChange: viewerStateDidChange,
             feedbackDidCommit: {
-                focusAnchorSlot = item.slot
-                focusedSlot = item.slot
+                focusAnchorPlace = place
+                focusedPlace = place
             }
         )
         .id(item.id)
+        .transition(.opacity)
         .accessibilityElement(children: .contain)
-        .accessibilityFocused($focusedSlot, equals: item.slot)
-        .accessibilityIdentifier(focusAnchorSlot == item.slot
-            ? "home-focus-target-slot-\(item.slot.rawValue)" : "home-slot-\(item.slot.rawValue)")
-    }
-}
-
-@MainActor
-private struct HomeDecisionStatusRegion: View {
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.homeAccessibilityReductionForUITests) private var testAccessibilityReduction
-    @ScaledMetric(relativeTo: .subheadline) private var reservedHeight = 72.0
-    @ScaledMetric(relativeTo: .subheadline) private var scrollClearance = 24.0
-
-    let pickFeedback: HomePickAcknowledgement?
-    let updateFeedback: String?
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                if let pickFeedback {
-                    HomePickSuccessNotice(feedback: pickFeedback)
-                }
-                if let updateFeedback {
-                    Label(updateFeedback, systemImage: "checkmark.circle")
-                        .font(.footnote.weight(.medium))
-                        .accessibilityIdentifier("home-recommendations-updated")
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.bottom, scrollClearance)
-        }
-        .scrollIndicators(.hidden)
-        .frame(height: reservedHeight)
-        .accessibilityIdentifier("home-decision-status")
-        .background {
-            if pickFeedback != nil || updateFeedback != nil {
-                if reduceTransparency || testAccessibilityReduction {
-                    Color(.systemBackground)
-                } else {
-                    Rectangle().fill(.regularMaterial)
-                }
-            }
-        }
-        .accessibilityAddTraits(.updatesFrequently)
+        .accessibilityFocused($focusedPlace, equals: place)
+        .accessibilityIdentifier(focusAnchorPlace == place
+            ? "home-focus-target-place-\(place)" : "home-place-\(place)")
     }
 }
 

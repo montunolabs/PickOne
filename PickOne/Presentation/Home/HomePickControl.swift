@@ -16,57 +16,43 @@ struct HomePickControl: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Button {
-                if isPicked {
-                    model.cancel()
-                } else {
-                    model.pick(movieID: movieID, title: title, hasCurrentLocaleTitle: hasCurrentLocaleTitle)
-                }
-            } label: {
-                HStack(spacing: 8) {
-                    if isSaving {
-                        ProgressView()
-                            .controlSize(.small)
-                            .accessibilityHidden(true)
-                        Text("Saving...")
-                    } else if isPicked {
-                        Label("Picked", systemImage: "checkmark")
-                    } else {
-                        Text("Pick")
-                    }
-                }
-                // Glass adds its own horizontal inset; the visible pill stays near the design's width.
-                .frame(minWidth: 96, minHeight: 44)
+        Button {
+            if isPicked {
+                model.cancel()
+            } else {
+                model.pick(movieID: movieID, title: title, hasCurrentLocaleTitle: hasCurrentLocaleTitle)
             }
-            .buttonStyle(.glass)
-            .disabled(isSaving || model.awaitingSafeSetMovieIDs.contains(movieID))
-            .accessibilityLabel(isSaving
-                ? (isPicked ? Text("Saving cancellation of \(title)") : savingPickLabel)
-                : (isPicked ? Text("Picked: \(title)") : Text("Pick \(title)")))
-            .accessibilityHint(isPicked
-                ? Text("Cancels this choice without changing watched status.")
-                : Text("Records your choice without marking the movie watched."))
-            .accessibilityIdentifier("home-pick-\(movieID)")
-            .onAppear { rememberVisibleTitle() }
-            .onChange(of: title) { rememberVisibleTitle() }
-            .onChange(of: hasCurrentLocaleTitle) { rememberVisibleTitle() }
-            .onChange(of: isPicked) { rememberVisibleTitle() }
-
-            if model.failedMovieIDs.contains(movieID) {
-                Text(isPicked
-                    ? "Your choice couldn't be cancelled. Please try again."
-                    : "Your choice couldn't be saved. Please try again.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                Button("Try again") { model.retry(movieID: movieID) }
-                    .disabled(isSaving || model.awaitingSafeSetMovieIDs.contains(movieID))
-                    .accessibilityLabel(isPicked
-                        ? Text("Retry cancelling your choice of \(title)")
-                        : Text("Retry saving your choice of \(title)"))
-                    .accessibilityIdentifier("home-pick-retry-\(movieID)")
+        } label: {
+            // Progress covers the label so saving never resizes the control.
+            Group {
+                if isPicked {
+                    Image(systemName: "xmark")
+                } else {
+                    Text("Pick")
+                        .fixedSize()
+                }
+            }
+            .opacity(isSaving ? 0 : 1)
+            .overlay {
+                if isSaving {
+                    ProgressView()
+                        .controlSize(.small)
+                }
             }
         }
+        .buttonStyle(HomeCardButtonStyle(isIcon: isPicked))
+        .disabled(isSaving || model.awaitingSafeSetMovieIDs.contains(movieID))
+        .accessibilityLabel(isSaving
+            ? (isPicked ? Text("Saving cancellation of \(title)") : savingPickLabel)
+            : (isPicked ? Text("Picked: \(title)") : Text("Pick \(title)")))
+        .accessibilityHint(isPicked
+            ? Text("Cancels this choice without changing watched status.")
+            : Text("Records your choice without marking the movie watched."))
+        .accessibilityIdentifier("home-pick-\(movieID)")
+        .onAppear { rememberVisibleTitle() }
+        .onChange(of: title) { rememberVisibleTitle() }
+        .onChange(of: hasCurrentLocaleTitle) { rememberVisibleTitle() }
+        .onChange(of: isPicked) { rememberVisibleTitle() }
     }
 
     private var savingPickLabel: Text {
@@ -85,29 +71,97 @@ struct HomePickControl: View {
 }
 
 @MainActor
-struct HomePickSuccessNotice: View {
-    let feedback: HomePickAcknowledgement
+struct HomePickRetryButton: View {
+    let model: HomePickViewModel
+    let movieID: Int
+    let title: String
+    let isPicked: Bool
 
     var body: some View {
-        Label {
-            switch feedback {
-                case let .picked(title?, replacedTitle?):
-                    Text("You picked \(title) instead of \(replacedTitle).")
-                case let .picked(title?, nil):
-                    Text("You picked \(title).")
-                case .picked(nil, _):
-                    Text("You have a Pick")
-                case .cancelled:
-                    Text("Choice cancelled.")
-            }
-        } icon: {
-            Image(systemName: "checkmark.circle.fill")
-                .accessibilityHidden(true)
+        Button {
+            model.retry(movieID: movieID)
+        } label: {
+            Text("Try again")
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
-        .font(.subheadline)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 12)
-        .frame(minHeight: 44)
-        .accessibilityAddTraits(.updatesFrequently)
+        .buttonStyle(HomeCardButtonStyle())
+        .disabled(model.savingMovieIDs.contains(movieID) || model.awaitingSafeSetMovieIDs.contains(movieID))
+        .accessibilityLabel(isPicked
+            ? Text("Retry cancelling your choice of \(title)")
+            : Text("Retry saving your choice of \(title)"))
+        .accessibilityIdentifier("home-pick-retry-\(movieID)")
+    }
+}
+
+/// Offers to open the chosen movie in a service that includes it, so the
+/// decision ends in watching rather than in PickOne.
+@MainActor
+struct HomeWatchControl: View {
+    private struct Destination: Identifiable {
+        let provider: HomeDecisionProviderItem
+        let url: URL
+
+        var id: Int {
+            provider.id
+        }
+    }
+
+    @Environment(\.openURL) private var openURL
+    let item: HomeDecisionMovieItem
+
+    private var destinations: [Destination] {
+        item.providers.compactMap { provider in
+            StreamingServiceLink.searchURL(providerID: provider.id, title: item.title)
+                .map { Destination(provider: provider, url: $0) }
+        }
+    }
+
+    var body: some View {
+        if destinations.count == 1, let destination = destinations.first {
+            Button {
+                openURL(destination.url)
+            } label: {
+                ViewThatFits(in: .horizontal) {
+                    Text("Watch on \(destination.provider.name)").fixedSize()
+                    Label("Watch", systemImage: "play.fill")
+                }
+            }
+            .buttonStyle(HomeCardButtonStyle(isProminent: true))
+            .accessibilityLabel(Text("Watch on \(destination.provider.name)"))
+            .accessibilityHint(Text("Opens \(destination.provider.name) to search for \(item.title)"))
+            .accessibilityIdentifier("home-watch-\(destination.id)-\(item.id)")
+        } else if !destinations.isEmpty {
+            Menu {
+                ForEach(destinations) { destination in
+                    Button {
+                        openURL(destination.url)
+                    } label: {
+                        Text("Watch on \(destination.provider.name)")
+                    }
+                    .accessibilityHint(Text("Opens \(destination.provider.name) to search for \(item.title)"))
+                    .accessibilityIdentifier("home-watch-\(destination.id)-\(item.id)")
+                }
+            } label: {
+                Label("Watch", systemImage: "play.fill")
+            }
+            .buttonStyle(HomeCardButtonStyle(isProminent: true))
+            .accessibilityIdentifier("home-watch-menu-\(item.id)")
+        }
+    }
+}
+
+extension HomePickAcknowledgement {
+    var announcement: String {
+        switch self {
+            case let .picked(title?, replacedTitle?):
+                String(localized: "You picked \(title) instead of \(replacedTitle).")
+            case let .picked(title?, nil):
+                String(localized: "You picked \(title).")
+            case .picked(nil, _):
+                String(localized: "You have a Pick")
+            case .cancelled:
+                String(localized: "Choice cancelled.")
+        }
     }
 }

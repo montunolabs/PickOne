@@ -941,6 +941,8 @@ As of the last review:
   reactions and is not persisted independently.
 - Calibration uses Spain-localized titles with bundled localized, original or
   English, and year fallbacks to reduce false `Don't know it` responses.
+- A movie with no title in the app language keeps its original one when it uses
+  the Latin alphabet; otherwise PickOne shows the English title.
 - Equivalent localized and original or English titles are shown once with the
   year; distinct title forms remain visible together.
 - The Milestone 5 calibration catalog is the bundled fallback.

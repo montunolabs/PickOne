@@ -12,7 +12,7 @@ import Foundation
 
 struct MovieListResponseDTO: Codable, Sendable {
     let page: Int
-    let results: [MovieListItemDTO]
+    var results: [MovieListItemDTO]
     let totalPages: Int
     let totalResults: Int
 }
@@ -32,7 +32,7 @@ struct MovieListItemDTO: Codable, Sendable {
     let popularity: Double?
     let posterPath: String?
     let releaseDate: String? // Can be empty for unreleased/unknown dates
-    let title: String
+    var title: String
     let video: Bool?
     let voteAverage: Double?
     let voteCount: Int?
@@ -59,7 +59,7 @@ struct MovieDetailDTO: Codable, Sendable {
     let runtime: Int?
     let status: String?
     let tagline: String?
-    let title: String
+    var title: String
     let video: Bool?
     let voteAverage: Double?
     let voteCount: Int?
@@ -113,7 +113,7 @@ struct CrewMemberDTO: Codable, Sendable {
 
 struct SearchResponseDTO: Codable, Sendable {
     let page: Int
-    let results: [MovieListItemDTO]
+    var results: [MovieListItemDTO]
     let totalPages: Int
     let totalResults: Int
 }

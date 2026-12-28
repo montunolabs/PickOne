@@ -1,6 +1,6 @@
 struct DecisionCandidatePageDTO: Decodable, Sendable {
     let page: Int
-    let results: [DecisionCandidateItemDTO]
+    var results: [DecisionCandidateItemDTO]
 }
 
 struct DecisionCandidateItemDTO: Decodable, Sendable {
@@ -10,7 +10,7 @@ struct DecisionCandidateItemDTO: Decodable, Sendable {
     let popularity: Double?
     let posterPath: String?
     let releaseDate: String?
-    let title: String
+    var title: String
     let voteAverage: Double?
     let voteCount: Int?
 }

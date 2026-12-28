@@ -50,10 +50,19 @@ final class TMDBMovieCatalogClient {
 
 extension TMDBMovieCatalogClient: MovieCatalogClient {
     func getTopRated(page: Int, contentLocale: MovieContentLocale) async throws -> MovieListResponseDTO {
+        var response = try await requestTopRated(page: page, language: contentLocale.rawValue)
+        response.results = try await ReadableTitle.resolve(
+            response.results,
+            language: contentLocale.rawValue
+        ) { try await requestTopRated(page: page, language: $0).results }
+        return response
+    }
+
+    private func requestTopRated(page: Int, language: String) async throws -> MovieListResponseDTO {
         try await httpClient.request(
             endpoint: Endpoint.topRated.path,
             method: .get,
-            parameters: buildParameters(page: page, language: contentLocale.rawValue),
+            parameters: buildParameters(page: page, language: language),
             headers: authHeaders,
             timeout: nil,
             body: nil
@@ -65,7 +74,12 @@ extension TMDBMovieCatalogClient: MovieCatalogClient {
     }
 
     func getMovieDetail(id: Int, contentLocale: MovieContentLocale) async throws -> MovieDetailDTO {
-        try await requestMovieDetail(id: id, language: contentLocale.rawValue)
+        let movie = try await requestMovieDetail(id: id, language: contentLocale.rawValue)
+        let resolved = try await ReadableTitle.resolve(
+            [movie],
+            language: contentLocale.rawValue
+        ) { try await [requestMovieDetail(id: id, language: $0)] }
+        return resolved.first ?? movie
     }
 
     private func requestMovieDetail(id: Int, language: String) async throws -> MovieDetailDTO {
@@ -95,13 +109,28 @@ extension TMDBMovieCatalogClient: MovieCatalogClient {
         page: Int,
         contentLocale: MovieContentLocale
     ) async throws -> SearchResponseDTO {
+        var response = try await requestSearch(
+            query: query, page: page, language: contentLocale.rawValue
+        )
+        response.results = try await ReadableTitle.resolve(
+            response.results,
+            language: contentLocale.rawValue
+        ) { try await requestSearch(query: query, page: page, language: $0).results }
+        return response
+    }
+
+    private func requestSearch(
+        query: String,
+        page: Int,
+        language: String
+    ) async throws -> SearchResponseDTO {
         try await httpClient.request(
             endpoint: Endpoint.search.path,
             method: .get,
             parameters: buildParameters(
                 query: query,
                 page: page,
-                language: contentLocale.rawValue
+                language: language
             ),
             headers: authHeaders,
             timeout: nil,

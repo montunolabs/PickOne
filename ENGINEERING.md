@@ -103,11 +103,11 @@ decision and upgrade-validation boundary are recorded in
 - Use integration tests for repository and external-boundary behavior and keep UI
   tests for critical end-to-end journeys.
 - Run focused tests while iterating and `make verify` before handoff.
-- The required PR gate runs unit tests, static analysis, and a Release build,
-  without UI journeys. Run the scheduled/manual iPhone and iPad UI workflow on
-  a PR branch before merge when it changes a critical end-to-end journey,
-  onboarding, or supported-device navigation. The same workflow also runs on
-  `develop` on weekdays; it does not replace physical-device validation.
+- The required PR gate runs secret scanning, formatting, lint, and unit tests.
+  Static analysis and the Release build run on `develop` after the merge. UI
+  journeys run on `develop` on weekdays and on demand; run the affected ones
+  locally before handoff when a change touches a critical end-to-end journey,
+  onboarding, or navigation. They do not replace physical-device validation.
 - Green automation and physical-device validation are complementary; neither
   replaces the other.
 - Ground version-sensitive Apple, Swift, Xcode, and third-party API decisions in

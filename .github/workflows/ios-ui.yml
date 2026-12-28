@@ -1,11 +1,10 @@
 name: iOS UI journeys
 
 on:
+  # Not on pull requests: a run takes about 30 minutes and often waits for an
+  # arm64 runner. A green run is required before every TestFlight or App Store
+  # build. See docs/process/v1-release-delivery.md.
   workflow_dispatch:
-  # UI journeys gate code PRs: a broken end-to-end flow must not reach develop.
-  pull_request:
-    paths-ignore:
-      - "**.md"
   schedule:
     - cron: "0 3 * * 1-5"
 

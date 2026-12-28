@@ -1,10 +1,11 @@
 import Foundation
 
 enum ViewerProfileCopy {
-    static let progress = String(localized: "8 taste signals help us start with more confidence.")
-    static let lowSignalTitle = String(localized: "Want to rate a few more?")
+    static let lowSignalTitle = String(localized: "We need a few more clues")
     static let lowSignalBody =
-        String(localized: "We can start broadly with what you have told us, or you can rate a few more movies first.")
+        String(
+            localized: "You know few of these movies. Rate some more for better picks, or start now and we'll learn along the way."
+        )
     static let resetTitle = String(localized: "Reset preferences?")
     static let resetBody =
         String(

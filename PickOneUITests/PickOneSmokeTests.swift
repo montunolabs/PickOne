@@ -60,6 +60,31 @@ final class PickOneSmokeTests: XCTestCase {
     }
 
     @MainActor
+    func testRatingFromDiscoverReachesMyMovies() {
+        let app = launchReadyApp()
+        app.tabBars.buttons["Discover"].tap()
+        let rate = app.buttons["Rate Replacement Movie"]
+        XCTAssertTrue(rate.waitForExistence(timeout: 15))
+        rate.tap()
+        let reaction = app.buttons["quick-rating-likeIt"]
+        XCTAssertTrue(reaction.waitForExistence(timeout: 15))
+        reaction.tap()
+        XCTAssertTrue(reaction.waitForNonExistence(timeout: 15), "A saved rating closes the sheet")
+        XCTAssertEqual(rate.value as? String, "Like it")
+        XCTAssertFalse(app.navigationBars["Details"].exists)
+
+        app.tabBars.buttons["Settings"].tap()
+        tapButton("My movies", in: app)
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "my-movies-row-"))
+            .matching(NSPredicate(format: "label CONTAINS %@", "Replacement Movie")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 15))
+        tapButton("Rated", in: app)
+        XCTAssertTrue(row.exists)
+        tapButton("Dismissed", in: app)
+        XCTAssertTrue(row.waitForNonExistence(timeout: 15))
+    }
+
+    @MainActor
     func testDiscoverKeepsMovieDetailAcrossTabs() {
         let app = launchReadyApp()
         app.tabBars.buttons["Discover"].tap()

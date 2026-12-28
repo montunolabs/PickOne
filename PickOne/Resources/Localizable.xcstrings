@@ -120,19 +120,19 @@
         }
       }
     },
-    "8 taste signals help us start with more confidence." : {
+    "%lld of %lld movies rated" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "8 taste signals help us start with more confidence."
+            "value" : "%lld of %lld movies rated"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valorar 8 películas nos ayuda a acertar desde el principio."
+            "value" : "%lld de %lld películas valoradas"
           }
         }
       }
@@ -188,23 +188,6 @@
         }
       }
     },
-    "Add movies from discovery or search to start building your list." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add movies from discovery or search to start building your list."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añade películas desde la búsqueda para empezar tu lista."
-          }
-        }
-      }
-    },
     "Add to Watchlist" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -235,6 +218,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadida"
+          }
+        }
+      }
+    },
+    "Added on %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added on %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadida el %@"
+          }
+        }
+      }
+    },
+    "Added today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadida hoy"
+          }
+        }
+      }
+    },
+    "Added yesterday" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added yesterday"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadida ayer"
+          }
+        }
+      }
+    },
+    "All" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas"
           }
         }
       }
@@ -371,6 +422,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disponible en"
+          }
+        }
+      }
+    },
+    "Average rating: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average rating: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valoración media: %@"
           }
         }
       }
@@ -539,6 +607,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancela esta elección sin cambiar el estado de vista."
+          }
+        }
+      }
+    },
+    "Cast" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reparto"
           }
         }
       }
@@ -1050,19 +1135,19 @@
         }
       }
     },
-    "Director:" : {
+    "Direction" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Director:"
+            "value" : "Direction"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dirección:"
+            "value" : "Dirección"
           }
         }
       }
@@ -1114,6 +1199,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cerrar"
+          }
+        }
+      }
+    },
+    "Dismissed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismissed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartadas"
           }
         }
       }
@@ -1492,6 +1594,40 @@
         }
       }
     },
+    "Go to Discover" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Discover"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ir a Descubrir"
+          }
+        }
+      }
+    },
+    "Have you seen it?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have you seen it?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿La has visto?"
+          }
+        }
+      }
+    },
     "Haven't seen it" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1522,6 +1658,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inicio"
+          }
+        }
+      }
+    },
+    "Home always considers these movies." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home always considers these movies."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio siempre tiene en cuenta estas películas."
           }
         }
       }
@@ -2151,23 +2304,6 @@
         }
       }
     },
-    "Movie %lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Movie %lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Película %lld"
-          }
-        }
-      }
-    },
     "Movie feedback" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2185,19 +2321,19 @@
         }
       }
     },
-    "Movie titles" : {
+    "Movie title" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movie titles"
+            "value" : "Movie title"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Títulos de películas"
+            "value" : "Título de la película"
           }
         }
       }
@@ -2303,6 +2439,23 @@
         }
       }
     },
+    "No movies in this group yet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No movies in this group yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay películas en este grupo."
+          }
+        }
+      }
+    },
     "No movies yet" : {
       "localizations" : {
         "en" : {
@@ -2383,6 +2536,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin resultados"
+          }
+        }
+      }
+    },
+    "No synopsis available." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No synopsis available."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay sinopsis disponible."
           }
         }
       }
@@ -2534,6 +2704,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aceptar"
+          }
+        }
+      }
+    },
+    "On your Watchlist" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On your Watchlist"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Mi lista"
           }
         }
       }
@@ -2803,23 +2990,6 @@
         }
       }
     },
-    "Preferences" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preferences"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preferencias"
-          }
-        }
-      }
-    },
     "Preferences couldn't be loaded" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2905,6 +3075,23 @@
         }
       }
     },
+    "Rate %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valorar %@"
+          }
+        }
+      }
+    },
     "Rate more movies" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2918,6 +3105,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Valorar más películas"
+          }
+        }
+      }
+    },
+    "Rate the ones you know and your recommendations will improve." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate the ones you know and your recommendations will improve."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valora las que ya conoces y tus recomendaciones mejorarán."
+          }
+        }
+      }
+    },
+    "Rated" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rated"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valoradas"
+          }
+        }
+      }
+    },
+    "Rated, watched and dismissed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rated, watched and dismissed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valoradas, vistas y descartadas"
           }
         }
       }
@@ -2986,6 +3224,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sesiones de recomendaciones"
+          }
+        }
+      }
+    },
+    "Recommendations" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommendations"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recomendaciones"
           }
         }
       }
@@ -3075,23 +3330,6 @@
         }
       }
     },
-    "Remove rating" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove rating"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quitar valoración"
-          }
-        }
-      }
-    },
     "Repeat calibration" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3104,7 +3342,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volver a valorar películas"
+            "value" : "Repetir tus gustos"
           }
         }
       }
@@ -3343,6 +3581,23 @@
         }
       }
     },
+    "Save what you want to watch here. Home will take it into account." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save what you want to watch here. Home will take it into account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda aquí lo que quieras ver. Inicio lo tendrá en cuenta."
+          }
+        }
+      }
+    },
     "Saved" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3478,23 +3733,6 @@
         }
       }
     },
-    "Saving..." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saving..."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardando…"
-          }
-        }
-      }
-    },
     "Search" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3580,6 +3818,23 @@
         }
       }
     },
+    "Seen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vistas"
+          }
+        }
+      }
+    },
     "Selected" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3610,6 +3865,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Servicios"
+          }
+        }
+      }
+    },
+    "Services chosen: %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Services chosen: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servicios elegidos: %lld"
           }
         }
       }
@@ -3748,36 +4020,19 @@
         }
       }
     },
-    "Similar Movies" : {
+    "Start now" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Similar Movies"
+            "value" : "Start now"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Películas similares"
-          }
-        }
-      }
-    },
-    "Similar movies are unavailable right now." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Similar movies are unavailable right now."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las películas similares no están disponibles ahora mismo."
+            "value" : "Empezar ya"
           }
         }
       }
@@ -3829,23 +4084,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los datos de disponibilidad en streaming los proporciona JustWatch."
-          }
-        }
-      }
-    },
-    "Streaming services" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Streaming services"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plataformas de streaming"
           }
         }
       }
@@ -4071,23 +4309,6 @@
         }
       }
     },
-    "To Watch" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To Watch"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por ver"
-          }
-        }
-      }
-    },
     "Tonight" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4135,23 +4356,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se han podido guardar las recomendaciones. Inténtalo de nuevo."
-          }
-        }
-      }
-    },
-    "Top cast: %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Top cast: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reparto principal: %@"
           }
         }
       }
@@ -4292,6 +4496,23 @@
         }
       }
     },
+    "Version %@ (%@)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@ (%@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión %@ (%@)"
+          }
+        }
+      }
+    },
     "View playback options on TMDB" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4339,23 +4560,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visitar The Movie Database"
-          }
-        }
-      }
-    },
-    "Want to rate a few more?" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Want to rate a few more?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Valoras unas cuantas más?"
           }
         }
       }
@@ -4443,23 +4647,6 @@
         }
       }
     },
-    "We can start broadly with what you have told us, or you can rate a few more movies first." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "We can start broadly with what you have told us, or you can rate a few more movies first."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podemos empezar con lo que nos has contado o puedes valorar algunas películas más antes."
-          }
-        }
-      }
-    },
     "We couldn't find a different unseen match we can confidently recommend from your services. Your current picks are still available." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4531,6 +4718,23 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "We need a few more clues" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We need a few more clues"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nos faltan pistas"
           }
         }
       }
@@ -4619,6 +4823,23 @@
         }
       }
     },
+    "Where the data comes from" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where the data comes from"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dónde salen los datos"
+          }
+        }
+      }
+    },
     "Why it fits" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4669,6 +4890,23 @@
         }
       }
     },
+    "You know few of these movies. Rate some more for better picks, or start now and we'll learn along the way." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You know few of these movies. Rate some more for better picks, or start now and we'll learn along the way."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conoces pocas de estas películas. Valora algunas más y acertaremos antes, o empieza ya y aprenderemos por el camino."
+          }
+        }
+      }
+    },
     "You picked %@ instead of %@." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4699,6 +4937,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Has elegido %@."
+          }
+        }
+      }
+    },
+    "You picked it on %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You picked it on %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La elegiste el %@"
+          }
+        }
+      }
+    },
+    "You picked it today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You picked it today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La elegiste hoy"
+          }
+        }
+      }
+    },
+    "You picked it yesterday" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You picked it yesterday"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La elegiste ayer"
+          }
+        }
+      }
+    },
+    "Your activity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu actividad"
           }
         }
       }
@@ -4750,23 +5056,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus preferencias guardadas no cambiarán."
-          }
-        }
-      }
-    },
-    "Your feedback" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your feedback"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu valoración"
           }
         }
       }
@@ -4853,6 +5142,23 @@
         }
       }
     },
+    "Your saved movie data couldn't be loaded. Your data was preserved." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your saved movie data couldn't be loaded. Your data was preserved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido cargar tus datos. Siguen guardados."
+          }
+        }
+      }
+    },
     "Your saved movie data is damaged and couldn't be recovered. You can try again or reset all movie data." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4883,23 +5189,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mi lista está vacía"
-          }
-        }
-      }
-    },
-    "·" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "·"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "·"
           }
         }
       }

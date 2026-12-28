@@ -15,11 +15,11 @@ struct HomeDecisionView: View {
     let reviewStreamingServices: () -> Void
 
     @State private var navigationPath: [HomeDecisionRoute] = []
+    @State private var isHomeVisible = false
 
     var body: some View {
         NavigationStack(path: $navigationPath) {
-            VStack(spacing: 0) {
-                if let confirmationModel { ViewingConfirmationView(model: confirmationModel) }
+            Group {
                 HomeDecisionContent(
                     state: model.state,
                     pickModel: model.pickModel,
@@ -37,12 +37,19 @@ struct HomeDecisionView: View {
                 )
             }
             .task(id: model.pickModel?.activeDecision?.id) { await confirmationModel?.refresh() }
+            .sheet(isPresented: asksForConfirmation) {
+                if let confirmationModel {
+                    ViewingConfirmationSheet(model: confirmationModel, imagePipeline: imagePipeline)
+                }
+            }
             .onAppear {
+                isHomeVisible = true
                 model.setContentLocale(locale)
                 model.homeDidAppear()
                 model.pickModel?.showHome()
             }
             .onDisappear {
+                isHomeVisible = false
                 model.homeDidDisappear()
             }
             .onChange(of: locale.identifier) {
@@ -74,6 +81,14 @@ struct HomeDecisionView: View {
             guard !oldPath.isEmpty, newPath.isEmpty else { return }
             model.load()
         }
+    }
+
+    /// My movies shares the same questions, so Home only asks while on screen.
+    private var asksForConfirmation: Binding<Bool> {
+        Binding(
+            get: { isHomeVisible && navigationPath.isEmpty && confirmationModel?.prompt != nil },
+            set: { if !$0 { confirmationModel?.dismissPrompt() } }
+        )
     }
 
     /// An empty or exhausted Home explains itself and offers its own actions.
@@ -176,7 +191,7 @@ private struct HomeDecisionContent: View {
                 EmptyStateView(
                     title: String(localized: "Couldn't load tonight's picks"),
                     message: message,
-                    actionTitle: String(localized: "Retry"),
+                    actionTitle: "Retry",
                     action: retry
                 )
         }

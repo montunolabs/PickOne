@@ -28,7 +28,8 @@ struct MovieHistoryAcceptanceTests {
                 title: updated.displayMetadata.title,
                 releaseYear: nil,
                 posterURL: nil,
-                stateLabel: String(localized: "Love it")
+                status: .reaction(.loveIt),
+                filters: [.all, .rated, .watched]
             ),
         ])
         await waitForMyMoviesState(model, expected: expectedState)

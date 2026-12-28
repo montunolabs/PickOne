@@ -12,7 +12,7 @@ enum AvailabilityPresentationMapper {
                         providers: providers.map {
                             AvailabilityProviderPresentationModel(
                                 id: $0.id,
-                                name: $0.name,
+                                name: StreamingService.displayName(for: $0.name),
                                 logoURL: ImageURLBuilder.providerLogoURL(
                                     path: $0.logoPath
                                 )

@@ -31,6 +31,11 @@ struct StreamingService: Hashable, Sendable {
     static let pilotServices = [netflix, amazonPrimeVideo, disneyPlus, hboMax]
 
     var displayName: String {
+        Self.displayName(for: name)
+    }
+
+    /// The name viewers know, when TMDB uses a different one.
+    static func displayName(for name: String) -> String {
         switch name {
             case "Amazon Prime Video": "Prime Video"
             case "Disney Plus": "Disney+"

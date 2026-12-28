@@ -9,9 +9,9 @@ enum MovieDetailPresentationMapper {
             title: movie.title,
             releaseYear: movie.releaseYear.map(String.init),
             runtimeText: movie.runtimeFormatted,
-            rating: formatRating(movie.rating, voteCount: movie.voteCount),
+            rating: movie.voteCount > 0 ? MovieDisplayText.rating(movie.rating) : nil,
             overview: movie.overview,
-            posterURL: ImageURLBuilder.posterURL(path: movie.posterPath, size: .posterMedium),
+            posterURL: ImageURLBuilder.posterURL(path: movie.posterPath, size: .posterLarge),
             backdropURL: ImageURLBuilder.backdropURL(path: movie.backdropPath, size: .backdropLarge),
             similar: snapshot.similar.map { movie in
                 SimilarMovieItem(
@@ -25,14 +25,6 @@ enum MovieDetailPresentationMapper {
             directorName: snapshot.director?.name,
             topCastNames: snapshot.topCast.map(\.name)
         )
-    }
-
-    private static func formatRating(_ rating: Double, voteCount: Int) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.maximumFractionDigits = 0
-        let votesFormatted = formatter.string(from: NSNumber(value: voteCount)) ?? "\(voteCount)"
-        return String(format: "%.1f (%@)", rating, votesFormatted)
     }
 }
 

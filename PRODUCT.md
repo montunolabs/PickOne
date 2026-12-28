@@ -560,14 +560,17 @@ actions: `Already watched` and `Not interested`. These are four ratings, not
 six. Rating establishes watched; `Already watched` records viewing without
 inventing a rating and ends without a follow-up rating prompt. `Not interested`
 is available only for unwatched titles and excludes only that title; it is not
-negative Taste evidence. Movie Detail remains the full editing surface, with
-`My movies` routing to it. Passive card impressions and navigation never
+negative Taste evidence. Discover offers the same ratings,
+`Add to Watchlist`, and `Not interested` from a button on each poster, so
+rating several known movies does not require opening each one. Movie Detail
+remains the full editing surface, with `My movies` routing to it. Passive card impressions and navigation never
 become feedback.
 
-Twelve hours after an active Pick, returning to Home may show a non-blocking
-viewing confirmation: `Yes, I watched it` / `Sí, la vi`, `Not yet` / `Todavía
+Twelve hours after an active Pick, returning to Home may show a
+viewing confirmation in a dismissible bottom sheet that never moves the cards: `Yes, I watched it` / `Sí, la vi`, `Not yet` / `Todavía
 no`, or `I didn't watch it after all` / `Al final no la vi`. `Not yet`
-postpones the prompt for 24 hours. After three postponements the prompt stops
+postpones the prompt for 24 hours. Closing the sheet answers nothing: Home does
+not ask again until the app is next started. After three postponements the prompt stops
 appearing automatically and remains accessible in `My movies`.
 
 Confirmed viewing establishes watched state and durable PickOne provenance,
@@ -676,9 +679,10 @@ data are `unknown`, not proof that a movie is unavailable. Unknown titles fail
 closed for primary recommendation eligibility while remaining distinct from
 ineligible titles.
 
-Detail shows every selected provider for which eligibility is verified. The
-provider logos communicate availability and are not interactive when PickOne
-cannot open the corresponding service directly. A separate secondary handoff
+Detail names every selected provider for which eligibility is verified. Its main
+button opens the service with a search for the title (`Watch on Netflix` /
+`Ver en Netflix`); with several services it offers a choice. When PickOne has no
+link for any of them, the button opens TMDB and says so. A separate secondary handoff
 may open only the country-specific watch URL returned by TMDB and must clearly
 identify TMDB as its destination.
 
@@ -697,7 +701,8 @@ decision product:
 - **Discovery** allows deliberate catalog exploration without becoming Home.
 - **Watchlist** preserves future intent and informs recommendations.
 - **My movies** is the accepted Settings history for ratings, watched movies
-  without a rating, and `Not interested`; it excludes Watchlist-only titles.
+  without a rating, and `Not interested`, with filters for each group; it
+  excludes Watchlist-only titles.
 - **Detail** supplies evidence for a decision.
 - **Ask** later supports precise requests that quick context cannot express.
 
@@ -953,10 +958,10 @@ As of the last review:
   handoff. It must not be presented as a direct provider link.
 - Availability copy must identify JustWatch as the source, state that
   availability may change, and preserve required TMDB attribution.
-- Movie Detail presents availability immediately in an independent
-  `Available on` section rather than requiring a handoff action to discover it.
-- Detail shows all selected providers verified under `ES.flatrate`; provider
-  logos are informational and non-interactive.
+- Movie Detail presents availability immediately under the title rather than
+  requiring a handoff action to discover it.
+- Detail names all selected providers verified as subscription services in the
+  active country and offers to open the title's search in them.
 - Availability loading and failure never block otherwise usable Detail content.
 - Valid regional evidence produces either `eligible` or `ineligible`; missing,
   invalid, or unobtainable regional evidence produces `unknown`.

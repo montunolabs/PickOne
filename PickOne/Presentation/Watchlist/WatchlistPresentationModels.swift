@@ -49,8 +49,8 @@ enum WatchlistPresentationMapper {
             title: item.movie.title,
             posterURL: posterURL(for: item.movie.posterPath),
             releaseYear: item.movie.releaseYear.map(String.init),
-            rating: item.movie.rating > 0 ? String(format: "%.1f", item.movie.rating) : nil,
-            addedDate: formatDate(item.addedAt),
+            rating: MovieDisplayText.rating(item.movie.rating),
+            addedDate: MovieDisplayText.added(item.addedAt),
             movieSummary: item.movie
         )
     }
@@ -58,11 +58,5 @@ enum WatchlistPresentationMapper {
     private static func posterURL(for path: String?) -> URL? {
         guard let path else { return nil }
         return URL(string: "https://image.tmdb.org/t/p/w342\(path)")
-    }
-
-    private static func formatDate(_ date: Date) -> String {
-        let formatter = RelativeDateTimeFormatter()
-        formatter.unitsStyle = .abbreviated
-        return formatter.localizedString(for: date, relativeTo: Date())
     }
 }

@@ -6,7 +6,7 @@ struct ContentView: View {
 
     var body: some View {
         DiscoveryView(
-            model: container.discoveryViewModel,
+            model: container.discoveryViewModel, marksModel: container.movieMarksModel,
             getMovieDetail: container.getMovieDetail,
             getViewerMovieState: container.getViewerMovieState,
             updateViewerMovieState: container.updateViewerMovieState,

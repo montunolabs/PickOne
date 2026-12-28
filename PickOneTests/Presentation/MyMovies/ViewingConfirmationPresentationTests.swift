@@ -72,6 +72,26 @@ struct ViewingConfirmationPresentationTests {
         #expect(try await harness.coordinator().snapshot().confirmationOperations.count == 1)
     }
 
+    @Test func closingTheQuestionKeepsItUnanswered() async throws {
+        let harness = try await ConfirmationHarness.make()
+        let model = ViewingConfirmationViewModel(coordinator: harness.coordinator(), now: { harness.now.wall })
+        await model.refresh()
+        #expect(model.prompt?.id == harness.decisionID)
+        model.dismissPrompt()
+        #expect(model.prompt == nil)
+        await model.refresh()
+        #expect(model.prompt == nil, "Home must not ask again in the same launch")
+        #expect(model.automatic?.id == harness.decisionID)
+        #expect(try await harness.coordinator().snapshot().confirmationOperations.isEmpty)
+
+        let relaunched = ViewingConfirmationViewModel(
+            coordinator: harness.coordinator(),
+            now: { harness.now.wall }
+        )
+        await relaunched.refresh()
+        #expect(relaunched.prompt?.id == harness.decisionID)
+    }
+
     @Test func directWatchedAndReactionHaveNoBadge() throws {
         let metadata = try MovieFeedbackMetadata(title: "Movie", releaseYear: nil, posterPath: nil)
         for action in [ViewerMovieStateTransition.Action.markWatched, .assignReaction(.likeIt)] {

@@ -33,10 +33,9 @@ Search, Discover, Watchlist, My movies, Settings; a release-date preference for
 Home; a "watch on <service>" handoff after a Pick; release assets, privacy
 policy, Archive, and TestFlight.
 
-**Out (deferred, not rejected):** iPad support and its M9 quality bar; the
-Detail visual redesign; M9 Home PR4's acceptance matrix;
-Similar movies on Movie Detail; Pilot insights outside
-Debug builds; TV series; any LLM, backend, account, or remote
+**Out (deferred, not rejected):** iPad support and its M9 quality bar;
+M9 Home PR4's acceptance matrix; Similar movies on Movie Detail; Pilot insights
+outside Debug builds; TV series; any LLM, backend, account, or remote
 analytics; further persistence hardening.
 
 M9 Home closes at PR3 (#71). Issues #57, #64 and #65 are closed against this

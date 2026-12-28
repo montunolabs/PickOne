@@ -9,6 +9,7 @@ import SwiftUI
 
 @MainActor
 struct WatchlistView: View {
+    @State private var path: [WatchlistRoute] = []
     let model: WatchlistViewModel
     let getMovieDetail: GetMovieDetailUseCase
     let getViewerMovieState: GetViewerMovieStateUseCase
@@ -16,16 +17,16 @@ struct WatchlistView: View {
     let checkAvailability: CheckMovieAvailabilityUseCase
     let preparePlaybackOptions: PreparePlaybackOptionsUseCase
     let imagePipeline: ImagePipeline
+    let openDiscover: () -> Void
     var viewerStateDidChange: @MainActor (DecisionViewerStateChange) -> Void = { _ in }
     var eligibilityDidChange: @MainActor (DecisionEligibilityChange) -> Void = { _ in }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 switch model.state {
                     case .idle:
-                        ProgressView()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        MovieCardPlaceholders(label: "Loading your movies...")
 
                     case .empty:
                         emptyView
@@ -34,7 +35,7 @@ struct WatchlistView: View {
                         watchlistContent(data: data)
                 }
             }
-            .navigationTitle("Watchlist")
+            .screenTitle("Watchlist")
             .navigationDestination(for: WatchlistRoute.self) { route in
                 movieDetail(movieID: route.movieID)
             }
@@ -60,25 +61,40 @@ struct WatchlistView: View {
     // MARK: - Subviews
 
     private var emptyView: some View {
-        VStack {
-            EmptyStateView(
-                title: String(localized: "Your watchlist is empty"),
-                message: String(localized: "Add movies from discovery or search to start building your list."),
-                actionTitle: nil,
-                action: nil
-            )
-            .padding(.top, 40)
-
-            Spacer()
-        }
+        EmptyStateView(
+            title: String(localized: "Your watchlist is empty"),
+            message: String(localized: "Save what you want to watch here. Home will take it into account."),
+            systemImage: "bookmark",
+            actionTitle: "Go to Discover",
+            action: openDiscover
+        )
     }
 
     private func watchlistContent(data: WatchlistPresentationModel) -> some View {
         List {
+            Text("Home always considers these movies.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .plainCardRow()
             ForEach(data.items) { item in
-                NavigationLink(value: WatchlistRoute(movieID: item.id)) {
-                    WatchlistRow(item: item, imagePipeline: imagePipeline)
+                // A button instead of a link, which would add its own arrow.
+                Button {
+                    path.append(WatchlistRoute(movieID: item.id))
+                } label: {
+                    MovieCardRow(
+                        title: item.title,
+                        detail: MovieDisplayText.facts(item.releaseYear, item.rating),
+                        posterURL: item.posterURL,
+                        status: nil,
+                        imagePipeline: imagePipeline
+                    ) {
+                        Text(verbatim: item.addedDate)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 }
+                .buttonStyle(.plain)
+                .plainCardRow()
                 .accessibilityIdentifier("watchlist-row-\(item.id)")
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                     Button(role: .destructive) {
@@ -90,6 +106,7 @@ struct WatchlistView: View {
             }
         }
         .listStyle(.plain)
+        .scrollContentBackground(.hidden)
     }
 
     private func movieDetail(movieID: Int) -> some View {
@@ -112,96 +129,16 @@ struct WatchlistView: View {
     }
 }
 
-// MARK: - Row
-
-@MainActor
-private struct WatchlistRow: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .body) private var scaledPosterWidth = 60.0
-
-    let item: WatchlistItemPresentation
-    let imagePipeline: ImagePipeline
-
-    var body: some View {
-        rowLayout {
-            RemoteImageView(
-                url: item.posterURL,
-                loader: imagePipeline,
-                contentMode: .fill,
-                accessibilityLabel: item.title
-            )
-            .frame(width: posterWidth, height: posterWidth * 1.5)
-            .clipped()
-            .clipShape(.rect(cornerRadius: 6))
-            .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(item.title)
-                    .font(.headline)
-                    .lineLimit(2)
-
-                metadataLayout {
-                    if let year = item.releaseYear {
-                        Text(year)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    if let rating = item.rating {
-                        HStack(spacing: 2) {
-                            Image(systemName: "star.fill")
-                                .foregroundStyle(.yellow)
-                                .font(.caption)
-                                .accessibilityHidden(true)
-                            Text(rating)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-
-                HStack(spacing: 4) {
-                    Image(systemName: "bookmark.fill")
-                        .font(.caption)
-                        .foregroundStyle(.blue)
-                        .accessibilityHidden(true)
-
-                    Text("To Watch")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-
-                    Text("·")
-                        .foregroundStyle(.secondary)
-
-                    Text(item.addedDate)
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .combine)
-    }
-
-    private var rowLayout: AnyLayout {
-        if dynamicTypeSize.isAccessibilitySize {
-            AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-        } else {
-            AnyLayout(HStackLayout(spacing: 12))
-        }
-    }
-
-    private var metadataLayout: AnyLayout {
-        if dynamicTypeSize.isAccessibilitySize {
-            AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-        } else {
-            AnyLayout(HStackLayout(spacing: 8))
-        }
-    }
-
-    private var posterWidth: CGFloat {
-        min(scaledPosterWidth, 90)
+private extension View {
+    func plainCardRow() -> some View {
+        listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(
+                top: ScreenStyle.cardSpacing / 2,
+                leading: ScreenStyle.margin,
+                bottom: ScreenStyle.cardSpacing / 2,
+                trailing: ScreenStyle.margin
+            ))
     }
 }
 

@@ -14,7 +14,7 @@ enum ViewerProfileTestFixtures {
 
     static func firstDraft(
         step: FirstOnboardingStep = .completion,
-        services: [PilotStreamingService] = [.netflix],
+        services: [StreamingService] = [.netflix],
         reactionCount: Int = 8,
         position: Int = 8,
         extensionAccepted: Bool = false
@@ -44,7 +44,7 @@ enum ViewerProfileTestFixtures {
 
     static func completedProfile(
         in repository: DefaultViewerProfileRepository,
-        services: [PilotStreamingService] = [.netflix]
+        services: [StreamingService] = [.netflix]
     ) async throws -> ViewerProfile {
         _ = try await repository.beginFirstOnboarding(catalog: catalog)
         try await repository.saveFirstOnboardingDraft(

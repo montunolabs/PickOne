@@ -3,6 +3,7 @@ import SwiftUI
 @MainActor
 struct SettingsView: View {
     @Bindable var model: ViewerProfileViewModel
+    let streamingServicesModel: StreamingServicesViewModel
     let releaseWindowModel: ReleaseWindowViewModel
     let pilotInsightsModel: PilotInsightsViewModel
     let myMoviesModel: MyMoviesViewModel
@@ -76,7 +77,11 @@ struct SettingsView: View {
                             movieDetailDependencies: myMoviesDetailDependencies
                         )
                     case .streamingServices:
-                        EditStreamingServicesView(model: model)
+                        EditStreamingServicesView(
+                            profileModel: model,
+                            model: streamingServicesModel,
+                            imagePipeline: imagePipeline
+                        )
                 }
             }
             .confirmationDialog(
@@ -115,68 +120,4 @@ private extension ReleaseWindow {
 enum SettingsRoute: Hashable {
     case myMovies
     case streamingServices
-}
-
-@MainActor
-private struct EditStreamingServicesView: View {
-    @Environment(\.dismiss) private var dismiss
-    @Bindable var model: ViewerProfileViewModel
-    @State private var selectedProviderIDs: Set<Int>
-
-    init(model: ViewerProfileViewModel) {
-        self.model = model
-        _selectedProviderIDs = State(
-            initialValue: Set(model.activeProfile?.selectedServices.map(\.providerID) ?? [])
-        )
-    }
-
-    var body: some View {
-        List {
-            Section {
-                Text(ViewerProfileCopy.region)
-                    .foregroundStyle(.secondary)
-            }
-
-            Section("Streaming services") {
-                ForEach(PilotStreamingService.allowlist, id: \.providerID) { service in
-                    Button {
-                        toggle(service)
-                    } label: {
-                        HStack {
-                            Text(service.preferencesName)
-                                .foregroundStyle(.primary)
-                            Spacer()
-                            if selectedProviderIDs.contains(service.providerID) {
-                                Image(systemName: "checkmark")
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        .navigationTitle("Streaming services")
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
-                    Task {
-                        let services = PilotStreamingService.allowlist.filter {
-                            selectedProviderIDs.contains($0.providerID)
-                        }
-                        if await model.updateServices(services) {
-                            dismiss()
-                        }
-                    }
-                }
-                .disabled(selectedProviderIDs.isEmpty || model.isSaving)
-            }
-        }
-    }
-
-    private func toggle(_ service: PilotStreamingService) {
-        if selectedProviderIDs.contains(service.providerID) {
-            selectedProviderIDs.remove(service.providerID)
-        } else {
-            selectedProviderIDs.insert(service.providerID)
-        }
-    }
 }

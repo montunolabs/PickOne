@@ -270,7 +270,7 @@ enum FirstOnboardingStep: String, Equatable, Sendable {
 struct FirstOnboardingDraft: Equatable, Sendable {
     let catalog: CalibrationCatalog
     let step: FirstOnboardingStep
-    let selectedServices: [PilotStreamingService]
+    let selectedServices: [StreamingService]
     let reactions: [Int: CalibrationReaction]
     let currentCatalogPosition: Int
     let optionalExtensionAccepted: Bool
@@ -287,7 +287,7 @@ struct FirstOnboardingDraft: Equatable, Sendable {
     init(
         catalog: CalibrationCatalog,
         step: FirstOnboardingStep,
-        selectedServices: [PilotStreamingService],
+        selectedServices: [StreamingService],
         reactions: [Int: CalibrationReaction],
         currentCatalogPosition: Int,
         optionalExtensionAccepted: Bool,
@@ -305,7 +305,7 @@ struct FirstOnboardingDraft: Equatable, Sendable {
     init(
         catalogID: CalibrationCatalogID,
         step: FirstOnboardingStep,
-        selectedServices: [PilotStreamingService],
+        selectedServices: [StreamingService],
         reactions: [Int: CalibrationReaction],
         currentCatalogPosition: Int,
         optionalExtensionAccepted: Bool,
@@ -418,7 +418,7 @@ struct ViewerProfile: Equatable, Sendable {
     let profileSchemaVersion: Int
     let catalogID: CalibrationCatalogID
     let region: ViewingRegion
-    let selectedServices: [PilotStreamingService]
+    let selectedServices: [StreamingService]
     let reactions: [Int: CalibrationReaction]
 
     var informativeSignalCount: Int {

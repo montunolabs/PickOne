@@ -1,62 +1,8 @@
 import Foundation
 
-struct ViewingRegion: Hashable, Sendable {
-    let code: String
-
-    init(code: String) {
-        self.code = code.uppercased()
-    }
-
-    static let spain = ViewingRegion(code: "ES")
-}
-
-struct PilotStreamingService: Hashable, Sendable {
-    let providerID: Int
-    let name: String
-    let productOrder: Int
-
-    static let netflix = PilotStreamingService(
-        providerID: 8,
-        name: "Netflix",
-        productOrder: 1
-    )
-    static let amazonPrimeVideo = PilotStreamingService(
-        providerID: 119,
-        name: "Amazon Prime Video",
-        productOrder: 2
-    )
-    static let disneyPlus = PilotStreamingService(
-        providerID: 337,
-        name: "Disney Plus",
-        productOrder: 3
-    )
-    static let hboMax = PilotStreamingService(
-        providerID: 1899,
-        name: "HBO Max",
-        productOrder: 4
-    )
-
-    static let allowlist = [
-        netflix,
-        amazonPrimeVideo,
-        disneyPlus,
-        hboMax,
-    ]
-
-    var preferencesName: String {
-        switch providerID {
-            case Self.netflix.providerID: "Netflix"
-            case Self.amazonPrimeVideo.providerID: "Prime Video"
-            case Self.disneyPlus.providerID: "Disney+"
-            case Self.hboMax.providerID: "Max"
-            default: name
-        }
-    }
-}
-
 struct AvailabilityViewingContext: Equatable, Sendable {
     let region: ViewingRegion
-    let selectedServices: [PilotStreamingService]
+    let selectedServices: [StreamingService]
 }
 
 enum AvailabilityMonetizationType: Sendable {

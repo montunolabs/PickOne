@@ -113,6 +113,8 @@ struct CompletedViewerProfileV2DTO: Codable, Equatable, Sendable {
     let lastCompletedCatalogReference: CalibrationCatalogReferenceV2DTO
     let regionCode: String
     let selectedProviderIDs: [Int]
+    /// Absent in data saved before services were downloadable.
+    var selectedServices: [SelectedStreamingServiceDTO]?
 }
 
 struct ViewerProfileDraftV2DTO: Codable, Equatable, Sendable {
@@ -129,6 +131,8 @@ struct ViewerProfileDraftV2DTO: Codable, Equatable, Sendable {
     let currentCatalogPosition: Int
     let optionalExtensionAccepted: Bool
     let catalogIsFrozen: Bool?
+    /// Absent in data saved before services were downloadable.
+    var selectedServices: [SelectedStreamingServiceDTO]?
 }
 
 struct FrozenCalibrationCatalogV2DTO: Codable, Equatable, Sendable {

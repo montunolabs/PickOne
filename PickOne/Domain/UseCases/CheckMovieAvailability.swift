@@ -64,19 +64,16 @@ struct DecisionAvailabilityEvaluator: Sendable {
             return .unknown(reason: .regionalEvidenceMissing)
         }
 
-        let selectedIDs = Set(context.selectedServices.map(\.providerID))
-        let allowlistedByID = Dictionary(
-            uniqueKeysWithValues: PilotStreamingService.allowlist.map {
-                ($0.providerID, $0)
-            }
+        let selectedByID = Dictionary(
+            context.selectedServices.map { ($0.providerID, $0) },
+            uniquingKeysWith: { first, _ in first }
         )
         var matchedIDs = Set<Int>()
         var providers: [EligibleStreamingProvider] = []
 
         for offer in evidence.regionalEvidence.flatrate {
             guard
-                selectedIDs.contains(offer.providerID),
-                let service = allowlistedByID[offer.providerID],
+                let service = selectedByID[offer.providerID],
                 matchedIDs.insert(offer.providerID).inserted
             else {
                 continue
@@ -91,7 +88,7 @@ struct DecisionAvailabilityEvaluator: Sendable {
             )
         }
 
-        providers.sort { $0.productOrder < $1.productOrder }
+        providers.sort { ($0.productOrder, $0.id) < ($1.productOrder, $1.id) }
 
         if providers.isEmpty {
             return .ineligible(evidence: evidence)

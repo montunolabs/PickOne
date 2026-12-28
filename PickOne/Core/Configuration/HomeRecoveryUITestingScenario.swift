@@ -50,7 +50,7 @@ enum HomeRecoveryUITestingScenario {
                         localeIdentifier: "es-ES"
                     ),
                     regionCode: ViewingRegion.spain.code,
-                    selectedProviderIDs: [PilotStreamingService.netflix.providerID]
+                    selectedProviderIDs: [StreamingService.netflix.providerID]
                 ),
                 profileDraft: nil
             ),

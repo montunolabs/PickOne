@@ -173,7 +173,7 @@ actor DefaultViewerProfileRepository: ViewerProfileRepository {
         return replacement
     }
 
-    func updateServices(_ services: [PilotStreamingService]) throws -> ViewerProfile {
+    func updateServices(_ services: [StreamingService]) throws -> ViewerProfile {
         guard
             let envelope = try loadEnvelopeForMutation(),
             let activeProfile = envelope.profile
@@ -352,9 +352,9 @@ actor DefaultViewerProfileRepository: ViewerProfileRepository {
         return draft
     }
 
-    private func services(from ids: [Int]) throws -> [PilotStreamingService] {
+    private func services(from ids: [Int]) throws -> [StreamingService] {
         let allowlist = Dictionary(
-            uniqueKeysWithValues: PilotStreamingService.allowlist.map { ($0.providerID, $0) }
+            uniqueKeysWithValues: StreamingService.pilotServices.map { ($0.providerID, $0) }
         )
         let services = try ids.map { id in
             guard let service = allowlist[id] else {

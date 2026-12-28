@@ -87,10 +87,10 @@ actor UITestingThreeForTonightUseCase: ThreeForTonightUseCase {
             availability: DecisionAvailabilitySnapshot(
                 matchingProviders: [
                     DecisionProviderSnapshot(
-                        providerID: PilotStreamingService.netflix.providerID,
-                        name: PilotStreamingService.netflix.name,
+                        providerID: StreamingService.netflix.providerID,
+                        name: StreamingService.netflix.name,
                         logoPath: nil,
-                        productOrder: PilotStreamingService.netflix.productOrder
+                        productOrder: StreamingService.netflix.productOrder
                     ),
                 ],
                 verifiedAt: Date(timeIntervalSince1970: 1_700_000_000),
@@ -109,7 +109,7 @@ actor UITestingThreeForTonightUseCase: ThreeForTonightUseCase {
             cycle: cycle,
             sourceViewerStateSnapshotID: ViewerStateSnapshotID(rawValue: decisionSetID),
             region: .spain,
-            selectedProviderIDs: [PilotStreamingService.netflix.providerID],
+            selectedProviderIDs: [StreamingService.netflix.providerID],
             recommendations: [recommendation]
         )
         return ThreeForTonightSnapshot(decisionSet: set, savedMovieIDs: [])
@@ -121,9 +121,9 @@ actor UITestingThreeForTonightUseCase: ThreeForTonightUseCase {
             throw UITestingHomeScenarioError.invalidFixture
         }
         let services = AppConfiguration.usesHomeFourProvidersForUITests
-            ? PilotStreamingService.allowlist
+            ? StreamingService.pilotServices
             : AppConfiguration.usesHomeTwoProvidersForUITests
-            ? Array(PilotStreamingService.allowlist.prefix(2)) : [PilotStreamingService.netflix]
+            ? Array(StreamingService.pilotServices.prefix(2)) : [StreamingService.netflix]
         let providerEvidence = try DecisionAvailabilitySnapshot(
             matchingProviders: services.map { service in
                 try DecisionProviderSnapshot(

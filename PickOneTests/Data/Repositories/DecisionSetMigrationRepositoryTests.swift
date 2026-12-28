@@ -123,7 +123,7 @@ struct DecisionSetMigrationRepositoryTests {
             ),
             sourceViewerStateSnapshotID: snapshotID,
             region: .spain,
-            selectedProviderIDs: [PilotStreamingService.netflix.providerID],
+            selectedProviderIDs: [StreamingService.netflix.providerID],
             recommendations: []
         )
     }

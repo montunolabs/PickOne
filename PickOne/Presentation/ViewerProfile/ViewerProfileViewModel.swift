@@ -24,7 +24,7 @@ final class ViewerProfileViewModel {
         case firstCompletion
         case recalibrationCompletion
         case startRecalibration
-        case updateServices([PilotStreamingService])
+        case updateServices([StreamingService])
         case resetDraft
         case resetProfile
         case destructiveRecovery
@@ -118,7 +118,7 @@ final class ViewerProfileViewModel {
         recoveryNotice = nil
     }
 
-    func toggleFirstOnboardingService(_ service: PilotStreamingService) async {
+    func toggleFirstOnboardingService(_ service: StreamingService) async {
         guard !isSaving, let draft = firstDraft else { return }
         var services = draft.selectedServices
         if let index = services.firstIndex(where: { $0.providerID == service.providerID }) {
@@ -126,7 +126,7 @@ final class ViewerProfileViewModel {
         } else {
             services.append(service)
         }
-        services = ordered(services)
+        services = services.inProductOrder()
         firstDraft = replacingServices(in: draft, with: services)
         await saveFirstServices()
     }
@@ -275,7 +275,7 @@ final class ViewerProfileViewModel {
         clearCurrentMovie()
     }
 
-    func updateServices(_ services: [PilotStreamingService]) async -> Bool {
+    func updateServices(_ services: [StreamingService]) async -> Bool {
         guard !services.isEmpty else { return false }
         var succeeded = false
         await perform(.updateServices(services)) {
@@ -546,7 +546,7 @@ private extension ViewerProfileViewModel {
 
     private func replacingServices(
         in draft: FirstOnboardingDraft,
-        with services: [PilotStreamingService]
+        with services: [StreamingService]
     ) -> FirstOnboardingDraft {
         FirstOnboardingDraft(
             catalog: draft.catalog,
@@ -557,11 +557,6 @@ private extension ViewerProfileViewModel {
             optionalExtensionAccepted: draft.optionalExtensionAccepted,
             isCatalogFrozen: draft.isCatalogFrozen
         )
-    }
-
-    private func ordered(_ services: [PilotStreamingService]) -> [PilotStreamingService] {
-        let ids = Set(services.map(\.providerID))
-        return PilotStreamingService.allowlist.filter { ids.contains($0.providerID) }
     }
 
     @discardableResult

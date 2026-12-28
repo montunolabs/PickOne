@@ -363,7 +363,7 @@ struct ViewerProfileRepositoryTests {
             profileSchemaVersion: ViewerProfile.currentSchemaVersion,
             calibrationCatalogVersion: ViewerProfileTestFixtures.catalog.id.rawValue,
             regionCode: ViewingRegion.spain.code,
-            selectedProviderIDs: [PilotStreamingService.netflix.providerID],
+            selectedProviderIDs: [StreamingService.netflix.providerID],
             reactionsByMovieID: reactions.mapValues(\.rawValue)
         )
         let envelope = ViewerStateEnvelopeV1DTO(

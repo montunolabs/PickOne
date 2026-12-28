@@ -77,6 +77,7 @@ struct MainTabView: View {
             Tab("Settings", systemImage: "gearshape", value: MainTab.settings) {
                 SettingsView(
                     model: profileModel,
+                    streamingServicesModel: container.streamingServicesViewModel,
                     releaseWindowModel: container.releaseWindowViewModel,
                     pilotInsightsModel: container.pilotInsightsViewModel,
                     myMoviesModel: container.myMoviesViewModel,

@@ -11,13 +11,10 @@ struct DecisionCandidateContext: Equatable, Sendable {
         releaseCutoff: ReleaseCutoff? = nil
     ) {
         let normalizedProviderIDs = Array(Set(selectedProviderIDs)).sorted()
-        let allowlistedProviderIDs = Set(
-            PilotStreamingService.allowlist.map(\.providerID)
-        )
         guard
-            region == .spain,
+            region.isSupported,
             !normalizedProviderIDs.isEmpty,
-            normalizedProviderIDs.allSatisfy(allowlistedProviderIDs.contains)
+            normalizedProviderIDs.allSatisfy({ $0 > 0 })
         else {
             return nil
         }

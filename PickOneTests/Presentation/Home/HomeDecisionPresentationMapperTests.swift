@@ -263,7 +263,7 @@ enum HomeDecisionTestFixtures {
             cycle: cycle,
             sourceViewerStateSnapshotID: ViewerStateSnapshotID(rawValue: decisionSetID),
             region: .spain,
-            selectedProviderIDs: [PilotStreamingService.netflix.providerID],
+            selectedProviderIDs: [StreamingService.netflix.providerID],
             recommendations: items
         )
         return ThreeForTonightSnapshot(
@@ -318,10 +318,10 @@ enum HomeDecisionTestFixtures {
             availability: DecisionAvailabilitySnapshot(
                 matchingProviders: [
                     DecisionProviderSnapshot(
-                        providerID: PilotStreamingService.netflix.providerID,
-                        name: PilotStreamingService.netflix.name,
+                        providerID: StreamingService.netflix.providerID,
+                        name: StreamingService.netflix.name,
                         logoPath: "/netflix.jpg",
-                        productOrder: PilotStreamingService.netflix.productOrder
+                        productOrder: StreamingService.netflix.productOrder
                     ),
                 ],
                 verifiedAt: Date(timeIntervalSince1970: 1_700_000_000),
@@ -367,10 +367,10 @@ enum HomeDecisionTestFixtures {
             availability: DecisionAvailabilitySnapshot(
                 matchingProviders: [
                     DecisionProviderSnapshot(
-                        providerID: PilotStreamingService.netflix.providerID,
-                        name: PilotStreamingService.netflix.name,
+                        providerID: StreamingService.netflix.providerID,
+                        name: StreamingService.netflix.name,
                         logoPath: nil,
-                        productOrder: PilotStreamingService.netflix.productOrder
+                        productOrder: StreamingService.netflix.productOrder
                     ),
                 ],
                 verifiedAt: Date(timeIntervalSince1970: 1_700_000_000),

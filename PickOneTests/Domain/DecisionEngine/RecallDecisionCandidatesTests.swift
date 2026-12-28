@@ -83,7 +83,7 @@ struct RecallDecisionCandidatesTests {
             selectedProviderIDs: [8]
         ) == nil)
         #expect(DecisionCandidateContext(region: .spain, selectedProviderIDs: [-1]) == nil)
-        #expect(DecisionCandidateContext(region: .spain, selectedProviderIDs: [999]) == nil)
+        #expect(DecisionCandidateContext(region: .spain, selectedProviderIDs: [8, 0]) == nil)
     }
 }
 

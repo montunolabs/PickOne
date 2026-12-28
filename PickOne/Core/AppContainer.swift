@@ -48,6 +48,7 @@ final class AppContainer {
     let recommendationViewModel: RecommendationViewModel
     let homeDecisionViewModel: HomeDecisionViewModel
     let viewerProfileViewModel: ViewerProfileViewModel
+    let streamingServicesViewModel: StreamingServicesViewModel
     let myMoviesViewModel: MyMoviesViewModel
     let pilotInsightsViewModel: PilotInsightsViewModel
     let viewingConfirmationViewModel: ViewingConfirmationViewModel
@@ -137,6 +138,7 @@ final class AppContainer {
             getChatRecommendations: useCases.getChatRecommendations
         )
         viewerProfileViewModel = Self.makeViewerProfileModel(useCases: useCases)
+        streamingServicesViewModel = StreamingServicesViewModel(getCatalog: useCases.getStreamingServiceCatalog)
         let myMovies = MyMoviesViewModel(getMyMovies: useCases.getMyMovies)
         viewingConfirmationViewModel = Self.makeConfirmationModel(
             decisions: viewingDecisions, viewerState: repositories.viewerState, movie: repositories.movie,
@@ -187,6 +189,7 @@ private extension AppContainer {
         let decisionCandidate: DefaultDecisionCandidateRepository
         let decisionSet: DefaultDecisionSetRepository
         let calibrationCatalog: DefaultCalibrationCatalogRepository
+        let streamingServiceCatalog: any StreamingServiceCatalogRepository
         let availabilityClock: SystemAvailabilityClock
     }
 
@@ -210,6 +213,7 @@ private extension AppContainer {
         let getViewerStateRecoveryNotice: GetViewerStateRecoveryNotice
         let resetUnrecoverableViewerState: ResetUnrecoverableViewerState
         let resolveCalibrationCatalog: ResolveCalibrationCatalog
+        let getStreamingServiceCatalog: GetStreamingServiceCatalog
     }
 
     static func makeDiscoveryFeed(useCases: UseCases) -> any GetDiscoveryFeedUseCase {
@@ -378,7 +382,23 @@ private extension AppContainer {
                 store: UserDefaultsDecisionSetDataStore()
             ),
             calibrationCatalog: makeCalibrationCatalogRepository(),
+            streamingServiceCatalog: makeStreamingServiceCatalogRepository(httpClient: httpClient),
             availabilityClock: availabilityClock
+        )
+    }
+
+    static func makeStreamingServiceCatalogRepository(
+        httpClient: any HTTPClient
+    ) -> any StreamingServiceCatalogRepository {
+        guard !AppConfiguration.isUITesting else {
+            return UITestingStreamingServiceCatalog()
+        }
+        return DefaultStreamingServiceCatalogRepository(
+            remote: TMDBStreamingServiceClient(
+                httpClient: httpClient,
+                apiKey: AppConfiguration.tmdbAPIKey
+            ),
+            cache: (try? CachesStreamingServiceStore()) ?? UnavailableStreamingServiceCacheStore()
         )
     }
 
@@ -496,6 +516,10 @@ private extension AppContainer {
             ),
             resolveCalibrationCatalog: ResolveCalibrationCatalog(
                 repository: repositories.calibrationCatalog
+            ),
+            getStreamingServiceCatalog: GetStreamingServiceCatalog(
+                catalogRepository: repositories.streamingServiceCatalog,
+                profileRepository: repositories.viewerProfile
             )
         )
     }

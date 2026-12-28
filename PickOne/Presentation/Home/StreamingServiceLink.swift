@@ -6,6 +6,8 @@ import Foundation
 /// so PickOne opens the service's own search for the title. On an iPhone with
 /// the service's app installed, iOS may route these web links into the app.
 enum StreamingServiceLink {
+    private static let primeVideoUnitedStatesID = 9
+
     static func searchURL(providerID: Int, title: String) -> URL? {
         let query = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty, let base = searchBase(providerID: providerID) else {
@@ -18,13 +20,13 @@ enum StreamingServiceLink {
 
     private static func searchBase(providerID: Int) -> (url: String, queryName: String)? {
         switch providerID {
-            case PilotStreamingService.netflix.providerID:
+            case StreamingService.netflix.providerID:
                 ("https://www.netflix.com/search", "q")
-            case PilotStreamingService.amazonPrimeVideo.providerID:
+            case StreamingService.amazonPrimeVideo.providerID, primeVideoUnitedStatesID:
                 ("https://www.primevideo.com/search", "phrase")
-            case PilotStreamingService.disneyPlus.providerID:
+            case StreamingService.disneyPlus.providerID:
                 ("https://www.disneyplus.com/search", "q")
-            case PilotStreamingService.hboMax.providerID:
+            case StreamingService.hboMax.providerID:
                 ("https://play.hbomax.com/search", "q")
             default:
                 nil

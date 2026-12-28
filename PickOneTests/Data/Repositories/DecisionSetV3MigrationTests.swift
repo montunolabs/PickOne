@@ -164,7 +164,7 @@ struct DecisionSetV3MigrationTests {
             ),
             sourceViewerStateSnapshotID: ViewerStateSnapshotID(rawValue: UUID()),
             region: .spain,
-            selectedProviderIDs: [PilotStreamingService.netflix.providerID],
+            selectedProviderIDs: [StreamingService.netflix.providerID],
             recommendations: recommendations
         )
     }
@@ -187,10 +187,10 @@ struct DecisionSetV3MigrationTests {
             ),
             availability: DecisionAvailabilitySnapshot(
                 matchingProviders: [DecisionProviderSnapshot(
-                    providerID: PilotStreamingService.netflix.providerID,
-                    name: PilotStreamingService.netflix.name,
+                    providerID: StreamingService.netflix.providerID,
+                    name: StreamingService.netflix.name,
                     logoPath: nil,
-                    productOrder: PilotStreamingService.netflix.productOrder
+                    productOrder: StreamingService.netflix.productOrder
                 )],
                 verifiedAt: Date(timeIntervalSince1970: 1_700_000_000),
                 regionalWatchURL: nil

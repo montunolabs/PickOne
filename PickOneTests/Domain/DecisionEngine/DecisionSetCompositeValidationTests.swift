@@ -113,14 +113,14 @@ struct DecisionSetCompositeValidationTests {
         }
     }
 
-    @Test("provider identity must match the canonical allowlist")
+    @Test("a provider needs an identity and a name")
     func providerConsistency() {
         #expect(throws: DecisionSetValidationError.invalidProviderEvidence) {
             _ = try DecisionProviderSnapshot(
-                providerID: PilotStreamingService.netflix.providerID,
-                name: PilotStreamingService.disneyPlus.name,
+                providerID: StreamingService.netflix.providerID,
+                name: "  ",
                 logoPath: "/tmdb-logo.jpg",
-                productOrder: PilotStreamingService.disneyPlus.productOrder
+                productOrder: StreamingService.disneyPlus.productOrder
             )
         }
     }
@@ -147,10 +147,10 @@ struct DecisionSetCompositeValidationTests {
             availability: DecisionAvailabilitySnapshot(
                 matchingProviders: [
                     DecisionProviderSnapshot(
-                        providerID: PilotStreamingService.netflix.providerID,
-                        name: PilotStreamingService.netflix.name,
+                        providerID: StreamingService.netflix.providerID,
+                        name: StreamingService.netflix.name,
                         logoPath: "/tmdb-logo.jpg",
-                        productOrder: PilotStreamingService.netflix.productOrder
+                        productOrder: StreamingService.netflix.productOrder
                     ),
                 ],
                 verifiedAt: Date(timeIntervalSince1970: 1_700_000_000),
@@ -171,7 +171,7 @@ struct DecisionSetCompositeValidationTests {
             cycle: DecisionCycle(id: UUID(), identitySignature: signature, shownMovieIDs: movieIDs),
             sourceViewerStateSnapshotID: ViewerStateSnapshotID(rawValue: UUID()),
             region: .spain,
-            selectedProviderIDs: [PilotStreamingService.netflix.providerID],
+            selectedProviderIDs: [StreamingService.netflix.providerID],
             recommendations: recommendations
         )
     }

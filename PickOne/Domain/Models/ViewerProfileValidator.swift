@@ -6,7 +6,7 @@ enum ViewerProfileValidator {
         guard profile.profileSchemaVersion == ViewerProfile.currentSchemaVersion else {
             throw ViewerProfileValidationError.unsupportedProfileVersion
         }
-        guard profile.region == .spain else {
+        guard profile.region.isSupported else {
             throw ViewerProfileValidationError.unsupportedRegion
         }
         guard !profile.selectedServices.isEmpty else {
@@ -68,11 +68,10 @@ enum ViewerProfileValidator {
     }
 
     static func validateServices(
-        _ services: [PilotStreamingService]
+        _ services: [StreamingService]
     ) throws {
-        let allowlistedIDs = Set(PilotStreamingService.allowlist.map(\.providerID))
         let ids = services.map(\.providerID)
-        guard Set(ids).count == ids.count, ids.allSatisfy(allowlistedIDs.contains) else {
+        guard Set(ids).count == ids.count, services.allSatisfy(\.isValid) else {
             throw ViewerProfileValidationError.unsupportedService
         }
     }

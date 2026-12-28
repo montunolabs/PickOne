@@ -5,10 +5,6 @@ import Testing
 struct ViewerProfileCopyTests {
     @Test("accepted onboarding, reset, and recovery copy is exact")
     func acceptedCopy() {
-        #expect(ViewerProfileCopy.serviceTitle == "Streaming services")
-        #expect(ViewerProfileCopy.region == "Availability region: Spain")
-        #expect(ViewerProfileCopy
-            .serviceGuidance == "Choose the services where you can watch movies without paying extra.")
         #expect(ViewerProfileCopy.progress == "8 taste signals help us start with more confidence.")
         #expect(ViewerProfileCopy.lowSignalTitle == "Want to rate a few more?")
         #expect(ViewerProfileCopy

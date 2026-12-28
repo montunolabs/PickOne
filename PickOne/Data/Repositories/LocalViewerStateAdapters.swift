@@ -54,7 +54,7 @@ struct LocalViewerProfileRepositoryAdapter: ViewerProfileRepository {
     }
 
     func updateServices(
-        _ services: [PilotStreamingService]
+        _ services: [StreamingService]
     ) async throws -> ViewerProfile {
         try await repository.updateProfileServices(services)
     }

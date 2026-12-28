@@ -237,18 +237,28 @@ needed to improve the first recommendation set.
 
 #### Region
 
-- use Spain (`ES`) as the only supported pilot region
-- display Spain to the user without exposing a country selector during the
-  pilot
+- use Spain (`ES`) as the only supported region in v1.0
+- display Spain to the user without exposing a country selector
 - persist the region explicitly so later product versions can support region
   selection without redefining availability
 
 The region represents where the user intends to watch, not nationality or
 language. Region editing is deferred until PickOne supports another market.
+Services are already loaded per region. Opening another market also needs its
+calibration catalog and content language.
 
 #### Streaming subscriptions
 
-- ask which supported services the user currently has
+- ask which services the user currently has
+- load the region's subscription services from TMDB, so new services appear
+  without an app update
+- show the best-known services first and let the user search the full list
+- leave out stores, free services, separately paid channels, and advertising
+  variants of a listed service
+- keep a selected service in the profile and the list even if the source stops
+  listing it
+- without a connection, use the last downloaded list or the services bundled
+  for the region; if there is neither, explain it and offer a retry
 - allow multiple selections
 - require at least one selected service
 - do not preselect a service
@@ -647,7 +657,7 @@ keeps its history; it does not affect Search, Discover, or the Watchlist.
 
 TMDB Discover may generate candidates, but it is not final availability proof.
 Before a movie becomes eligible, its movie-level provider response must contain
-an allowlisted selected provider under the active region's `flatrate` entries.
+a selected provider under the active region's `flatrate` entries.
 
 Availability data must carry required TMDB and JustWatch attribution. When a
 direct provider deep link is unavailable, the product must not manufacture or
@@ -655,8 +665,8 @@ imply one.
 
 Availability checks distinguish three outcomes:
 
-- `eligible` — valid current evidence contains at least one selected,
-  allowlisted provider under the active region's `flatrate` entries
+- `eligible` — valid current evidence contains at least one selected
+  provider under the active region's `flatrate` entries
 - `ineligible` — valid regional evidence exists, but it does not satisfy the
   selected-provider eligibility rule
 - `unknown` — regional evidence could not be obtained or verified
@@ -886,11 +896,12 @@ As of the last review:
   household profiles are outside the first individual version.
 - The first pilot market is Spain (`ES`).
 - The pilot stores `ES` explicitly but does not expose a country selector.
-- The pilot provider allowlist is Netflix `8`, Amazon Prime Video `119`,
-  Disney Plus `337`, and Max `1899`, presented to the user as Max.
+- Selectable services are the subscription services TMDB lists for the
+  viewer's region, filtered by PickOne (ADR-017). Netflix `8`, Amazon Prime
+  Video `119`, Disney Plus `337`, and HBO Max `1899` remain bundled for Spain.
 - The pilot entitlement maps Netflix's highest plan to provider `8` and
   ad-free Prime Video to provider `119`.
-- Onboarding asks for supported services, not plan variants. The known pilot
+- Onboarding asks for services, not plan variants. The known pilot
   entitlements are mapped internally; plan selection remains deferred until it
   materially and reliably changes availability.
 - Onboarding shows Spain inside service selection rather than as a separate
@@ -929,7 +940,7 @@ As of the last review:
 - Amazon Video stores, rent, buy, unselected Amazon Channels, and other
   separately paid add-ons are excluded.
 - TMDB Discover is candidate generation only. Final eligibility requires the
-  exact allowlisted provider in the movie-level `ES.flatrate` response.
+  exact selected provider in the movie-level `ES.flatrate` response.
 - Availability is verified when a recommendation set is generated and
   revalidated before handoff when the previous verification is more than
   24 hours old.
@@ -954,6 +965,8 @@ As of the last review:
   JustWatch attribution in About.
 - The TMDB regional watch page is exposed only as a secondary
   `View playback options on TMDB` action, never as a provider deep link.
+- When PickOne has no link for a movie's service, the Home watch button opens
+  that TMDB page and names TMDB as its destination.
 - Decision Engine v1 uses the accepted deterministic P1 formula, eligibility,
   diversity, role, tie-breaking, and evidence rules in ADR-011.
 - Main navigation for Milestone 6 is `Home`, `Search`, `Discover`, `Watchlist`,

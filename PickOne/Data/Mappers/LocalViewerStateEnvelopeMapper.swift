@@ -162,13 +162,13 @@ struct LocalViewerStateEnvelopeMapper: Sendable {
         guard profile.profileSchemaVersion == CompletedViewerProfileV2DTO.schemaVersion else {
             throw LocalViewerStateEnvelopeMappingError.unsupportedProfileSchema
         }
-        guard profile.regionCode.uppercased() == ViewingRegion.spain.code,
+        guard ViewingRegion(code: profile.regionCode).isSupported,
               !profile.selectedProviderIDs.isEmpty
         else {
             throw LocalViewerStateEnvelopeMappingError.invalidEnvelope
         }
         try validate(profile.lastCompletedCatalogReference)
-        _ = try services(from: profile.selectedProviderIDs)
+        _ = try services(from: profile.selectedProviderIDs, details: profile.selectedServices)
     }
 
     private func validate(_ draft: ViewerProfileDraftV2DTO) throws {
@@ -193,7 +193,7 @@ struct LocalViewerStateEnvelopeMapper: Sendable {
                         draft: FirstOnboardingDraft(
                             catalogID: catalog.id,
                             step: step,
-                            selectedServices: services(from: selectedProviderIDs),
+                            selectedServices: services(from: selectedProviderIDs, details: draft.selectedServices),
                             reactions: reactions,
                             currentCatalogPosition: draft.currentCatalogPosition,
                             optionalExtensionAccepted: draft.optionalExtensionAccepted,
@@ -279,21 +279,14 @@ struct LocalViewerStateEnvelopeMapper: Sendable {
         }
     }
 
-    private func services(from ids: [Int]) throws -> [PilotStreamingService] {
-        let allowlist = Dictionary(
-            uniqueKeysWithValues: PilotStreamingService.allowlist.map { ($0.providerID, $0) }
-        )
-        let services = try ids.map { id in
-            guard let service = allowlist[id] else {
-                throw LocalViewerStateEnvelopeMappingError.invalidEnvelope
-            }
-            return service
-        }
+    private func services(
+        from ids: [Int],
+        details: [SelectedStreamingServiceDTO]? = nil
+    ) throws -> [StreamingService] {
         do {
-            try ViewerProfileValidator.validateServices(services)
+            return try SelectedStreamingServices.resolve(providerIDs: ids, details: details)
         } catch {
             throw LocalViewerStateEnvelopeMappingError.invalidEnvelope
         }
-        return services
     }
 }

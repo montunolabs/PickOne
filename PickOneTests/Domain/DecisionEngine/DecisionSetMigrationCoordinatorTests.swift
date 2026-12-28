@@ -234,7 +234,7 @@ struct DecisionSetMigrationCoordinatorTests {
                 shownMovieIDs: shownMovieIDs
             ),
             region: .spain,
-            selectedProviderIDs: [PilotStreamingService.netflix.providerID],
+            selectedProviderIDs: [StreamingService.netflix.providerID],
             recommendations: []
         )
     }

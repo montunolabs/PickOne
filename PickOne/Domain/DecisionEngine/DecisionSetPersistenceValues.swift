@@ -191,11 +191,7 @@ struct DecisionProviderSnapshot: Equatable, Sendable {
 
     init(providerID: Int, name: String, logoPath: String?, productOrder: Int) throws {
         let normalizedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard
-            let canonical = PilotStreamingService.allowlist.first(where: { $0.providerID == providerID }),
-            normalizedName == canonical.name,
-            productOrder == canonical.productOrder
-        else {
+        guard providerID > 0, !normalizedName.isEmpty else {
             throw DecisionSetValidationError.invalidProviderEvidence
         }
         self.providerID = providerID
@@ -365,11 +361,10 @@ struct PersistedDecisionSet: Equatable, Sendable {
             throw DecisionSetValidationError.invalidShownHistory
         }
         try Self.validateDiversity(in: recommendations)
-        let allowlistedProviderIDs = Set(PilotStreamingService.allowlist.map(\.providerID))
         guard
-            region == .spain,
+            region.isSupported,
             !normalizedProviderIDs.isEmpty,
-            normalizedProviderIDs.allSatisfy(allowlistedProviderIDs.contains),
+            normalizedProviderIDs.allSatisfy({ $0 > 0 }),
             recommendations.allSatisfy({ recommendation in
                 Set(recommendation.availability.matchingProviders.map(\.providerID))
                     .isSubset(of: Set(normalizedProviderIDs))

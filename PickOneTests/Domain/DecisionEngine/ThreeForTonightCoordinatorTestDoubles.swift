@@ -106,7 +106,7 @@ actor CoordinatorProfileRepository: ViewerProfileRepository {
         throw error
     }
 
-    func updateServices(_: [PilotStreamingService]) throws -> ViewerProfile {
+    func updateServices(_: [StreamingService]) throws -> ViewerProfile {
         throw error
     }
 

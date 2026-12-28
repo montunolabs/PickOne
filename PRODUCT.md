@@ -244,8 +244,8 @@ needed to improve the first recommendation set.
 
 The region represents where the user intends to watch, not nationality or
 language. Region editing is deferred until PickOne supports another market.
-Services are already loaded per region. Opening another market also needs its
-calibration catalog and content language.
+Services and calibration movies are already loaded per region. Opening another
+market also needs its content language.
 
 #### Streaming subscriptions
 
@@ -316,14 +316,26 @@ persistence failure keeps the completed draft and current onboarding state,
 shows retry UI, and never enters the application.
 
 Concrete title reactions are more informative than genre selection alone. The
-catalog should be optimized for recognition in the household pilot while
-remaining deliberately diverse in genre, tone, pace, era, popularity, and
-language without claiming scientific precision.
+catalog should be optimized for recognition while remaining deliberately diverse
+in genre, tone, pace, era, popularity, and language without claiming scientific
+precision.
 
-PickOne may update the catalog remotely without an application release. Before
-calibration it prefetches a complete validated catalog, waits visibly for no
-more than two seconds, and then resolves the flow from remote, last valid
-cached, or bundled content in that order. Once a flow starts, its exact catalog
+PickOne builds the catalog from TMDB for the viewer's region. Each of its 21
+positions asks for one kind of movie and picks at random among the six best known
+that fit:
+
+- five positions ask for movies from the last two years;
+- a movie or franchise appears once, and at most one position accepts
+  superheroes;
+- the first eight positions include one movie in the local language and one in a
+  language other than it and English;
+- movies the viewer has already rated are not asked again while a position has
+  other options.
+
+The Product Owner approves these rules, not each title. PickOne prepares the
+catalog before calibration, waits visibly for no more than two seconds, and then
+uses the new catalog, the last one it built, or the bundled one, in that order. A
+fallback catalog can repeat rated movies. Once a flow starts, its exact catalog
 snapshot is frozen through completion and relaunch; a late or newer catalog can
 affect only a later onboarding or recalibration flow.
 
@@ -931,8 +943,7 @@ As of the last review:
   English, and year fallbacks to reduce false `Don't know it` responses.
 - Equivalent localized and original or English titles are shown once with the
   year; distinct title forms remain visible together.
-- The exact Milestone 5 calibration catalog and order are accepted for the
-  household pilot.
+- The Milestone 5 calibration catalog is the bundled fallback.
 - Preferences can edit services, restart full calibration, or reset the profile
   with confirmation. Milestone 7 adds individual reaction editing through Movie
   Detail while `My movies` remains a read projection that routes there.
@@ -1029,12 +1040,11 @@ As of the last review:
   starts a fresh recent-suppression epoch so Home can generate again.
   Recalibration upserts only informative reactions; `Haven't seen it`, `Don't
   know it`, and omitted movies never erase existing movie feedback.
-- Calibration catalog resolution prefers a validated remote snapshot, then a
-  last valid cache, then bundled content after at most two visible seconds. A
-  flow freezes its exact snapshot through completion and relaunch.
-- The initial remote catalog mirrors the accepted bundled household catalog.
-  Later content or order changes still require Product Owner approval even
-  though publication does not require an app release.
+- Calibration catalog resolution prefers a catalog built from TMDB, then the
+  last one built, then bundled content after at most two visible seconds. A flow
+  freezes its exact snapshot through completion and relaunch.
+- The selection rules require Product Owner approval; the resulting titles do
+  not.
 - Local viewer-state recovery tries the active envelope, a previous valid copy,
   and legacy migration while preserving unread bytes. Only total recovery
   failure may offer an explicit destructive reset; no failure fabricates empty
@@ -1099,7 +1109,9 @@ resolve their own deferred behavior rather than infer it from this scope.
 - [`docs/decisions/adr-012-unified-local-viewer-movie-state.md`](docs/decisions/adr-012-unified-local-viewer-movie-state.md)
   defines the unified local state, persistence, migration, and recovery model.
 - [`docs/decisions/adr-013-remote-calibration-catalog.md`](docs/decisions/adr-013-remote-calibration-catalog.md)
-  defines remote catalog resolution with exact-flow snapshot freezing.
+  defines catalog resolution with exact-flow snapshot freezing.
+- [`docs/decisions/adr-018-tmdb-calibration-catalog.md`](docs/decisions/adr-018-tmdb-calibration-catalog.md)
+  defines how the calibration catalog is built from TMDB.
 - [`docs/milestones/milestone-6-three-for-tonight.md`](docs/milestones/milestone-6-three-for-tonight.md)
   is the completed implementation specification for the deterministic Decision
   Engine and persistent Home set.

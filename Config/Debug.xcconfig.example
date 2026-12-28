@@ -3,4 +3,3 @@
 // DO NOT commit Debug.xcconfig to version control
 
 TMDB_API_KEY = YOUR_TMDB_API_KEY_HERE
-CALIBRATION_CATALOG_URL =

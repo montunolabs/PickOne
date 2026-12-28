@@ -132,9 +132,9 @@ accepted movie metadata. Passive impressions, detail opens, trailer plays, and
 An ordered, versioned collection of recognizable movies used by onboarding and
 recalibration. Each entry has a TMDB movie ID and sufficient fallback metadata.
 
-A calibration flow freezes one exact catalog snapshot. A newer remote version
-may be used only by a later flow. Cached and bundled catalogs are valid fallback
-sources when the remote document cannot be used.
+PickOne builds the catalog from TMDB. A calibration flow freezes one exact
+snapshot; a newer catalog may be used only by a later flow. The last built and
+bundled catalogs are valid fallback sources when a new one cannot be built.
 
 ## Recommendation inputs and gates
 

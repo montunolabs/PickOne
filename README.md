@@ -34,8 +34,8 @@ change or opening a pull request.
 ## Notes
 
 - Debug and Release credentials are injected through ignored xcconfig files.
-- Pull requests run formatting and lint checks, secret scanning, tests, static
-  analysis, a Release build, and app-bundle inspection.
+- Pull requests run formatting and lint checks, secret scanning, and unit tests.
+  Static analysis, a Release build, and app-bundle inspection run on `develop`.
 - `PickOne Pilot` installs an optimized Release build from Xcode.
 - Ask still uses a local recommendation stub; the pilot validates product
   stability, not recommendation quality.

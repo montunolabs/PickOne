@@ -45,6 +45,7 @@ decision instead of the original acceptance matrix.
 
 1. Green baseline on the current Xcode: UI journeys, simulator names in
    `Makefile` and CI, the release-year inconsistency, UI smoke in the PR gate.
+   UI journeys left the PR gate on `2026-12-28`; see [Merge gate](#merge-gate).
 2. Scope cut: iPhone-only target, Similar movies hidden, Pilot insights
    Debug-only. The Discover tab was cut here and restored on `2026-12-26`.
 3. Complete English/Spanish localization.
@@ -62,6 +63,11 @@ decision instead of the original acceptance matrix.
 - Merge when required CI is green on the final SHA **and** the Technical Lead
   has exercised the change in the simulator and recorded what was checked in
   the PR.
+- Required PR CI is secrets, formatting, lint, and unit tests. Static analysis
+  and the Release build run after the merge, and UI journeys run on weekdays.
+  Before handoff, run `make verify` and the affected UI journeys locally.
+- Before every TestFlight or App Store build, the `iOS` workflow, with all its
+  steps, and `iOS UI journeys` must be green on the exact commit being archived.
 - No per-PR physical validation, versioned device guide, or separate issue is
   required. An issue is optional and used only when it helps track work.
 - The Product Owner validates in batches on the TestFlight build. Findings

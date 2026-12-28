@@ -7,8 +7,9 @@ Accepted
 ## Purpose
 
 Provide reproducible checks for developers, implementation agents, and CI.
-`make verify` mirrors the required code-PR gate. UI journeys run separately so
-they remain available without delaying every pull request.
+`make verify` covers the required PR gate plus the static analysis and Release
+build that CI runs after the merge. UI journeys run separately so they remain
+available without delaying every pull request.
 
 ## Setup
 
@@ -36,20 +37,26 @@ SwiftFormat and SwiftLint environments declared in `.pre-commit-config.yaml`.
 
 The required `iOS` workflow runs on every PR and push to `develop`. It always
 checks secrets, formatting, and lint. For code, project, resource, workflow,
-script, or other non-Markdown changes, it also runs unit tests, static analysis,
-and the Release bundle check. Only changes whose entire diff consists of `.md`
-files skip those app build and test steps. Unknown diffs run the full gate.
+script, or other non-Markdown changes, it also runs unit tests. Static analysis
+and the Release bundle check run only on pushes to `develop` and on demand,
+because each one builds the app again from scratch. Only changes whose entire
+diff consists of `.md` files skip the app build and test steps. Unknown diffs do
+not skip them.
 
-The separate `iOS UI journeys` workflow runs on every PR that changes anything
-other than Markdown, on `develop` on weekdays, and on demand through GitHub
-Actions → **iOS UI journeys** → **Run workflow**. A failing journey blocks the
-merge like any other check. UI journeys never read live TMDB data: fixture
-movies keep their fixture titles.
-It runs the complete UI-test target on iPhone; v1.0 does not support iPad.
-Run it on a PR branch before merge when the change affects a critical
-end-to-end journey, onboarding, or supported-device navigation. The PR quality
-check remains the required automated merge gate; the scheduled UI result is a
-separate regression signal and any failure must be investigated.
+A PR can therefore merge with a problem that only those later steps detect. Run
+`make verify` locally before handoff, and fix a red `develop` before merging
+anything else.
+
+The separate `iOS UI journeys` workflow runs on `develop` on weekdays and on
+demand through GitHub Actions → **iOS UI journeys** → **Run workflow**. It does
+not run on PRs. It runs the complete UI-test target on iPhone; v1.0 does not
+support iPad. UI journeys never read live TMDB data: fixture movies keep their
+fixture titles.
+
+When a change affects a UI journey, onboarding, or navigation, run the affected
+journeys locally before handoff and record them in the PR. Investigate every
+scheduled failure. Both workflows must be green on the exact commit used for a
+TestFlight or App Store build.
 
 Both workflows initialize CoreSimulator with
 `Scripts/prepare-ci-simulator.sh`, resolve the iOS runtime matching the active
@@ -58,7 +65,7 @@ on an intermittently missing hosted-runner device registration.
 
 PickOne deliberately applies formatting and lint to the complete repository
 rather than only changed Swift files. The codebase is small enough to avoid
-different local, branch, and CI scopes for those checks. The PR gate likewise
+different local, branch, and CI scopes for those checks. The PR gate
 runs all unit tests rather than selecting test targets by a dependency graph.
 
 ## Commit gate

@@ -32,9 +32,7 @@ enum CalibrationCatalogResolutionSource: Equatable, Sendable {
 }
 
 enum CalibrationCatalogRemoteFailure: Equatable, Sendable {
-    case absent
     case invalid
-    case incompatible
     case unavailable
 }
 

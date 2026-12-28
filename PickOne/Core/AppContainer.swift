@@ -382,7 +382,7 @@ private extension AppContainer {
             decisionSet: DefaultDecisionSetRepository(
                 store: UserDefaultsDecisionSetDataStore()
             ),
-            calibrationCatalog: makeCalibrationCatalogRepository(),
+            calibrationCatalog: makeCalibrationCatalogRepository(httpClient: httpClient, viewerState: viewerState),
             streamingServiceCatalog: makeStreamingServiceCatalogRepository(httpClient: httpClient),
             availabilityClock: availabilityClock
         )
@@ -403,18 +403,28 @@ private extension AppContainer {
         )
     }
 
-    static func makeCalibrationCatalogRepository() -> DefaultCalibrationCatalogRepository {
-        let remote: any CalibrationCatalogRemoteSource = if let endpoint = AppConfiguration
-            .calibrationCatalogURL,
-            let client = try? HTTPSCalibrationCatalogClient(endpoint: endpoint)
-        {
-            DefaultCalibrationCatalogRemoteSource(client: client)
+    static func makeCalibrationCatalogRepository(
+        httpClient: any HTTPClient,
+        viewerState: any ViewerMovieStateRepository
+    ) -> DefaultCalibrationCatalogRepository {
+        let remote: any CalibrationCatalogRemoteSource
+        let cache: any CalibrationCatalogCacheStore
+        if AppConfiguration.isUITesting {
+            remote = UnavailableCatalogRemoteSource()
+            cache = UnavailableCalibrationCatalogCacheStore()
         } else {
-            UnavailableCatalogRemoteSource()
+            remote = TMDBCalibrationCatalogSource(
+                client: TMDBCalibrationDiscoveryClient(
+                    httpClient: httpClient,
+                    apiKey: AppConfiguration.tmdbAPIKey
+                ),
+                ratedMovieIDs: {
+                    let states = await (try? viewerState.snapshot().states) ?? []
+                    return Set(states.filter { $0.reaction != nil }.map(\.movieID))
+                }
+            )
+            cache = (try? CachesCalibrationCatalogStore()) ?? UnavailableCalibrationCatalogCacheStore()
         }
-        let cache: any CalibrationCatalogCacheStore =
-            (try? CachesCalibrationCatalogStore()) ??
-            UnavailableCalibrationCatalogCacheStore()
         let bundled: any BundledCalibrationCatalogSource = if let source =
             try? FileBundledCalibrationCatalogSource(
                 resourceURL: Bundle.main.url(

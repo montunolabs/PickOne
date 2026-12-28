@@ -1,6 +1,6 @@
 import Foundation
 
-struct CalibrationCatalogDocumentDTO: Decodable, Sendable {
+struct CalibrationCatalogDocumentDTO: Codable, Sendable {
     let schemaVersion: Int
     let catalogID: String
     let version: Int
@@ -10,7 +10,7 @@ struct CalibrationCatalogDocumentDTO: Decodable, Sendable {
     let movies: [CalibrationCatalogMovieDTO]
 }
 
-struct CalibrationCatalogMovieDTO: Decodable, Sendable {
+struct CalibrationCatalogMovieDTO: Codable, Sendable {
     let order: Int
     let block: String
     let tmdbMovieID: Int

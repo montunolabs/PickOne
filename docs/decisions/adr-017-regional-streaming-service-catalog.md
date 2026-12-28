@@ -19,7 +19,7 @@ Video is `119` in Spain and `9` in the United States.
 - The region comes from the viewer profile. A future account only has to supply
   that region. PickOne has no user concept yet, and this decision adds none.
 - `ViewingRegion.supported` is the only list of accepted countries. It contains
-  Spain. A country also needs a calibration catalog and content language.
+  Spain. A country also needs its content language (ADR-018).
 - TMDB does not say whether a provider is a subscription. PickOne excludes
   stores and free services by ID, and add-on channels and ad variants by name.
 - Each region has its own cache file, fresh for seven days. Order of sources:

@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted — implemented and validated
+Accepted — implemented and validated. ADR-018 replaces the hosted JSON source,
+its publication governance, and the AWS infrastructure.
 
 The Product Owner accepted the two-second fallback, exact-snapshot freeze, and
 AWS-independent client boundary on 2026-08-19. The ADR was accepted with the

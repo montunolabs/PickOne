@@ -29,9 +29,7 @@ struct DefaultCalibrationCatalogRepositoryTests {
         let cachedData = try CalibrationCatalogTestFixtures.documentData()
 
         for failure in [
-            CalibrationCatalogRemoteFailure.absent,
-            .invalid,
-            .incompatible,
+            CalibrationCatalogRemoteFailure.invalid,
             .unavailable,
         ] {
             let cache = InMemoryCalibrationCatalogCacheStore(data: cachedData)

@@ -1,58 +1,40 @@
 import SwiftUI
 
-/// Backdrop, poster and title. The backdrop fades into the page so the title
-/// stays readable over any image.
+/// Backdrop and title. The backdrop fades into the page so the title stays
+/// readable over any image.
 @MainActor
 struct MovieDetailHeader: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    private static let backdropHeight: CGFloat = 330
+    private static let backdropHeight: CGFloat = 340
+    private static let titleTop: CGFloat = 252
     let data: MovieDetailPresentationModel
     let imagePipeline: ImagePipeline
 
     var body: some View {
-        layout {
-            RemoteImageView(
-                url: data.posterURL,
-                loader: imagePipeline,
-                contentMode: .fill,
-                accessibilityLabel: data.title
-            )
-            .frame(width: 116, height: 174)
-            .clipShape(.rect(cornerRadius: 18))
-            .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
-            .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: data.title)
-                    .font(.system(.title, design: .serif, weight: .semibold))
-                    .accessibilityAddTraits(.isHeader)
-                if let facts = MovieDisplayText.facts(data.releaseYear, data.runtimeText) {
-                    Text(verbatim: facts)
-                }
-                if let rating = data.rating {
-                    Text("Average rating: \(rating)")
-                }
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: data.title)
+                .font(.system(.title, design: .serif, weight: .semibold))
+                .accessibilityAddTraits(.isHeader)
+            if let facts = MovieDisplayText.facts(data.releaseYear, data.runtimeText) {
+                Text(verbatim: facts)
             }
-            .font(.subheadline)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            if let rating = data.rating {
+                Text("Average rating: \(rating)")
+            }
         }
-        .padding(.top, 200)
+        .font(.subheadline)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, Self.titleTop)
         .padding(.horizontal, ScreenStyle.margin)
         .background(alignment: .top) { backdrop }
-    }
-
-    private var layout: AnyLayout {
-        dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
-            : AnyLayout(HStackLayout(alignment: .bottom, spacing: 16))
     }
 
     private var backdrop: some View {
         Color(.tertiarySystemFill)
             .frame(height: Self.backdropHeight)
             .overlay {
+                // Some movies only have a poster.
                 RemoteImageView(
-                    url: data.backdropURL,
+                    url: data.backdropURL ?? data.posterURL,
                     loader: imagePipeline,
                     contentMode: .fill,
                     accessibilityLabel: data.title
@@ -62,8 +44,8 @@ struct MovieDetailHeader: View {
             .overlay {
                 LinearGradient(
                     stops: [
-                        .init(color: .clear, location: 0.25),
-                        .init(color: Color(.systemGroupedBackground).opacity(0.9), location: 0.62),
+                        .init(color: .clear, location: 0.4),
+                        .init(color: Color(.systemGroupedBackground).opacity(0.9), location: 0.74),
                         .init(color: Color(.systemGroupedBackground), location: 1),
                     ],
                     startPoint: .top,

@@ -76,6 +76,20 @@ struct AvailabilityPresentationMapperTests {
         #expect(data.showsPlaybackOptionsAction == false)
     }
 
+    @Test("only services with a link become destinations")
+    func destinationsKeepLinkedServices() {
+        let data = EligibleAvailabilityPresentationModel(
+            providers: [
+                AvailabilityProviderPresentationModel(id: 8, name: "Netflix", logoURL: nil),
+                AvailabilityProviderPresentationModel(id: 999_999, name: "Local", logoURL: nil),
+            ],
+            showsPlaybackOptionsAction: true
+        )
+
+        #expect(data.destinations(title: "Arrival").map(\.provider.name) == ["Netflix"])
+        #expect(data.destinations(title: " ").isEmpty)
+    }
+
     @Test("accepted copy is exact")
     func acceptedCopyIsExact() {
         #expect(MovieAvailabilityViewState.title == "Available on")

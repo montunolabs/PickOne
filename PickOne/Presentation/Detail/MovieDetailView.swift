@@ -51,6 +51,7 @@ struct MovieDetailView: View {
     @Environment(\.openURL) private var openURL
     @State private var handoffTask: Task<Void, Never>?
     @State private var feedbackTask: Task<Void, Never>?
+    @State private var isRating = false
 
     let model: MovieDetailViewModel
     let imagePipeline: ImagePipeline
@@ -88,18 +89,9 @@ struct MovieDetailView: View {
             feedbackTask?.cancel()
             feedbackTask = nil
         }
-        .alert(
-            "Feedback update failed",
-            isPresented: Binding(
-                get: { model.feedbackActionErrorMessage != nil },
-                set: { if !$0 { model.feedbackActionErrorMessage = nil } }
-            )
-        ) {
-            Button("OK") {
-                model.feedbackActionErrorMessage = nil
-            }
-        } message: {
-            Text(model.feedbackActionErrorMessage ?? "Please try again.")
+        .feedbackFailureAlert(model: model, isActive: !isRating)
+        .sheet(isPresented: $isRating) {
+            MovieFeedbackSheet(model: model, imagePipeline: imagePipeline, perform: rate)
         }
     }
 
@@ -110,6 +102,7 @@ struct MovieDetailView: View {
                 MovieAvailabilityView(
                     state: model.availabilityState,
                     title: data.title,
+                    imagePipeline: imagePipeline,
                     openPlaybackOptions: openPlaybackOptions
                 )
                 .padding(.bottom, 4)
@@ -121,17 +114,6 @@ struct MovieDetailView: View {
                     isUnavailable: data.isCreditsUnavailable,
                     imagePipeline: imagePipeline
                 )
-                if showsPlaybackOptions(for: data) {
-                    Button(action: openPlaybackOptions) {
-                        Label(MovieAvailabilityViewState.handoffTitle, systemImage: "arrow.up.right.square")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 50)
-                            .cardBackground()
-                            .contentShape(.rect(cornerRadius: ScreenStyle.cardRadius))
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.tint)
-                }
                 if !data.similar.isEmpty {
                     SimilarMoviesSection(
                         movies: data.similar,
@@ -146,24 +128,18 @@ struct MovieDetailView: View {
     }
 
     private var feedback: some View {
-        MovieFeedbackSection(
+        MovieFeedbackActions(
             state: model.feedbackState,
             retry: { performFeedbackAction(model.retryFeedback) },
-            setReaction: { reaction in
-                performFeedbackAction { await model.setReaction(reaction) }
-            },
-            removeReaction: { performFeedbackAction(model.removeReaction) },
-            toggleWatched: { performFeedbackAction(model.toggleWatched) },
-            toggleNotInterested: { performFeedbackAction(model.toggleNotInterested) },
-            toggleWatchlist: { performFeedbackAction(model.toggleWatchlist) }
+            toggleWatchlist: { performFeedbackAction(model.toggleWatchlist) },
+            rate: { isRating = true }
         )
     }
 
-    /// The main button already opens TMDB when no service has a link.
-    private func showsPlaybackOptions(for data: MovieDetailPresentationModel) -> Bool {
-        guard case let .eligible(availability) = model.availabilityState else { return false }
-        return availability.showsPlaybackOptionsAction && availability.providers.contains {
-            StreamingServiceLink.searchURL(providerID: $0.id, title: data.title) != nil
+    private func rate(_ action: @escaping @MainActor () async -> Void) {
+        performFeedbackAction {
+            await action()
+            if model.feedbackActionErrorMessage == nil { isRating = false }
         }
     }
 

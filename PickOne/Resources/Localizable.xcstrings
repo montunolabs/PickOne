@@ -2659,6 +2659,23 @@
         }
       }
     },
+    "Opens your rating for this movie" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens your rating for this movie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre tu valoración de esta película"
+          }
+        }
+      }
+    },
     "Opens %@ to search for %@" : {
       "localizations" : {
         "en" : {
@@ -4412,6 +4429,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ver"
+          }
+        }
+      }
+    },
+    "Watch on" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch on"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver en"
           }
         }
       }

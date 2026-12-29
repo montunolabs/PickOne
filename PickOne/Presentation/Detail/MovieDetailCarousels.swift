@@ -146,7 +146,7 @@ private struct SimilarMovieView: View {
     }
 }
 
-/// A row that scrolls sideways to the edges of its card.
+/// A row that scrolls sideways inside the margins of its card.
 @MainActor
 private struct CardCarousel<Content: View>: View {
     @ViewBuilder let content: Content
@@ -157,9 +157,9 @@ private struct CardCarousel<Content: View>: View {
             HStack(alignment: .top, spacing: 12) {
                 content
             }
+            .scrollTargetLayout()
         }
+        .scrollTargetBehavior(.viewAligned)
         .scrollIndicators(.hidden)
-        .contentMargins(.horizontal, 16, for: .scrollContent)
-        .padding(.horizontal, -16)
     }
 }

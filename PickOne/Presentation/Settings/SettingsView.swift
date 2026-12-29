@@ -18,7 +18,7 @@ struct SettingsView: View {
                 Section("Recommendations") {
                     NavigationLink(value: SettingsRoute.streamingServices) {
                         SettingsRow(
-                            title: "Services",
+                            title: "Country and services",
                             systemImage: "tv",
                             detail: selectedServices
                         )
@@ -114,8 +114,8 @@ struct SettingsView: View {
     }
 
     private var selectedServices: String {
-        (model.activeProfile?.selectedServices ?? [])
-            .map(\.displayName)
+        guard let profile = model.activeProfile else { return "" }
+        return ([profile.region.localizedName] + profile.selectedServices.map(\.displayName))
             .joined(separator: ", ")
     }
 

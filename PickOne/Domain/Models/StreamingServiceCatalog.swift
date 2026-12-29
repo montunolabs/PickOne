@@ -51,35 +51,6 @@ struct StreamingServiceListing: Equatable, Sendable {
 enum StreamingServiceCatalogPolicy {
     private static let featuredLimit = 8
 
-    /// Stores and free services. Provider IDs are shared by every region.
-    private static let excludedProviderIDs: Set<Int> = [
-        2, // Apple TV Store
-        10, // Amazon Video
-        35, // Rakuten TV
-        64, // Filmin Plus
-        234, // Arte
-        300, // Pluto TV
-        538, // Plex
-        541, // rtve
-        559, // Filmzie
-        677, // Eventive
-        1771, // Takflix
-        1875, // Runtime
-        2237, // 3Cat
-        2285, // JustWatch TV Free
-        2330, // Jolt Film
-        2478, // FOUND TV
-        2565, // MovieMe
-        2620, // CaixaForum+
-        2676, // AGalega
-        2714, // CanalSurMas
-        2765, // Pijama Films
-        2782, // Filmtap
-        2784, // JustWatch TV Store
-        2794, // tot IB3
-        2798, // TLMad
-    ]
-
     /// Separately paid channels inside another service, and advertising
     /// variants of a plan that is already listed.
     private static let excludedNameSuffixes = [
@@ -89,10 +60,15 @@ enum StreamingServiceCatalogPolicy {
         "with ads",
     ]
 
-    /// Regions without an entry follow the source's own priority.
+    /// Regions without an entry show the worldwide services first and complete
+    /// them with the source's own priority.
     private static let featuredProviderIDs: [ViewingRegion: [Int]] = [
         .spain: [8, 119, 337, 1899, 2241, 63, 1773, 350],
+        ViewingRegion(code: "US"): [8, 9, 337, 15, 1899, 386, 2303, 350],
     ]
+
+    /// Netflix, both Prime Video IDs, Disney+, HBO Max, and Apple TV.
+    private static let worldwideProviderIDs = [8, 9, 119, 337, 1899, 350]
 
     static func catalog(
         from listings: [StreamingServiceListing],
@@ -104,8 +80,7 @@ enum StreamingServiceCatalogPolicy {
             .filter { isSubscription($0) && seen.insert($0.providerID).inserted }
         guard !selectable.isEmpty else { return nil }
 
-        let featuredIDs = featuredProviderIDs[region]
-            ?? selectable.prefix(featuredLimit).map(\.providerID)
+        let featuredIDs = featuredProviderIDs[region] ?? defaultFeaturedIDs(selectable.map(\.providerID))
         let featured = featuredIDs.enumerated().compactMap { index, id in
             selectable.first { $0.providerID == id }.map { service($0, order: index + 1) }
         }
@@ -116,11 +91,17 @@ enum StreamingServiceCatalogPolicy {
         return StreamingServiceCatalog(region: region, featured: featured, others: others)
     }
 
+    private static func defaultFeaturedIDs(_ available: [Int]) -> [Int] {
+        let worldwide = worldwideProviderIDs.filter(available.contains)
+        let regional = available.filter { !worldwide.contains($0) }
+        return Array((worldwide + regional).prefix(featuredLimit))
+    }
+
     private static func isSubscription(_ listing: StreamingServiceListing) -> Bool {
         let name = normalizedName(listing).lowercased()
         return listing.providerID > 0
             && !name.isEmpty
-            && !excludedProviderIDs.contains(listing.providerID)
+            && !NonSubscriptionProviders.ids.contains(listing.providerID)
             && !excludedNameSuffixes.contains(where: name.hasSuffix)
     }
 

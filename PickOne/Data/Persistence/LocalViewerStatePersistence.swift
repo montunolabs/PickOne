@@ -133,6 +133,13 @@ struct ViewerProfileDraftV2DTO: Codable, Equatable, Sendable {
     let catalogIsFrozen: Bool?
     /// Absent in data saved before services were downloadable.
     var selectedServices: [SelectedStreamingServiceDTO]?
+    /// Absent in a recalibration, and in onboarding saved when PickOne only
+    /// supported Spain.
+    var regionCode: String?
+
+    var region: ViewingRegion {
+        regionCode.map(ViewingRegion.init(code:)) ?? .spain
+    }
 }
 
 struct FrozenCalibrationCatalogV2DTO: Codable, Equatable, Sendable {
@@ -147,6 +154,11 @@ struct CalibrationCatalogReferenceV2DTO: Codable, Equatable, Sendable {
     let version: Int
     let regionCode: String
     let localeIdentifier: String
+
+    var isSupported: Bool {
+        ViewingRegion(code: regionCode).isSupported
+            && MovieContentLocale(rawValue: localeIdentifier) != nil
+    }
 }
 
 struct FrozenCalibrationMovieV2DTO: Codable, Equatable, Sendable {

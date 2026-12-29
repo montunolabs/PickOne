@@ -52,12 +52,16 @@ actor DefaultViewerProfileRepository: ViewerProfileRepository {
         }
     }
 
-    func beginFirstOnboarding(catalog: CalibrationCatalog) throws -> FirstOnboardingDraft {
+    /// This format only ever stored Spain.
+    func beginFirstOnboarding(
+        catalog: CalibrationCatalog,
+        region _: ViewingRegion
+    ) throws -> FirstOnboardingDraft {
         let envelope = try loadEnvelopeForMutation() ?? Envelope(profile: nil, draft: nil)
         guard envelope.profile == nil, envelope.draft == nil else {
             throw ViewerProfileRepositoryError.invalidTransition
         }
-        let draft = FirstOnboardingDraft.empty(catalog: catalog)
+        let draft = FirstOnboardingDraft.empty(catalog: catalog, region: .spain)
         try persist(Envelope(profile: nil, draft: .firstOnboarding(draft)))
         return draft
     }
@@ -89,6 +93,7 @@ actor DefaultViewerProfileRepository: ViewerProfileRepository {
         let updated = FirstOnboardingDraft(
             catalog: snapshot?.catalog ?? draft.catalog,
             step: .calibration,
+            region: draft.region,
             selectedServices: draft.selectedServices,
             reactions: [:],
             currentCatalogPosition: 0,
@@ -110,7 +115,7 @@ actor DefaultViewerProfileRepository: ViewerProfileRepository {
         let profile = ViewerProfile(
             profileSchemaVersion: ViewerProfile.currentSchemaVersion,
             catalogID: draft.catalogID,
-            region: .spain,
+            region: draft.region,
             selectedServices: draft.selectedServices,
             reactions: draft.reactions
         )
@@ -173,7 +178,10 @@ actor DefaultViewerProfileRepository: ViewerProfileRepository {
         return replacement
     }
 
-    func updateServices(_ services: [StreamingService]) throws -> ViewerProfile {
+    func updateServices(
+        _ services: [StreamingService],
+        region: ViewingRegion
+    ) throws -> ViewerProfile {
         guard
             let envelope = try loadEnvelopeForMutation(),
             let activeProfile = envelope.profile
@@ -186,7 +194,7 @@ actor DefaultViewerProfileRepository: ViewerProfileRepository {
         let updated = ViewerProfile(
             profileSchemaVersion: activeProfile.profileSchemaVersion,
             catalogID: activeProfile.catalogID,
-            region: activeProfile.region,
+            region: region,
             selectedServices: services,
             reactions: activeProfile.reactions
         )
@@ -330,6 +338,7 @@ actor DefaultViewerProfileRepository: ViewerProfileRepository {
         let draft = try FirstOnboardingDraft(
             catalogID: catalogID,
             step: step,
+            region: .spain,
             selectedServices: services(from: dto.selectedProviderIDs),
             reactions: reactions(from: dto.reactionsByMovieID),
             currentCatalogPosition: dto.currentCatalogPosition,
@@ -350,29 +359,6 @@ actor DefaultViewerProfileRepository: ViewerProfileRepository {
         )
         try ViewerProfileValidator.validate(draft: draft, catalog: catalog(for: catalogID))
         return draft
-    }
-
-    private func services(from ids: [Int]) throws -> [StreamingService] {
-        let allowlist = Dictionary(
-            uniqueKeysWithValues: StreamingService.pilotServices.map { ($0.providerID, $0) }
-        )
-        let services = try ids.map { id in
-            guard let service = allowlist[id] else {
-                throw ViewerProfileValidationError.unsupportedService
-            }
-            return service
-        }
-        try ViewerProfileValidator.validateServices(services)
-        return services
-    }
-
-    private func reactions(from values: [Int: String]) throws -> [Int: CalibrationReaction] {
-        try values.mapValues { value in
-            guard let reaction = CalibrationReaction(rawValue: value) else {
-                throw ViewerProfileValidationError.inconsistentProgress
-            }
-            return reaction
-        }
     }
 
     private func map(_ envelope: Envelope) -> ViewerStateEnvelopeV1DTO {
@@ -428,5 +414,30 @@ actor DefaultViewerProfileRepository: ViewerProfileRepository {
             currentCatalogPosition: draft.currentCatalogPosition,
             optionalExtensionAccepted: draft.optionalExtensionAccepted
         )
+    }
+}
+
+private extension DefaultViewerProfileRepository {
+    func services(from ids: [Int]) throws -> [StreamingService] {
+        let allowlist = Dictionary(
+            uniqueKeysWithValues: StreamingService.pilotServices.map { ($0.providerID, $0) }
+        )
+        let services = try ids.map { id in
+            guard let service = allowlist[id] else {
+                throw ViewerProfileValidationError.unsupportedService
+            }
+            return service
+        }
+        try ViewerProfileValidator.validateServices(services)
+        return services
+    }
+
+    func reactions(from values: [Int: String]) throws -> [Int: CalibrationReaction] {
+        try values.mapValues { value in
+            guard let reaction = CalibrationReaction(rawValue: value) else {
+                throw ViewerProfileValidationError.inconsistentProgress
+            }
+            return reaction
+        }
     }
 }

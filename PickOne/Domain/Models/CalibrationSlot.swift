@@ -20,7 +20,7 @@ enum CalibrationGenre: Int, Sendable {
 struct CalibrationSlot: Equatable, Sendable {
     enum Language: Equatable, Sendable {
         case any
-        /// The language of the catalog's locale.
+        /// The main language of the viewer's region.
         case local
         /// Neither English nor the local language.
         case international

@@ -22,6 +22,9 @@ enum ViewerProfileValidator {
         catalog: CalibrationCatalog
     ) throws {
         try validateCatalog(draft.catalogID, expected: catalog)
+        guard draft.region.isSupported else {
+            throw ViewerProfileValidationError.unsupportedRegion
+        }
         guard draft.step == .services || draft.isCatalogFrozen else {
             throw ViewerProfileValidationError.inconsistentProgress
         }

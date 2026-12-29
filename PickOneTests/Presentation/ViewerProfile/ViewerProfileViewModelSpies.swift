@@ -117,14 +117,9 @@ actor ViewerProfileManageSpy: ManageViewerProfileUseCase {
         _ services: [StreamingService],
         in draft: FirstOnboardingDraft
     ) async throws -> FirstOnboardingDraft {
-        FirstOnboardingDraft(
-            catalogID: draft.catalogID,
-            step: draft.step,
-            selectedServices: services,
-            reactions: draft.reactions,
-            currentCatalogPosition: draft.currentCatalogPosition,
-            optionalExtensionAccepted: draft.optionalExtensionAccepted
-        )
+        var updated = draft
+        updated.selectedServices = services
+        return updated
     }
 
     func beginCalibration(
@@ -238,14 +233,25 @@ actor ViewerProfileManageSpy: ManageViewerProfileUseCase {
         makeCompletedProfile()
     }
 
+    func selectRegion(
+        _ region: ViewingRegion,
+        in draft: FirstOnboardingDraft
+    ) async throws -> FirstOnboardingDraft {
+        var updated = draft
+        updated.region = region
+        updated.selectedServices = []
+        return updated
+    }
+
     func updateServices(
-        _ services: [StreamingService]
+        _ services: [StreamingService],
+        region: ViewingRegion
     ) async throws -> ViewerProfile {
         let profile = makeCompletedProfile()
         return ViewerProfile(
             profileSchemaVersion: profile.profileSchemaVersion,
             catalogID: profile.catalogID,
-            region: profile.region,
+            region: region,
             selectedServices: services,
             reactions: profile.reactions
         )
@@ -265,6 +271,7 @@ actor ViewerProfileManageSpy: ManageViewerProfileUseCase {
         FirstOnboardingDraft(
             catalog: catalog ?? draft.catalog,
             step: step,
+            region: draft.region,
             selectedServices: draft.selectedServices,
             reactions: draft.reactions,
             currentCatalogPosition: draft.currentCatalogPosition,

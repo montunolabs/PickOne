@@ -43,9 +43,13 @@ struct LocalViewerProfileMapper: Sendable {
     }
 
     func firstOnboardingDraft(
-        catalog: CalibrationCatalog
+        catalog: CalibrationCatalog,
+        region: ViewingRegion
     ) throws -> ViewerProfileDraftV2DTO {
-        try map(.firstOnboarding(.empty(catalog: catalog)), frozenCatalog: frozen(catalog))
+        try map(
+            .firstOnboarding(.empty(catalog: catalog, region: region)),
+            frozenCatalog: frozen(catalog)
+        )
     }
 
     func recalibrationDraft(
@@ -61,6 +65,7 @@ struct LocalViewerProfileMapper: Sendable {
         let updated = FirstOnboardingDraft(
             catalog: snapshot.catalog,
             step: .calibration,
+            region: draft.region,
             selectedServices: draft.selectedServices,
             reactions: [:],
             currentCatalogPosition: 0,
@@ -90,13 +95,14 @@ struct LocalViewerProfileMapper: Sendable {
     }
 
     func completedProfile(
+        region: ViewingRegion,
         selectedServices: [StreamingService],
         catalogReference: CalibrationCatalogReferenceV2DTO
     ) -> CompletedViewerProfileV2DTO {
         CompletedViewerProfileV2DTO(
             profileSchemaVersion: CompletedViewerProfileV2DTO.schemaVersion,
             lastCompletedCatalogReference: catalogReference,
-            regionCode: ViewingRegion.launchDefault.code,
+            regionCode: region.code,
             selectedProviderIDs: selectedServices.map(\.providerID),
             selectedServices: selectedServices.map(SelectedStreamingServiceDTO.init)
         )
@@ -118,6 +124,7 @@ struct LocalViewerProfileMapper: Sendable {
                 let draft = try FirstOnboardingDraft(
                     catalog: catalog,
                     step: step,
+                    region: dto.region,
                     selectedServices: services(from: providerIDs, details: dto.selectedServices),
                     reactions: reactions,
                     currentCatalogPosition: dto.currentCatalogPosition,
@@ -191,7 +198,8 @@ struct LocalViewerProfileMapper: Sendable {
                     currentCatalogPosition: draft.currentCatalogPosition,
                     optionalExtensionAccepted: draft.optionalExtensionAccepted,
                     catalogIsFrozen: draft.isCatalogFrozen,
-                    selectedServices: draft.selectedServices.map(SelectedStreamingServiceDTO.init)
+                    selectedServices: draft.selectedServices.map(SelectedStreamingServiceDTO.init),
+                    regionCode: draft.region.code
                 )
             case let .recalibration(draft):
                 try ViewerProfileValidator.validate(draft: draft, catalog: catalog)
@@ -278,8 +286,7 @@ struct LocalViewerProfileMapper: Sendable {
         guard reference.schemaVersion == 1,
               !reference.catalogID.isEmpty,
               reference.version > 0,
-              reference.regionCode.uppercased() == "ES",
-              reference.localeIdentifier == "es-ES"
+              reference.isSupported
         else {
             throw LocalViewerProfileMappingError.unsupportedCatalog
         }

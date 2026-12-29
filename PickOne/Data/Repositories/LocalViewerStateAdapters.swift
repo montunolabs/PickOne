@@ -12,9 +12,10 @@ struct LocalViewerProfileRepositoryAdapter: ViewerProfileRepository {
     }
 
     func beginFirstOnboarding(
-        catalog: CalibrationCatalog
+        catalog: CalibrationCatalog,
+        region: ViewingRegion
     ) async throws -> FirstOnboardingDraft {
-        try await repository.beginFirstOnboardingProfile(catalog: catalog)
+        try await repository.beginFirstOnboardingProfile(catalog: catalog, region: region)
     }
 
     func saveFirstOnboardingDraft(
@@ -54,9 +55,10 @@ struct LocalViewerProfileRepositoryAdapter: ViewerProfileRepository {
     }
 
     func updateServices(
-        _ services: [StreamingService]
+        _ services: [StreamingService],
+        region: ViewingRegion
     ) async throws -> ViewerProfile {
-        try await repository.updateProfileServices(services)
+        try await repository.updateProfileServices(services, region: region)
     }
 
     func resetDraft() async throws {

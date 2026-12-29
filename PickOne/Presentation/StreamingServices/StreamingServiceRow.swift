@@ -101,6 +101,7 @@ struct StreamingServiceRows: View {
 @MainActor
 struct StreamingServicesContent<Content: View>: View {
     let model: StreamingServicesViewModel
+    let region: ViewingRegion
     @ViewBuilder let content: (StreamingServiceCatalog) -> Content
 
     var body: some View {
@@ -108,18 +109,18 @@ struct StreamingServicesContent<Content: View>: View {
             switch model.state {
                 case .loading:
                     ProgressView("Loading services…")
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .frame(maxWidth: .infinity, minHeight: 240)
                 case .failed:
                     EmptyStateView(
                         title: String(localized: "Couldn't load services"),
                         message: String(localized: "Check your connection and try again."),
                         actionTitle: "Try again",
-                        action: { Task { await model.load() } }
+                        action: { Task { await model.load(region: region) } }
                     )
                 case let .loaded(catalog):
                     content(catalog)
             }
         }
-        .task { await model.load() }
+        .task(id: region) { await model.load(region: region) }
     }
 }

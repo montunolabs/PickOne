@@ -12,6 +12,7 @@ final class ViewerProfileViewModel {
 
     private enum RetryAction {
         case load
+        case selectRegion(ViewingRegion)
         case selectServices
         case beginCalibration
         case firstReaction(CalibrationReaction)
@@ -24,7 +25,7 @@ final class ViewerProfileViewModel {
         case firstCompletion
         case recalibrationCompletion
         case startRecalibration
-        case updateServices([StreamingService])
+        case updateServices([StreamingService], ViewingRegion)
         case resetDraft
         case resetProfile
         case destructiveRecovery
@@ -75,6 +76,7 @@ final class ViewerProfileViewModel {
         manageProfile: ManageViewerProfileUseCase,
         getMovieMetadata: GetCalibrationMovieMetadataUseCase,
         resolveCalibrationCatalog: ResolveCalibrationCatalogUseCase,
+        contentLocale: MovieContentLocale = MovieContentLocale(effectiveLocale: .current),
         now: @escaping @Sendable () -> Date = Date.init,
         getRecoveryNotice: (any GetViewerStateRecoveryNoticeUseCase)? = nil,
         resetUnrecoverableViewerState: (any ResetUnrecoverableViewerStateUseCase)? = nil,
@@ -84,6 +86,7 @@ final class ViewerProfileViewModel {
         self.getMovieMetadata = getMovieMetadata
         catalogFlow = CalibrationCatalogFlowCoordinator(
             resolver: resolveCalibrationCatalog,
+            contentLocale: contentLocale,
             now: now
         )
         self.getRecoveryNotice = getRecoveryNotice
@@ -118,19 +121,6 @@ final class ViewerProfileViewModel {
         recoveryNotice = nil
     }
 
-    func toggleFirstOnboardingService(_ service: StreamingService) async {
-        guard !isSaving, let draft = firstDraft else { return }
-        var services = draft.selectedServices
-        if let index = services.firstIndex(where: { $0.providerID == service.providerID }) {
-            services.remove(at: index)
-        } else {
-            services.append(service)
-        }
-        services = services.inProductOrder()
-        firstDraft = replacingServices(in: draft, with: services)
-        await saveFirstServices()
-    }
-
     func continueFromServices() async {
         guard let draft = firstDraft, !draft.selectedServices.isEmpty else { return }
         await perform(.beginCalibration) {
@@ -144,7 +134,7 @@ final class ViewerProfileViewModel {
             }
             self.isResolvingCalibrationCatalog = true
             defer { self.isResolvingCalibrationCatalog = false }
-            let resolution = try await self.catalogFlow.resolve()
+            let resolution = try await self.catalogFlow.resolve(region: draft.region)
             self.firstDraft = try await self.manageProfile.beginCalibration(
                 from: draft,
                 snapshot: resolution.snapshot
@@ -254,12 +244,13 @@ final class ViewerProfileViewModel {
             await advanceAfterPersistedCalibration(mode: .recalibration)
             return
         }
-        catalogFlow.prefetch()
+        guard let region = activeProfile?.region else { return }
+        catalogFlow.prefetch(region: region)
         presentedCalibration = .recalibration
         await perform(.startRecalibration) {
             self.isResolvingCalibrationCatalog = true
             defer { self.isResolvingCalibrationCatalog = false }
-            let resolution = try await self.catalogFlow.resolve()
+            let resolution = try await self.catalogFlow.resolve(region: region)
             self.recalibrationDraft = try await self.manageProfile.beginRecalibration(
                 snapshot: resolution.snapshot
             )
@@ -275,11 +266,11 @@ final class ViewerProfileViewModel {
         clearCurrentMovie()
     }
 
-    func updateServices(_ services: [StreamingService]) async -> Bool {
+    func updateServices(_ services: [StreamingService], region: ViewingRegion) async -> Bool {
         guard !services.isEmpty else { return false }
         var succeeded = false
-        await perform(.updateServices(services)) {
-            self.activeProfile = try await self.manageProfile.updateServices(services)
+        await perform(.updateServices(services, region)) {
+            self.activeProfile = try await self.manageProfile.updateServices(services, region: region)
             succeeded = true
         }
         return succeeded
@@ -347,6 +338,8 @@ final class ViewerProfileViewModel {
         switch retryAction {
             case .load:
                 await load()
+            case let .selectRegion(region):
+                await selectFirstOnboardingRegion(region)
             case .selectServices:
                 await saveFirstServices()
             case .beginCalibration:
@@ -371,8 +364,8 @@ final class ViewerProfileViewModel {
                 await complete(mode: .recalibration)
             case .startRecalibration:
                 await startRecalibration()
-            case let .updateServices(services):
-                _ = await updateServices(services)
+            case let .updateServices(services, region):
+                _ = await updateServices(services, region: region)
             case .resetDraft:
                 await resetDraft()
             case .resetProfile:
@@ -438,9 +431,10 @@ private extension ViewerProfileViewModel {
         switch loadState {
             case .absent:
                 do {
-                    firstDraft = try await manageProfile.beginFirstOnboarding()
+                    let draft = try await manageProfile.beginFirstOnboarding()
+                    firstDraft = draft
                     rootState = .onboarding
-                    catalogFlow.prefetch()
+                    catalogFlow.prefetch(region: draft.region)
                 } catch {
                     showError(for: .load)
                 }
@@ -448,7 +442,7 @@ private extension ViewerProfileViewModel {
                 firstDraft = draft
                 rootState = .onboarding
                 if draft.step == .services, !draft.isCatalogFrozen {
-                    catalogFlow.prefetch()
+                    catalogFlow.prefetch(region: draft.region)
                 }
                 await advanceAfterPersistedCalibration(mode: .firstOnboarding)
             case let .completed(profile, draft):
@@ -551,21 +545,6 @@ private extension ViewerProfileViewModel {
         rootState = .main
     }
 
-    private func replacingServices(
-        in draft: FirstOnboardingDraft,
-        with services: [StreamingService]
-    ) -> FirstOnboardingDraft {
-        FirstOnboardingDraft(
-            catalog: draft.catalog,
-            step: draft.step,
-            selectedServices: services,
-            reactions: draft.reactions,
-            currentCatalogPosition: draft.currentCatalogPosition,
-            optionalExtensionAccepted: draft.optionalExtensionAccepted,
-            isCatalogFrozen: draft.isCatalogFrozen
-        )
-    }
-
     @discardableResult
     private func perform(
         _ action: RetryAction,
@@ -594,5 +573,28 @@ private extension ViewerProfileViewModel {
             destructiveRecoveryAvailability = .unavailable
             rootState = .recovery(.loadFailed)
         }
+    }
+}
+
+extension ViewerProfileViewModel {
+    func selectFirstOnboardingRegion(_ region: ViewingRegion) async {
+        guard let draft = firstDraft, draft.region != region else { return }
+        let result = await perform(.selectRegion(region)) {
+            self.firstDraft = try await self.manageProfile.selectRegion(region, in: draft)
+        }
+        guard result == .success, !draft.isCatalogFrozen else { return }
+        catalogFlow.reset()
+        catalogFlow.prefetch(region: region)
+    }
+
+    func toggleFirstOnboardingService(_ service: StreamingService) async {
+        guard !isSaving, var draft = firstDraft else { return }
+        if let index = draft.selectedServices.firstIndex(where: { $0.providerID == service.providerID }) {
+            draft.selectedServices.remove(at: index)
+        } else {
+            draft.selectedServices = (draft.selectedServices + [service]).inProductOrder()
+        }
+        firstDraft = draft
+        await saveFirstServices()
     }
 }

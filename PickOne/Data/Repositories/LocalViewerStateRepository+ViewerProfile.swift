@@ -68,7 +68,8 @@ extension LocalViewerStateRepository {
     }
 
     func beginFirstOnboardingProfile(
-        catalog: CalibrationCatalog
+        catalog: CalibrationCatalog,
+        region: ViewingRegion
     ) throws -> FirstOnboardingDraft {
         let current = try resolveForProfileMutation()
         guard current.envelope.viewerProfileState.completedProfile == nil,
@@ -78,7 +79,7 @@ extension LocalViewerStateRepository {
         }
         let dto: ViewerProfileDraftV2DTO
         do {
-            dto = try profileMapper.firstOnboardingDraft(catalog: catalog)
+            dto = try profileMapper.firstOnboardingDraft(catalog: catalog, region: region)
         } catch {
             throw profileError(error)
         }
@@ -149,15 +150,8 @@ extension LocalViewerStateRepository {
                     snapshot: snapshot
                 )
             } else {
-                let updated = FirstOnboardingDraft(
-                    catalog: draft.catalog,
-                    step: .calibration,
-                    selectedServices: draft.selectedServices,
-                    reactions: draft.reactions,
-                    currentCatalogPosition: draft.currentCatalogPosition,
-                    optionalExtensionAccepted: draft.optionalExtensionAccepted,
-                    isCatalogFrozen: true
-                )
+                var updated = draft
+                updated.step = .calibration
                 replacement = try profileMapper.replacing(
                     storedDraft,
                     with: .firstOnboarding(updated)
@@ -196,6 +190,7 @@ extension LocalViewerStateRepository {
             to: current.snapshot
         )
         let completed = profileMapper.completedProfile(
+            region: draft.region,
             selectedServices: draft.selectedServices,
             catalogReference: storedDraft.frozenCatalog.reference
         )
@@ -320,8 +315,12 @@ extension LocalViewerStateRepository {
     }
 
     func updateProfileServices(
-        _ services: [StreamingService]
+        _ services: [StreamingService],
+        region: ViewingRegion
     ) throws -> ViewerProfile {
+        guard region.isSupported else {
+            throw ViewerProfileRepositoryError.validation(.unsupportedRegion)
+        }
         do {
             try ViewerProfileValidator.validateServices(services)
         } catch let error as ViewerProfileValidationError {
@@ -337,7 +336,7 @@ extension LocalViewerStateRepository {
         let completed = CompletedViewerProfileV2DTO(
             profileSchemaVersion: activeProfile.profileSchemaVersion,
             lastCompletedCatalogReference: activeProfile.lastCompletedCatalogReference,
-            regionCode: activeProfile.regionCode,
+            regionCode: region.code,
             selectedProviderIDs: services.map(\.providerID),
             selectedServices: services.map(SelectedStreamingServiceDTO.init)
         )
@@ -349,6 +348,7 @@ extension LocalViewerStateRepository {
             states: current.snapshot.states,
             current: current,
             recommendationInputsChanged: completed.selectedProviderIDs != activeProfile.selectedProviderIDs
+                || completed.regionCode != activeProfile.regionCode
         )
         return try completedProfile(from: persisted)
     }

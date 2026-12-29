@@ -268,13 +268,14 @@ enum FirstOnboardingStep: String, Equatable, Sendable {
 }
 
 struct FirstOnboardingDraft: Equatable, Sendable {
-    let catalog: CalibrationCatalog
-    let step: FirstOnboardingStep
-    let selectedServices: [StreamingService]
-    let reactions: [Int: CalibrationReaction]
-    let currentCatalogPosition: Int
-    let optionalExtensionAccepted: Bool
-    let isCatalogFrozen: Bool
+    var catalog: CalibrationCatalog
+    var step: FirstOnboardingStep
+    var region: ViewingRegion
+    var selectedServices: [StreamingService]
+    var reactions: [Int: CalibrationReaction]
+    var currentCatalogPosition: Int
+    var optionalExtensionAccepted: Bool
+    var isCatalogFrozen: Bool
 
     var informativeSignalCount: Int {
         reactions.values.count(where: \.isInformativeSignal)
@@ -287,6 +288,7 @@ struct FirstOnboardingDraft: Equatable, Sendable {
     init(
         catalog: CalibrationCatalog,
         step: FirstOnboardingStep,
+        region: ViewingRegion,
         selectedServices: [StreamingService],
         reactions: [Int: CalibrationReaction],
         currentCatalogPosition: Int,
@@ -295,6 +297,7 @@ struct FirstOnboardingDraft: Equatable, Sendable {
     ) {
         self.catalog = catalog
         self.step = step
+        self.region = region
         self.selectedServices = selectedServices
         self.reactions = reactions
         self.currentCatalogPosition = currentCatalogPosition
@@ -305,6 +308,7 @@ struct FirstOnboardingDraft: Equatable, Sendable {
     init(
         catalogID: CalibrationCatalogID,
         step: FirstOnboardingStep,
+        region: ViewingRegion,
         selectedServices: [StreamingService],
         reactions: [Int: CalibrationReaction],
         currentCatalogPosition: Int,
@@ -317,6 +321,7 @@ struct FirstOnboardingDraft: Equatable, Sendable {
                 movies: CalibrationCatalog.spainHouseholdV1.movies
             ),
             step: step,
+            region: region,
             selectedServices: selectedServices,
             reactions: reactions,
             currentCatalogPosition: currentCatalogPosition,
@@ -325,27 +330,16 @@ struct FirstOnboardingDraft: Equatable, Sendable {
         )
     }
 
-    static func empty(catalog: CalibrationCatalog) -> FirstOnboardingDraft {
+    static func empty(catalog: CalibrationCatalog, region: ViewingRegion) -> FirstOnboardingDraft {
         FirstOnboardingDraft(
             catalog: catalog,
             step: .services,
+            region: region,
             selectedServices: [],
             reactions: [:],
             currentCatalogPosition: 0,
             optionalExtensionAccepted: false,
             isCatalogFrozen: false
-        )
-    }
-
-    static func empty(snapshot: CalibrationCatalogSnapshot) -> FirstOnboardingDraft {
-        FirstOnboardingDraft(
-            catalog: snapshot.catalog,
-            step: .services,
-            selectedServices: [],
-            reactions: [:],
-            currentCatalogPosition: 0,
-            optionalExtensionAccepted: false,
-            isCatalogFrozen: true
         )
     }
 }

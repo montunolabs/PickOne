@@ -6,12 +6,13 @@ import Testing
 struct TMDBCalibrationMovieMetadataClientTests {
     private let transport = MockHTTPTransport()
 
-    @Test("calibration metadata requests Spanish localization")
+    @Test("calibration metadata uses the app language")
     func calibrationUsesSpanishLocalization() async throws {
         let httpClient = makeHTTPClient()
         let sut = TMDBCalibrationMovieMetadataClient(
             httpClient: httpClient,
-            apiKey: "test-token"
+            apiKey: "test-token",
+            contentLocale: .spanish
         )
 
         let response = try await sut.getMovieDetail(id: 278)

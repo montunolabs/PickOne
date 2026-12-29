@@ -12,12 +12,16 @@ struct FirstOnboardingView: View {
             Group {
                 if model.isResolvingCalibrationCatalog {
                     CalibrationCatalogLoadingView()
-                } else if model.firstDraft?.step == .services {
+                } else if let draft = model.firstDraft, draft.step == .services {
                     StreamingServiceSelectionView(
                         model: streamingServicesModel,
-                        selectedServices: model.firstDraft?.selectedServices ?? [],
+                        region: draft.region,
+                        selectedServices: draft.selectedServices,
                         isSaving: model.isSaving,
                         imagePipeline: imagePipeline,
+                        selectRegion: { region in
+                            Task { await model.selectFirstOnboardingRegion(region) }
+                        },
                         toggle: { service in
                             Task { await model.toggleFirstOnboardingService(service) }
                         },

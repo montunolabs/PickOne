@@ -46,10 +46,48 @@ enum ViewerProfileTestFixtures {
         in repository: DefaultViewerProfileRepository,
         services: [StreamingService] = [.netflix]
     ) async throws -> ViewerProfile {
-        _ = try await repository.beginFirstOnboarding(catalog: catalog)
+        _ = try await repository.beginFirstOnboarding(catalog: catalog, region: .spain)
         try await repository.saveFirstOnboardingDraft(
             firstDraft(services: services)
         )
         return try await repository.completeFirstOnboarding()
+    }
+}
+
+/// Most tests are not about the country, so they use Spain.
+extension FirstOnboardingDraft {
+    static func empty(catalog: CalibrationCatalog) -> FirstOnboardingDraft {
+        .empty(catalog: catalog, region: .spain)
+    }
+
+    init(
+        catalogID: CalibrationCatalogID,
+        step: FirstOnboardingStep,
+        selectedServices: [StreamingService],
+        reactions: [Int: CalibrationReaction],
+        currentCatalogPosition: Int,
+        optionalExtensionAccepted: Bool,
+        isCatalogFrozen: Bool? = nil
+    ) {
+        self.init(
+            catalogID: catalogID,
+            step: step,
+            region: .spain,
+            selectedServices: selectedServices,
+            reactions: reactions,
+            currentCatalogPosition: currentCatalogPosition,
+            optionalExtensionAccepted: optionalExtensionAccepted,
+            isCatalogFrozen: isCatalogFrozen
+        )
+    }
+}
+
+extension ViewerProfileRepository {
+    func beginFirstOnboarding(catalog: CalibrationCatalog) async throws -> FirstOnboardingDraft {
+        try await beginFirstOnboarding(catalog: catalog, region: .spain)
+    }
+
+    func updateServices(_ services: [StreamingService]) async throws -> ViewerProfile {
+        try await updateServices(services, region: .spain)
     }
 }

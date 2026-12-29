@@ -193,6 +193,7 @@ struct LocalViewerStateEnvelopeMapper: Sendable {
                         draft: FirstOnboardingDraft(
                             catalogID: catalog.id,
                             step: step,
+                            region: draft.region,
                             selectedServices: services(from: selectedProviderIDs, details: draft.selectedServices),
                             reactions: reactions,
                             currentCatalogPosition: draft.currentCatalogPosition,
@@ -255,8 +256,8 @@ struct LocalViewerStateEnvelopeMapper: Sendable {
         do {
             try CalibrationCatalogValidator.validate(
                 snapshot,
-                expectedRegion: ViewingRegion.spain.code,
-                expectedLocale: "es-ES"
+                expectedRegion: dto.reference.regionCode,
+                expectedLocale: dto.reference.localeIdentifier
             )
         } catch CalibrationCatalogValidationError.unsupportedSchema {
             throw LocalViewerStateEnvelopeMappingError.unsupportedCatalog
@@ -272,8 +273,7 @@ struct LocalViewerStateEnvelopeMapper: Sendable {
         }
         guard !reference.catalogID.isEmpty,
               reference.version > 0,
-              reference.regionCode.uppercased() == ViewingRegion.spain.code,
-              reference.localeIdentifier == "es-ES"
+              reference.isSupported
         else {
             throw LocalViewerStateEnvelopeMappingError.invalidEnvelope
         }

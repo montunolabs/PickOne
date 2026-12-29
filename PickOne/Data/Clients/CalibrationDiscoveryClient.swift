@@ -15,7 +15,8 @@ struct CalibrationMovieDetail: Equatable, Sendable {
 }
 
 protocol CalibrationDiscoveryClient: Sendable {
-    /// Movies released in the region that fit the slot, most voted first.
+    /// Movies that fit the slot, most voted first. They were released in the
+    /// region, unless it has too few of them.
     func candidates(
         for slot: CalibrationSlot,
         region: String,
@@ -48,9 +49,21 @@ struct TMDBCalibrationDiscoveryClient: CalibrationDiscoveryClient {
         locale: String,
         date: Date
     ) async throws -> [CalibrationCandidate] {
+        var known: [CalibrationCandidate] = []
+        for query in queries(for: slot, region: region, locale: locale, date: date) {
+            let ids = Set(known.map(\.id))
+            known += try await movies(query).filter { !ids.contains($0.id) }
+            if known.count >= CalibrationSelection.shortlistSize {
+                break
+            }
+        }
+        return known
+    }
+
+    private func movies(_ parameters: [String: String]) async throws -> [CalibrationCandidate] {
         let page: CalibrationDiscoveryPageDTO = try await get(
             "discover/movie",
-            parameters: parameters(for: slot, region: region, locale: locale, date: date)
+            parameters: parameters
         )
         return page.results.compactMap { movie in
             guard movie.posterPath != nil,
@@ -97,6 +110,22 @@ struct TMDBCalibrationDiscoveryClient: CalibrationDiscoveryClient {
         )
     }
 
+    /// In small countries TMDB knows few releases of some kinds, so the next
+    /// queries drop the release, and then the language, until there are enough.
+    private func queries(
+        for slot: CalibrationSlot,
+        region: String,
+        locale: String,
+        date: Date
+    ) -> [[String: String]] {
+        let regional = parameters(for: slot, region: region, locale: locale, date: date)
+        let regionalKeys = ["region", "release_date.lte", "with_release_type"]
+        let worldwide = regional.filter { !regionalKeys.contains($0.key) }
+        guard slot.language == .local else { return [regional, worldwide] }
+        let anyLanguage = worldwide.filter { $0.key != "with_original_language" }
+        return [regional, worldwide, anyLanguage]
+    }
+
     private func parameters(
         for slot: CalibrationSlot,
         region: String,
@@ -125,7 +154,7 @@ struct TMDBCalibrationDiscoveryClient: CalibrationDiscoveryClient {
         if !slot.allowsSuperheroes {
             parameters["without_keywords"] = Self.superheroKeywords
         }
-        let localLanguage = String(locale.prefix { $0 != "-" })
+        let localLanguage = localLanguage(of: region)
         switch slot.language {
             case .any:
                 break
@@ -137,6 +166,19 @@ struct TMDBCalibrationDiscoveryClient: CalibrationDiscoveryClient {
                     .joined(separator: "|")
         }
         return parameters
+    }
+
+    /// The main language of the region, with TMDB's code.
+    private func localLanguage(of region: String) -> String {
+        let likely = Locale.Language(identifier: "und-\(region)").maximalIdentifier
+        return switch Locale.Language(identifier: likely).languageCode?.identifier {
+            case "nb": "no"
+            case "fil": "tl"
+            // TMDB files Cantonese separately.
+            case "zh": "zh|cn"
+            case let code?: code
+            case nil: "en"
+        }
     }
 
     private func day(yearsAgo years: Int, from date: Date) -> String {

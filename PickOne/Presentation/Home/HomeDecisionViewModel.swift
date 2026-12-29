@@ -32,6 +32,7 @@ final class HomeDecisionViewModel {
     @ObservationIgnored private var displayTask: Task<Void, Never>?
     @ObservationIgnored private var displayLoadID = UUID()
     @ObservationIgnored private var activeTask: Task<Void, Never>?
+    @ObservationIgnored private var slowLoadTask: Task<Void, Never>?
     @ObservationIgnored private var activeOperationID = UUID()
     @ObservationIgnored private var activeOperation: Operation?
     @ObservationIgnored private var pendingReconciliations: [Operation] = []
@@ -42,6 +43,7 @@ final class HomeDecisionViewModel {
     @ObservationIgnored private let feedbackSleep: @Sendable (Duration) async throws -> Void
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private let exhaustionSleep: @Sendable (Duration) async throws -> Void
+    @ObservationIgnored private let slowLoadSleep: @Sendable (Duration) async throws -> Void
     @ObservationIgnored private var isHomeVisible = false
     @ObservationIgnored private var isUpdateFeedbackPending = false
 
@@ -63,6 +65,9 @@ final class HomeDecisionViewModel {
         now: @escaping @Sendable () -> Date = Date.init,
         exhaustionSleep: @escaping @Sendable (Duration) async throws -> Void = {
             try await Task.sleep(for: $0)
+        },
+        slowLoadSleep: @escaping @Sendable (Duration) async throws -> Void = {
+            try await Task.sleep(for: $0)
         }
     ) {
         self.pickModel = pickModel
@@ -72,6 +77,7 @@ final class HomeDecisionViewModel {
         self.feedbackSleep = feedbackSleep
         self.now = now
         self.exhaustionSleep = exhaustionSleep
+        self.slowLoadSleep = slowLoadSleep
     }
 
     func homeDidAppear() {
@@ -148,6 +154,7 @@ final class HomeDecisionViewModel {
         activeOperation = operation
         isFindingMore = operation == .refresh
         prepareState(for: operation)
+        showProgressIfSlow(operation, operationID: operationID)
         activeTask = Task { [weak self] in
             guard let self else { return }
             do {
@@ -175,6 +182,8 @@ final class HomeDecisionViewModel {
         activeTask = nil
         activeOperation = nil
         isFindingMore = false
+        slowLoadTask?.cancel()
+        slowLoadTask = nil
         if !pendingReconciliations.isEmpty {
             start(pendingReconciliations.removeFirst())
         } else if isReconciliationPending {
@@ -192,16 +201,7 @@ final class HomeDecisionViewModel {
                     state = .loading
                 }
             case .refresh, .repair, .viewerState:
-                switch state {
-                    case let .loaded(set, _, refreshError):
-                        state = .loaded(set, isRefreshing: true, refreshError: refreshError)
-                    case let .empty(_, refreshError):
-                        state = .empty(isRefreshing: true, refreshError: refreshError)
-                    case .idle, .failure:
-                        state = .loading
-                    case .loading:
-                        break
-                }
+                markRefreshing()
         }
     }
 
@@ -443,6 +443,34 @@ final class HomeDecisionViewModel {
 }
 
 private extension HomeDecisionViewModel {
+    func markRefreshing() {
+        switch state {
+            case let .loaded(set, _, refreshError):
+                state = .loaded(set, isRefreshing: true, refreshError: refreshError)
+            case let .empty(_, refreshError):
+                state = .empty(isRefreshing: true, refreshError: refreshError)
+            case .idle, .failure:
+                state = .loading
+            case .loading:
+                break
+        }
+    }
+
+    /// Reading the saved set is immediate. A load that takes longer is replacing
+    /// it, for example after a country change, so the old movies are covered.
+    func showProgressIfSlow(_ operation: Operation, operationID: UUID) {
+        slowLoadTask?.cancel()
+        slowLoadTask = nil
+        guard operation == .load else { return }
+        let sleep = slowLoadSleep
+        slowLoadTask = Task { [weak self] in
+            try? await sleep(.milliseconds(300))
+            guard let self, !Task.isCancelled, activeOperationID == operationID else { return }
+            isFindingMore = true
+            markRefreshing()
+        }
+    }
+
     var visibleMovieIDs: Set<Int> {
         guard case let .loaded(set, _, _) = state else { return [] }
         return Set(set.items.map(\.id))

@@ -64,13 +64,8 @@ struct EditStreamingServicesView: View {
                 ProgressView("Loading services…").frame(maxWidth: .infinity)
             case .failed:
                 Section {
-                    Button("Try again") {
-                        Task { await model.load(region: region) }
-                    }
-                } header: {
-                    Text("Couldn't load services")
-                } footer: {
-                    Text("Check your connection and try again.")
+                    StreamingServicesFailureView { Task { await model.load(region: region) } }
+                        .padding(.vertical, 8)
                 }
             case let .loaded(catalog):
                 Section {

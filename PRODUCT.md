@@ -485,6 +485,9 @@ The set changes when:
 - the active profile, region, services, or viewing context changes
 - an accepted freshness policy expires the set
 
+While Home replaces the whole set, each card says that it is finding more, so
+movies chosen for the previous country or services never look current.
+
 Provide a visible action such as `Give me three more`. It stays in the Home
 header as `Three more` / `Otras tres`, reachable without scrolling. Pull to refresh may exist
 as a secondary shortcut, but it must not be the only way to request a new set.

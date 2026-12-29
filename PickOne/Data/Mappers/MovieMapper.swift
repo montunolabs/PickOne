@@ -1,6 +1,8 @@
 import Foundation
 
 enum MovieMapper {
+    private static let topCastLimit = 12
+
     static func mapSummary(from dto: MovieListItemDTO) -> MovieSummary {
         MovieSummary(
             id: dto.id,
@@ -41,9 +43,12 @@ enum MovieMapper {
             )
         }
 
+        // One person can be listed once per character.
+        var seen = Set<Int>()
         let topCast = dto.cast
             .sorted { ($0.order ?? 999) < ($1.order ?? 999) }
-            .prefix(5)
+            .filter { seen.insert($0.id).inserted }
+            .prefix(topCastLimit)
             .map { cast in
                 Person(
                     id: cast.id,

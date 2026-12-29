@@ -60,6 +60,25 @@ final class PickOneSmokeTests: XCTestCase {
     }
 
     @MainActor
+    func testSimilarMovieOpensItsDetailAndReturns() {
+        let app = launchReadyApp()
+        let recommendation = app.buttons["home-recommendation-101"]
+        XCTAssertTrue(recommendation.waitForExistence(timeout: 15))
+        recommendation.tap()
+
+        let similar = app.buttons["similar-movie-202"]
+        XCTAssertTrue(app.staticTexts["Tonight's Movie"].waitForExistence(timeout: 15))
+        for _ in 0 ..< 6 where !similar.isHittable {
+            app.swipeUp()
+        }
+        similar.tap()
+        XCTAssertTrue(app.staticTexts["Replacement Movie"].waitForExistence(timeout: 15))
+
+        app.navigationBars["Details"].buttons["Details"].tap()
+        XCTAssertTrue(similar.waitForExistence(timeout: 15))
+    }
+
+    @MainActor
     func testRatingFromDiscoverReachesMyMovies() {
         let app = launchReadyApp()
         app.tabBars.buttons["Discover"].tap()
@@ -218,6 +237,12 @@ final class PickOneSmokeTests: XCTestCase {
         for _ in 0 ..< 8 {
             tapButton("Love it", in: app)
         }
+        // A tap is lost while the calibration sheet is still closing.
+        let tabsAreReachable = expectation(
+            for: NSPredicate(format: "isHittable == true"),
+            evaluatedWith: app.tabBars.buttons["Discover"]
+        )
+        wait(for: [tabsAreReachable], timeout: 15)
         return app
     }
 

@@ -170,6 +170,7 @@ private actor HydrationMovieRepository: MovieRepository {
     func getSimilarMovies(
         id _: Int,
         page _: Int,
+        contentLocale _: MovieContentLocale,
         policy _: CachePolicy
     ) async throws -> CacheResult<MoviePage> {
         throw HydrationTestError.failed

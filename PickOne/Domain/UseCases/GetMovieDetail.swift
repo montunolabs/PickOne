@@ -35,7 +35,9 @@ final class GetMovieDetail: GetMovieDetailUseCase, Sendable {
             }
             group.addTask {
                 do {
-                    let value = try await self.repository.getSimilarMovies(id: id, page: 1, policy: policy)
+                    let value = try await self.repository.getSimilarMovies(
+                        id: id, page: 1, contentLocale: contentLocale, policy: policy
+                    )
                     return .similar(.success(value))
                 } catch {
                     return .similar(.failure(error))

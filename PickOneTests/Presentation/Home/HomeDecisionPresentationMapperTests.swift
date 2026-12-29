@@ -20,46 +20,6 @@ struct HomeDecisionPresentationMapperTests {
         #expect(spanish == "Apuesta segura")
     }
 
-    @Test(arguments: ["en_US", "es_ES", "de_DE", "fr_FR", "ar_EG", "hi_IN"], [false, true])
-    func decadeYearsNeverUseLocaleDependentNumberFormatting(localeID: String, adjacent: Bool) throws {
-        let candidate = DecisionDecade(year: 2024)
-        let anchor = DecisionDecade(year: 2015)
-        let recommendation = try HomeDecisionTestFixtures.recommendation(
-            watchlistWrapped: false,
-            sharedGenreIDs: [18],
-            eraMatch: adjacent ? .adjacentDecade(candidate: candidate, anchor: anchor) : .sameDecade(candidate)
-        )
-        let snapshot = try HomeDecisionTestFixtures.snapshot(recommendations: [recommendation])
-        let item = try #require(HomeDecisionPresentationMapper.map(
-            snapshot: snapshot,
-            locale: Locale(identifier: localeID),
-            projection: englishProjection
-        ).items.first)
-        #expect(item.reason.contains("2020"))
-        if adjacent { #expect(item.reason.contains("2010")) }
-    }
-
-    @Test("names one service and counts the others")
-    func providerSummary() throws {
-        let item = try #require(HomeDecisionPresentationMapper.map(
-            snapshot: HomeDecisionTestFixtures.snapshot(),
-            locale: MovieContentLocale.english.locale,
-            projection: englishProjection
-        ).items.first)
-        func summary(_ names: [String]) -> String {
-            HomeDecisionMovieItem(
-                id: item.id, title: item.title, hasCurrentLocaleTitle: true,
-                posterURL: nil, backdropURL: nil, decisionRole: item.decisionRole,
-                role: item.role, reason: item.reason, details: item.details,
-                providers: names.enumerated().map { HomeDecisionProviderItem(id: $0.offset, name: $0.element) },
-                isSaved: false, feedbackMetadata: item.feedbackMetadata
-            ).providerSummary
-        }
-        #expect(summary([]).isEmpty)
-        #expect(summary(["Netflix"]) == "Netflix")
-        #expect(summary(["Netflix", "HBO Max", "Disney Plus"]) == "Netflix +2")
-    }
-
     @Test("maps role, evidence, providers, metadata, and transient saved state")
     func mapsRecommendation() throws {
         let snapshot = try HomeDecisionTestFixtures.snapshot(savedMovieIDs: [101])
@@ -74,12 +34,11 @@ struct HomeDecisionPresentationMapperTests {
         #expect(item.id == 101)
         #expect(item.decisionRole == .safeChoice)
         #expect(item.role == "Safe Choice")
-        #expect(item.reason.contains("Arrival"))
-        #expect(item.reason.contains("Drama"))
-        #expect(item.reason.contains("Science Fiction"))
+        #expect(item.reason == "Saved for later, and you loved Arrival")
         #expect(item.providers.map(\.name) == ["Netflix"])
+        #expect(item.providers.first?.logoURL?.lastPathComponent == "netflix.jpg")
         #expect(item.details.contains("2024"))
-        #expect(item.details.contains("Drama and Science Fiction"))
+        #expect(item.details.hasSuffix("· Drama"))
         #expect(item.details.contains(expectedRuntime(minutes: 123, locale: .english)))
         #expect(item.isSaved)
         #expect(try item.feedbackMetadata == MovieFeedbackMetadata(
@@ -89,26 +48,30 @@ struct HomeDecisionPresentationMapperTests {
         ))
     }
 
-    @Test("direct anchor reason enumerates only shared genres")
-    func directAnchorReasonEnumeratesGenres() throws {
+    @Test("an anchor reason names the movie and the reaction, in both languages", arguments: [
+        (PositiveAnchorReaction.loved, MovieContentLocale.english, "Because you loved Arrival"),
+        (.liked, .english, "Because you liked Arrival"),
+        (.loved, .spanish, "Porque te encantó Arrival"),
+        (.liked, .spanish, "Porque te gustó Arrival"),
+    ])
+    func directAnchorReason(
+        reaction: PositiveAnchorReaction,
+        locale: MovieContentLocale,
+        expected: String
+    ) throws {
         let recommendation = try HomeDecisionTestFixtures.recommendation(
             watchlistWrapped: false,
-            sharedGenreIDs: [18]
-        )
-        let snapshot = try HomeDecisionTestFixtures.snapshot(
-            recommendations: [recommendation]
+            reaction: reaction,
+            eraMatch: .sameDecade(DecisionDecade(year: 2024))
         )
 
         let item = try #require(HomeDecisionPresentationMapper.map(
-            snapshot: snapshot,
-            locale: MovieContentLocale.english.locale,
+            snapshot: HomeDecisionTestFixtures.snapshot(recommendations: [recommendation]),
+            locale: locale.locale,
             projection: englishProjection
         ).items.first)
 
-        #expect(item.reason.contains("Arrival"))
-        #expect(item.reason.contains("Drama"))
-        #expect(!item.reason.contains("2020s"))
-        #expect(!item.reason.contains("Science Fiction"))
+        #expect(item.reason == expected)
     }
 
     @Test("display mapper preserves artwork paths and stable roles by movie ID")
@@ -127,29 +90,6 @@ struct HomeDecisionPresentationMapperTests {
         #expect(items.map(\.id) == [101, 202, 303])
         #expect(items.map(\.decisionRole) == [.safeChoice, .stretchChoice, .discoveryChoice])
         #expect(items.first(where: { $0.id == 101 })?.backdropURL?.absoluteString.contains("bright.jpg") == true)
-    }
-
-    @Test("direct anchor reason adds supported era reinforcement")
-    func directAnchorReasonIncludesEraMatch() throws {
-        let recommendation = try HomeDecisionTestFixtures.recommendation(
-            watchlistWrapped: false,
-            reaction: .liked,
-            sharedGenreIDs: [18],
-            eraMatch: .sameDecade(DecisionDecade(year: 2024))
-        )
-        let snapshot = try HomeDecisionTestFixtures.snapshot(
-            recommendations: [recommendation]
-        )
-
-        let item = try #require(HomeDecisionPresentationMapper.map(
-            snapshot: snapshot,
-            locale: MovieContentLocale.english.locale,
-            projection: englishProjection
-        ).items.first)
-
-        #expect(item.reason.contains("Arrival"))
-        #expect(item.reason.contains("Drama"))
-        #expect(item.reason.contains("2020"))
     }
 
     @Test("legacy offline evidence retains known title but hides unverified anchor and genre labels")
@@ -195,12 +135,8 @@ struct HomeDecisionPresentationMapperTests {
 
         #expect(item.title == "Película de esta noche")
         #expect(item.role == "Apuesta segura")
-        #expect(item.reason.contains("La llegada"))
-        #expect(item.reason.contains("Ciencia ficción"))
-        #expect(!item.reason.contains("Arrival"))
-        #expect(!item.reason.contains("Science Fiction"))
-        #expect(item.details.contains("Ciencia ficción"))
-        #expect(item.details.contains("Drama y Ciencia ficción"))
+        #expect(item.reason == "Guardada para más adelante, y te encantó La llegada")
+        #expect(item.details.hasSuffix("· Drama"))
         #expect(item.details.contains(expectedRuntime(minutes: 123, locale: .spanish)))
     }
 

@@ -34,17 +34,12 @@ struct HomeDecisionMovieItem: Identifiable, Equatable {
     let feedbackMetadata: MovieFeedbackMetadata
     /// TMDB's page with the movie's viewing options in the viewer's region.
     var playbackOptionsURL: URL?
-
-    /// Names one service and counts the rest, so the line fits its card.
-    var providerSummary: String {
-        guard let first = providers.first else { return "" }
-        return providers.count == 1 ? first.name : "\(first.name) +\(providers.count - 1)"
-    }
 }
 
 struct HomeDecisionProviderItem: Identifiable, Equatable, Hashable {
     let id: Int
     let name: String
+    var logoURL: URL?
 }
 
 struct HomeMovieDisplayProjection: Equatable, Sendable {
@@ -118,7 +113,11 @@ enum HomeDecisionPresentationMapper {
             reason: reason,
             details: details(recommendation.display, locale: locale, projection: projection),
             providers: recommendation.availability.matchingProviders.map { provider in
-                HomeDecisionProviderItem(id: provider.providerID, name: provider.name)
+                HomeDecisionProviderItem(
+                    id: provider.providerID,
+                    name: provider.name,
+                    logoURL: ImageURLBuilder.providerLogoURL(path: provider.logoPath)
+                )
             },
             isSaved: isSaved,
             feedbackMetadata: feedbackMetadata,
@@ -149,7 +148,7 @@ enum HomeDecisionPresentationMapper {
             case let .positiveGenreAffinity(affinity):
                 affinityReason(affinity, sentenceStart: true, locale: locale, projection: projection)
             case .sparseQuality:
-                localized("Backed by strong ratings and broad viewer evidence.", locale: locale)
+                localized("Backed by strong ratings and broad viewer evidence", locale: locale)
         }
     }
 
@@ -179,50 +178,13 @@ enum HomeDecisionPresentationMapper {
         locale: Locale,
         projection: HomeMovieDisplayProjection
     ) -> String? {
-        let prefix = sentenceStart ? localized(
-            "home.reason.similar.sentence", defaultValue: "Similar", locale: locale
-        ) :
-            localized(
-                "home.reason.similar.embedded",
-                defaultValue: "similar",
-                locale: locale
-            )
-        guard let anchorTitle = projection.movies[anchor.movieID]?.title,
-              var sharedSignals = sharedGenreDescription(anchor.sharedGenres, locale: locale, projection: projection)
-        else {
+        guard let anchorTitle = projection.movies[anchor.movieID]?.title else {
             return genericTasteReason(sentenceStart: sentenceStart, locale: locale)
         }
-        switch anchor.eraMatch {
-            case let .sameDecade(decade):
-                sharedSignals = localized(
-                    "\(sharedSignals); both are from the \(String(decade.startingYear))s",
-                    locale: locale
-                )
-            case let .adjacentDecade(candidate, anchor):
-                sharedSignals =
-                    localized(
-                        "\(sharedSignals); their release eras are adjacent (\(String(candidate.startingYear))s and \(String(anchor.startingYear))s)",
-                        locale: locale
-                    )
-            case nil:
-                break
-        }
-        return localized(
-            "\(prefix) to \(anchorTitle), which you \(reactionVerb(anchor.reaction, locale: locale)) — \(sharedSignals).",
-            locale: locale
-        )
-    }
-
-    private static func sharedGenreDescription(
-        _ genres: [DecisionGenre],
-        locale: Locale,
-        projection: HomeMovieDisplayProjection
-    ) -> String? {
-        let genreLabels = genres.compactMap { projection.genreName(for: $0.id) }
-        guard !genreLabels.isEmpty, genreLabels.count == genres.count else {
-            return nil
-        }
-        return localized("shares \(naturalList(genreLabels, locale: locale))", locale: locale)
+        let verb = reactionVerb(anchor.reaction, locale: locale)
+        return sentenceStart
+            ? localized("Because you \(verb) \(anchorTitle)", locale: locale)
+            : localized("you \(verb) \(anchorTitle)", locale: locale)
     }
 
     private static func affinityReason(
@@ -244,18 +206,18 @@ enum HomeDecisionPresentationMapper {
             guard genreNames.count == affinity.genres.count else {
                 return genericTasteReason(sentenceStart: sentenceStart, locale: locale)
             }
-            return localized("\(prefix) your taste for \(naturalList(genreNames, locale: locale)).", locale: locale)
+            return localized("\(prefix) your taste for \(naturalList(genreNames, locale: locale))", locale: locale)
         }
         return affinity.era == nil
             ? genericTasteReason(sentenceStart: sentenceStart, locale: locale)
-            : localized("\(prefix) a release era you tend to enjoy.", locale: locale)
+            : localized("\(prefix) a release era you tend to enjoy", locale: locale)
     }
 
     private static func genericTasteReason(sentenceStart: Bool, locale: Locale) -> String {
         if sentenceStart {
-            return localized("home.reason.generic.sentence", defaultValue: "Based on movies you liked.", locale: locale)
+            return localized("home.reason.generic.sentence", defaultValue: "Based on movies you liked", locale: locale)
         }
-        return localized("home.reason.generic.embedded", defaultValue: "based on movies you liked.", locale: locale)
+        return localized("home.reason.generic.embedded", defaultValue: "based on movies you liked", locale: locale)
     }
 
     private static func localized(_ value: String.LocalizationValue, locale: Locale) -> String {
@@ -298,9 +260,9 @@ enum HomeDecisionPresentationMapper {
         if let runtime = display.runtimeMinutes {
             values.append(runtimeText(runtime, locale: locale))
         }
-        let genreNames = display.genres.compactMap { projection.genreName(for: $0.id) }
-        if !genreNames.isEmpty {
-            values.append(naturalList(genreNames, locale: locale))
+        // One genre keeps the facts on a single line.
+        if let genreName = display.genres.lazy.compactMap({ projection.genreName(for: $0.id) }).first {
+            values.append(genreName)
         }
         return values.joined(separator: " · ")
     }

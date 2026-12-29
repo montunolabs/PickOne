@@ -10,10 +10,9 @@ struct MovieDetailPresentationModel: Equatable {
     let posterURL: URL?
     let backdropURL: URL?
     let similar: [SimilarMovieItem]
-    let isSimilarUnavailable: Bool
     let isCreditsUnavailable: Bool
     let directorName: String?
-    let topCastNames: [String]
+    let cast: [CastItem]
 }
 
 struct MovieFeedbackPresentationModel: Equatable {
@@ -31,6 +30,13 @@ enum MovieFeedbackViewState: Equatable {
         canSubmit: Bool
     )
     case failure(String)
+}
+
+struct CastItem: Identifiable, Equatable {
+    let id: Int
+    let name: String
+    let character: String?
+    let photoURL: URL?
 }
 
 struct SimilarMovieItem: Identifiable, Equatable {

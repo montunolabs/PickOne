@@ -49,6 +49,9 @@ struct ReadableTitleTests {
         #expect(search.results.map(\.title) == ["The Paradise"])
         let topRated = try await sut.getTopRated(page: 1, contentLocale: .spanish)
         #expect(topRated.results.map(\.title) == ["The Paradise"])
+        let similar = try await sut.getSimilarMovies(id: 7, page: 1, contentLocale: .spanish)
+        #expect(similar.results.map(\.title) == ["The Paradise"])
+        #expect(transport.capturedRequests.last?.url?.path() == "/3/movie/7/recommendations")
     }
 
     @Test("readable titles make no extra request")

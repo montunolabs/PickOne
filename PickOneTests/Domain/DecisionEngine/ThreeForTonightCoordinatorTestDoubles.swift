@@ -387,7 +387,12 @@ actor CoordinatorMovieRepository: MovieRepository {
         throw error
     }
 
-    func getSimilarMovies(id _: Int, page _: Int, policy _: CachePolicy) throws -> CacheResult<MoviePage> {
+    func getSimilarMovies(
+        id _: Int,
+        page _: Int,
+        contentLocale _: MovieContentLocale,
+        policy _: CachePolicy
+    ) throws -> CacheResult<MoviePage> {
         throw error
     }
 

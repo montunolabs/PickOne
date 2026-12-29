@@ -393,8 +393,10 @@ rows, poster on the left and decision facts on the right, that fit together on
 an iPhone screen at standard text sizes. A smaller screen or larger text grows
 the rows and scrolls instead of hiding content. A row keeps its size while its
 artwork loads, while it is chosen, and while its movie is replaced, so no action
-moves the other two. The remaining movies keep their place even when the engine
-gives them a different role, and the replacement takes the vacated one.
+moves the other two. Each row shows one genre and the logos of the services that
+include the movie; a long title takes a smaller size before any text is cut. The
+remaining movies keep their place even when the engine gives them a different
+role, and the replacement takes the vacated one.
 
 The labels presented to users may evolve, but the set should feel deliberate
 rather than like three interchangeable results.
@@ -422,10 +424,11 @@ A visible positive-anchor explanation is stricter than the underlying P1
 similarity score. Its anchor must have the Viewer's current `Love it` or `Like
 it` reaction, share at least one genre with the candidate, and reach genre
 Jaccard similarity of at least `1/3`. Release era may reinforce that real genre
-connection but cannot justify an anchor by itself. Direct and Watchlist-wrapped
-copy names only the shared genres and supported era evidence carried by the
-structured anchor. Persisted anchor evidence must still match the current
-reaction and metadata threshold when the set is restored or published.
+connection but cannot justify an anchor by itself. The copy stays short enough
+to be read in full on the card: it names the anchor movie and the reaction, as
+in `Because you loved Arrival`, and leaves the shared genres and era out.
+Persisted anchor evidence must still match the current reaction and metadata
+threshold when the set is restored or published.
 
 Every genre named to the Viewer must use a human-readable label. TMDB genre IDs
 may support internal identity, comparison, and scoring, but they must never
@@ -817,7 +820,8 @@ The current application already provides:
 
 - discovery
 - search and search history
-- movie detail, similar movies, and credits
+- movie detail with cast photos and similar movies, taken from TMDB's
+  recommendations because its "similar" list is mostly unrelated titles
 - one recoverable Unified Viewer Movie State for current reactions, watched
   facts, `Not interested`, and future Watchlist intent
 - a stubbed free-text Ask experience
@@ -1010,9 +1014,9 @@ As of the last review:
   internal fallback such as `genre 28`.
 - A visible positive anchor is limited to the current `Love it` or `Like it`
   reaction, at least one shared genre, and genre Jaccard similarity of at least
-  `1/3`. Era may strengthen but never establish the anchor, and direct or
-  Watchlist-wrapped copy enumerates only the shared genre and supported era
-  signals. This explanation rule does not change P1 scoring.
+  `1/3`. Era may strengthen but never establish the anchor. Direct and
+  Watchlist-wrapped copy names only the anchor movie and the reaction. This
+  explanation rule does not change P1 scoring.
 - Viewer Profile is persisted viewing configuration and calibration lifecycle;
   Taste Profile is derived from current Movie reactions and the Decision Engine
   version rather than persisted as another source of truth.

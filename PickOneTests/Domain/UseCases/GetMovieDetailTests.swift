@@ -113,7 +113,12 @@ private struct MockMovieRepository: MovieRepository {
         try await getMovieDetail(id: id, policy: policy)
     }
 
-    func getSimilarMovies(id: Int, page: Int, policy: CachePolicy) async throws -> CacheResult<MoviePage> {
+    func getSimilarMovies(
+        id: Int,
+        page: Int,
+        contentLocale _: MovieContentLocale,
+        policy: CachePolicy
+    ) async throws -> CacheResult<MoviePage> {
         try similar.get()
     }
 

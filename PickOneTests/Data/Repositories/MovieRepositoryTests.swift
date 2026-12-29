@@ -106,6 +106,19 @@ struct MovieRepositoryTests {
         #expect(await client.requestedLocales == [.english, .spanish])
     }
 
+    @Test("similar movies are cached per content locale")
+    func isolatesSimilarMovieLocales() async throws {
+        let (sut, client, _) = makeSUT()
+
+        for locale in [MovieContentLocale.english, .spanish, .english] {
+            _ = try await sut.getSimilarMovies(
+                id: 1, page: 1, contentLocale: locale, policy: .returnCacheElseLoad
+            )
+        }
+
+        #expect(await client.similarContentLocales == [.english, .spanish])
+    }
+
     @Test("concurrent movie detail reads deduplicate within, but not across, locales")
     func deduplicatesMovieDetailWithinLocale() async throws {
         let (sut, client, _) = makeSUT()
@@ -221,7 +234,7 @@ private actor MockMovieCatalogClient: MovieCatalogClient {
     private(set) var topRatedCallCount = 0
     private(set) var topRatedContentLocales: [MovieContentLocale] = []
     private(set) var detailCallCount = 0
-    private(set) var similarCallCount = 0
+    private(set) var similarContentLocales: [MovieContentLocale] = []
     private(set) var creditsCallCount = 0
     private(set) var requestedLocales: [MovieContentLocale] = []
     private var emptyLocalizedTitle = false
@@ -261,8 +274,12 @@ private actor MockMovieCatalogClient: MovieCatalogClient {
         )
     }
 
-    func getSimilarMovies(id: Int, page: Int) async throws -> MovieListResponseDTO {
-        similarCallCount += 1
+    func getSimilarMovies(
+        id: Int,
+        page: Int,
+        contentLocale: MovieContentLocale
+    ) async throws -> MovieListResponseDTO {
+        similarContentLocales.append(contentLocale)
         try await sleepIfNeeded()
         return TestFixtures.topRatedDTO
     }

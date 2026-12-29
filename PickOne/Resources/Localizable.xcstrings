@@ -1,19 +1,19 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ a release era you tend to enjoy." : {
+    "%@ a release era you tend to enjoy" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ a release era you tend to enjoy."
+            "value" : "%@ a release era you tend to enjoy"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ una época de estreno que sueles disfrutar."
+            "value" : "%@ una época de estreno que sueles disfrutar"
           }
         }
       }
@@ -35,70 +35,19 @@
         }
       }
     },
-    "%@ to %@, which you %@ — %@." : {
+    "%@ your taste for %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ to %@, which you %@ — %@."
+            "value" : "%@ your taste for %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ a %@, que %@ — %@."
-          }
-        }
-      }
-    },
-    "%@ your taste for %@." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ your taste for %@."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ tu gusto por %@."
-          }
-        }
-      }
-    },
-    "%@; both are from the %@s" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@; both are from the %@s"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@; ambas son de los años %@"
-          }
-        }
-      }
-    },
-    "%@; their release eras are adjacent (%@s and %@s)" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@; their release eras are adjacent (%@s and %@s)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@; sus épocas de estreno son cercanas (años %@ y %@)"
+            "value" : "%@ tu gusto por %@"
           }
         }
       }
@@ -460,51 +409,36 @@
         }
       }
     },
-    "Backed by strong ratings and broad viewer evidence." : {
+    "Backed by strong ratings and broad viewer evidence" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Backed by strong ratings and broad viewer evidence."
+            "value" : "Backed by strong ratings and broad viewer evidence"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avalada por buenas valoraciones y un amplio respaldo del público."
+            "value" : "Avalada por buenas valoraciones y un amplio respaldo del público"
           }
         }
       }
     },
-    "based on movies you liked." : {
+    "Because you %@ %@" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "based on movies you liked."
+            "value" : "Because you %@ %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "según películas que te gustaron."
-          }
-        }
-      }
-    },
-    "Based on movies you liked." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Based on movies you liked."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Según películas que te gustaron."
+            "value" : "Porque %@ %@"
           }
         }
       }
@@ -607,23 +541,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancela esta elección sin cambiar el estado de vista."
-          }
-        }
-      }
-    },
-    "Cast" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cast"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reparto"
           }
         }
       }
@@ -1719,13 +1636,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "based on movies you liked."
+            "value" : "based on movies you liked"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "basada en películas que te gustaron."
+            "value" : "basada en películas que te gustaron"
           }
         }
       }
@@ -1736,13 +1653,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Based on movies you liked."
+            "value" : "Based on movies you liked"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basada en películas que te gustaron."
+            "value" : "Basada en películas que te gustaron"
           }
         }
       }
@@ -1777,40 +1694,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encaja con"
-          }
-        }
-      }
-    },
-    "home.reason.similar.embedded" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "similar"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "similar"
-          }
-        }
-      }
-    },
-    "home.reason.similar.sentence" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Similar"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Similar"
           }
         }
       }
@@ -3938,23 +3821,6 @@
         }
       }
     },
-    "shares %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "shares %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "comparte %@"
-          }
-        }
-      }
-    },
     "Show less" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3972,34 +3838,19 @@
         }
       }
     },
-    "similar" : {
+    "Similar movies" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "similar"
+            "value" : "Similar movies"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "similar"
-          }
-        }
-      }
-    },
-    "Similar" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Similar"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Similar"
+            "value" : "Películas similares"
           }
         }
       }
@@ -5173,6 +5024,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mi lista está vacía"
+          }
+        }
+      }
+    },
+    "you %@ %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "you %@ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
           }
         }
       }

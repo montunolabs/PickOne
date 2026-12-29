@@ -145,6 +145,7 @@ struct SearchView: View {
             .padding(.horizontal, ScreenStyle.margin)
             .padding(.vertical, 8)
         }
+        .scrollDismissesKeyboard(.immediately)
     }
 
     private func movieDetail(movieID: Int) -> some View {

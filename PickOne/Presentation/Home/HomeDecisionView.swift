@@ -205,7 +205,7 @@ private struct HomeDecisionLoadedView: View {
     @Environment(\.homeAccessibilityReductionForUITests) private var testAccessibilityReduction
     @AccessibilityFocusState private var focusedPlace: Int?
     @State private var focusAnchorPlace: Int?
-    @ScaledMetric(relativeTo: .body) private var minimumRowHeight = 196.0
+    @ScaledMetric(relativeTo: .body) private var minimumRowHeight = 208.0
 
     let set: HomeDecisionSetPresentationModel
     let pickModel: HomePickViewModel?

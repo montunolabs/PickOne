@@ -4,7 +4,11 @@ protocol MovieCatalogClient: Sendable {
     func getTopRated(page: Int, contentLocale: MovieContentLocale) async throws -> MovieListResponseDTO
     func getMovieDetail(id: Int) async throws -> MovieDetailDTO
     func getMovieDetail(id: Int, contentLocale: MovieContentLocale) async throws -> MovieDetailDTO
-    func getSimilarMovies(id: Int, page: Int) async throws -> MovieListResponseDTO
+    func getSimilarMovies(
+        id: Int,
+        page: Int,
+        contentLocale: MovieContentLocale
+    ) async throws -> MovieListResponseDTO
     func searchMovies(
         query: String,
         page: Int,
@@ -28,7 +32,8 @@ final class TMDBMovieCatalogClient {
                 case let .movieDetail(id):
                     "movie/\(id)"
                 case let .similarMovies(id):
-                    "movie/\(id)/similar"
+                    // "movie/{id}/similar" returns mostly unrelated titles.
+                    "movie/\(id)/recommendations"
                 case .search:
                     "search/movie"
                 case let .credits(id):
@@ -93,11 +98,24 @@ extension TMDBMovieCatalogClient: MovieCatalogClient {
         )
     }
 
-    func getSimilarMovies(id: Int, page: Int) async throws -> MovieListResponseDTO {
+    func getSimilarMovies(
+        id: Int,
+        page: Int,
+        contentLocale: MovieContentLocale
+    ) async throws -> MovieListResponseDTO {
+        var response = try await requestSimilar(id: id, page: page, language: contentLocale.rawValue)
+        response.results = try await ReadableTitle.resolve(
+            response.results,
+            language: contentLocale.rawValue
+        ) { try await requestSimilar(id: id, page: page, language: $0).results }
+        return response
+    }
+
+    private func requestSimilar(id: Int, page: Int, language: String) async throws -> MovieListResponseDTO {
         try await httpClient.request(
             endpoint: Endpoint.similarMovies(id: id).path,
             method: .get,
-            parameters: buildParameters(page: page),
+            parameters: buildParameters(page: page, language: language),
             headers: authHeaders,
             timeout: nil,
             body: nil

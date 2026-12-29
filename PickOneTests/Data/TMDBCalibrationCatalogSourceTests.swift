@@ -12,7 +12,9 @@ struct TMDBCalibrationCatalogSourceTests {
         let document = try await document(from: StubDiscoveryClient())
 
         let snapshot = document.snapshot
-        #expect(snapshot.movies.map(\.id) == CalibrationSlot.ordered.indices.map { ($0 + 1) * 100 })
+        var expected = CalibrationSlot.ordered.indices.map { ($0 + 1) * 100 }
+        expected[17] = 401 // Slots 4 and 18 are equal, so TMDB offers them the same movies.
+        #expect(snapshot.movies.map(\.id) == expected)
         #expect(snapshot.reference.catalogID == "tmdb-calibration")
         #expect(snapshot.updatedAt == Self.date)
         #expect(snapshot.movies[0].titleKnownInSpain == "Título 100")
@@ -104,6 +106,7 @@ struct TMDBCalibrationCatalogSourceTests {
 }
 
 /// The first slot offers movies 100 to 109, the second 200 to 209, and so on.
+/// Equal slots offer the same movies.
 private final class StubDiscoveryClient: CalibrationDiscoveryClient {
     enum Failure {
         case candidates
@@ -118,8 +121,6 @@ private final class StubDiscoveryClient: CalibrationDiscoveryClient {
     private let failure: Failure?
     private let emptyPosition: Int?
     private let requests = Mutex<[Int]>([])
-    /// Two slots are equal, so a position is taken once.
-    private let takenPositions = Mutex<Set<Int>>([])
 
     var detailRequests: [Int] {
         requests.withLock { $0 }
@@ -148,13 +149,7 @@ private final class StubDiscoveryClient: CalibrationDiscoveryClient {
             case .cancellation: throw CancellationError()
             case .detail, nil: break
         }
-        let position = takenPositions.withLock { taken in
-            let position = CalibrationSlot.ordered.indices.first {
-                CalibrationSlot.ordered[$0] == slot && !taken.contains($0)
-            } ?? 0
-            taken.insert(position)
-            return position
-        }
+        let position = CalibrationSlot.ordered.firstIndex(of: slot) ?? 0
         guard position != emptyPosition else { return [] }
         return (0 ..< 10).map { offset in
             let id = (position + 1) * 100 + offset

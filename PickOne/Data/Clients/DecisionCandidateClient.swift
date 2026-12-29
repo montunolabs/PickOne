@@ -22,10 +22,23 @@ extension TMDBDecisionCandidateClient: DecisionCandidateClient {
         _ page: Int,
         context: DecisionCandidateContext
     ) async throws -> DecisionCandidatePageDTO {
+        let language = MovieContentLocale.spanish.rawValue
+        var response = try await requestPage(page, context: context, language: language)
+        response.results = try await ReadableTitle.resolve(response.results, language: language) {
+            try await requestPage(page, context: context, language: $0).results
+        }
+        return response
+    }
+
+    private func requestPage(
+        _ page: Int,
+        context: DecisionCandidateContext,
+        language: String
+    ) async throws -> DecisionCandidatePageDTO {
         try await httpClient.request(
             endpoint: "discover/movie",
             method: .get,
-            parameters: parameters(page: page, context: context),
+            parameters: parameters(page: page, context: context, language: language),
             headers: ["Authorization": "Bearer \(apiKey)"],
             timeout: nil,
             body: nil
@@ -34,12 +47,13 @@ extension TMDBDecisionCandidateClient: DecisionCandidateClient {
 
     private func parameters(
         page: Int,
-        context: DecisionCandidateContext
+        context: DecisionCandidateContext,
+        language: String
     ) -> [String: String] {
         var parameters = [
             "include_adult": "false",
             "include_video": "false",
-            "language": "es-ES",
+            "language": language,
             "page": String(page),
             // No `region`: it does not change which movies are returned, but
             // it makes TMDB report the regional release date, so Home showed a

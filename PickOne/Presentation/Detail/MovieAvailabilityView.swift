@@ -3,18 +3,10 @@ import SwiftUI
 /// Says where the movie is included and offers to open it there.
 @MainActor
 struct MovieAvailabilityView: View {
-    private struct Destination: Identifiable {
-        let provider: AvailabilityProviderPresentationModel
-        let url: URL
-
-        var id: Int {
-            provider.id
-        }
-    }
-
     @Environment(\.openURL) private var openURL
     let state: MovieAvailabilityViewState
     let title: String
+    let imagePipeline: ImagePipeline
     let openPlaybackOptions: () -> Void
 
     var body: some View {
@@ -25,9 +17,13 @@ struct MovieAvailabilityView: View {
                         .frame(maxWidth: .infinity, minHeight: 50)
                         .accessibilityLabel("Loading availability")
                 case let .eligible(data):
-                    watchButton(data)
-                    Text("Included with \(data.providers.map(\.name).formatted(.list(type: .and)))")
-                        .font(.subheadline.weight(.semibold))
+                    let destinations = data.destinations(title: title)
+                    watchButton(data, destinations: destinations)
+                    // The button already names the services it can open.
+                    if destinations.count < data.providers.count {
+                        Text("Included with \(names(data.providers))")
+                            .font(.subheadline.weight(.semibold))
+                    }
                     caption(MovieAvailabilityViewState.attribution)
                 case .ineligible:
                     Text(MovieAvailabilityViewState.ineligibleMessage)
@@ -44,11 +40,10 @@ struct MovieAvailabilityView: View {
     }
 
     @ViewBuilder
-    private func watchButton(_ data: EligibleAvailabilityPresentationModel) -> some View {
-        let destinations = data.providers.compactMap { provider in
-            StreamingServiceLink.searchURL(providerID: provider.id, title: title)
-                .map { Destination(provider: provider, url: $0) }
-        }
+    private func watchButton(
+        _ data: EligibleAvailabilityPresentationModel,
+        destinations: [WatchDestination]
+    ) -> some View {
         if destinations.count == 1, let destination = destinations.first {
             Button {
                 openURL(destination.url)
@@ -69,18 +64,36 @@ struct MovieAvailabilityView: View {
                     .accessibilityHint(Text("Opens \(destination.provider.name) to search for \(title)"))
                 }
             } label: {
-                label("Watch")
+                HStack(spacing: 10) {
+                    Text("Watch on")
+                        .font(.headline)
+                    HomeProviderLogos(
+                        providers: destinations.map {
+                            HomeDecisionProviderItem(
+                                id: $0.id, name: $0.provider.name, logoURL: $0.provider.logoURL
+                            )
+                        },
+                        imagePipeline: imagePipeline
+                    )
+                    .fixedSize()
+                }
+                .frame(maxWidth: .infinity)
             }
             .primaryAction()
+            .accessibilityLabel(Text("Watch on \(names(destinations.map(\.provider)))"))
             .accessibilityIdentifier("detail-watch-menu")
         } else if data.showsPlaybackOptionsAction {
             Button(action: openPlaybackOptions) {
                 label("Open TMDB")
             }
             .primaryAction()
-            .accessibilityHint(Text("View playback options on TMDB"))
+            .accessibilityHint(Text(verbatim: MovieAvailabilityViewState.handoffTitle))
             .accessibilityIdentifier("detail-watch-tmdb")
         }
+    }
+
+    private func names(_ providers: [AvailabilityProviderPresentationModel]) -> String {
+        providers.map(\.name).formatted(.list(type: .and))
     }
 
     private func label(_ title: LocalizedStringKey) -> some View {

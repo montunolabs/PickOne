@@ -323,14 +323,14 @@ final class PickOneSmokeTests: XCTestCase {
         XCTAssertTrue(
             app.otherElements["movie-feedback-section"].waitForExistence(timeout: 15)
         )
-        tapButton("Love it", in: app)
-        tapButton("Mark unwatched", in: app)
-        tapButton("Not interested", in: app)
+        rate("Love it", in: app)
+        rate("Mark unwatched", in: app)
+        rate("Not interested", in: app)
         tapButton("Add to Watchlist", in: app)
         XCTAssertTrue(
             app.buttons["Remove from Watchlist"].waitForExistence(timeout: 15)
         )
-        XCTAssertFalse(app.buttons["Undo Not interested"].exists)
+        XCTAssertEqual(app.buttons["movie-feedback-rate"].label, "Have you seen it?")
 
         app.navigationBars["Details"].buttons["Tonight"].tap()
         XCTAssertTrue(app.buttons["home-recommendation-101"].waitForExistence(timeout: 15))
@@ -339,7 +339,7 @@ final class PickOneSmokeTests: XCTestCase {
         XCTAssertTrue(watchlistRow.waitForExistence(timeout: 15))
         watchlistRow.tap()
         XCTAssertTrue(app.navigationBars["Details"].waitForExistence(timeout: 15))
-        tapButton("Mark watched", in: app)
+        rate("Mark watched", in: app)
         app.navigationBars["Details"].buttons["Watchlist"].tap()
         XCTAssertTrue(watchlistRow.waitForNonExistence(timeout: 15))
 
@@ -351,7 +351,7 @@ final class PickOneSmokeTests: XCTestCase {
         myMoviesRow.tap()
         XCTAssertTrue(app.navigationBars["Details"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["Replacement Movie"].waitForExistence(timeout: 15))
-        tapButton("Love it", in: app)
+        rate("Love it", in: app)
         app.navigationBars["Details"].buttons["My movies"].tap()
         XCTAssertTrue(
             waitUntilLabel(
@@ -361,10 +361,21 @@ final class PickOneSmokeTests: XCTestCase {
             )
         )
         myMoviesRow.tap()
-        tapButton("Mark unwatched", in: app)
+        rate("Mark unwatched", in: app)
         app.navigationBars["Details"].buttons["My movies"].tap()
         XCTAssertTrue(myMoviesRow.waitForNonExistence(timeout: 15))
         app.navigationBars["My movies"].buttons["Settings"].tap()
+    }
+
+    /// Rates from the panel, which closes once the answer is saved.
+    @MainActor
+    private func rate(_ answer: String, in app: XCUIApplication) {
+        let openPanel = app.buttons["movie-feedback-rate"]
+        XCTAssertTrue(openPanel.waitForExistence(timeout: 15))
+        XCTAssertTrue(waitUntilEnabled(openPanel, timeout: 15))
+        openPanel.tap()
+        tapButton(answer, in: app)
+        XCTAssertTrue(app.buttons["movie-feedback-watched"].waitForNonExistence(timeout: 15))
     }
 
     @MainActor

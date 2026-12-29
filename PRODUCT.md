@@ -617,6 +617,11 @@ prioritize:
 - rating and `Not interested` feedback
 - the optional provider handoff action
 
+Under the main button, Detail offers two actions: `Watchlist`, and `Have you seen
+it?`, which opens a panel with the four reactions, `Watched`, and `Not
+interested`. The panel closes once the answer is saved, and the button then shows
+that answer. This keeps the synopsis on the first screen.
+
 For Milestone 9's future presentation, Detail must show the known movie state
 instead of repeatedly asking for feedback:
 
@@ -696,10 +701,14 @@ ineligible titles.
 
 Detail names every selected provider for which eligibility is verified. Its main
 button opens the service with a search for the title (`Watch on Netflix` /
-`Ver en Netflix`); with several services it offers a choice. When PickOne has no
-link for any of them, the button opens TMDB and says so. A separate secondary handoff
-may open only the country-specific watch URL returned by TMDB and must clearly
-identify TMDB as its destination.
+`Ver en Netflix`); with several services it shows their logos and offers a
+choice. A separate line names the services only when the button cannot open all
+of them. When PickOne has no link for any of them, the button opens the
+country-specific watch URL returned by TMDB and says so. Detail has no other link
+to TMDB.
+
+PickOne does not open the movie's own page in a service. TMDB returns no such
+link and it cannot be derived from a movie ID.
 
 ### 8. Supporting surfaces
 
@@ -989,8 +998,8 @@ As of the last review:
 - The pilot uses the exact English copy and behavior bounded by Milestone 4,
   including brief JustWatch attribution beside availability and full TMDB and
   JustWatch attribution in About.
-- The TMDB regional watch page is exposed only as a secondary
-  `View playback options on TMDB` action, never as a provider deep link.
+- The TMDB regional watch page is opened only when PickOne has no link for the
+  movie's services, never as a provider deep link.
 - When PickOne has no link for a movie's service, the Home watch button opens
   that TMDB page and names TMDB as its destination.
 - Decision Engine v1 uses the accepted deterministic P1 formula, eligibility,

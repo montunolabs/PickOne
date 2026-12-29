@@ -4,5 +4,12 @@
 <dict>
 	<key>TMDBApiKey</key>
 	<string>$(TMDB_API_KEY)</string>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchWall</string>
+		<key>UIImageName</key>
+		<string>LaunchDoors</string>
+	</dict>
 </dict>
 </plist>

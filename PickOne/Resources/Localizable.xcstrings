@@ -696,18 +696,18 @@
         }
       }
     },
-    "Chosen with PickOne" : {
+    "Chosen with Three for Tonight" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chosen with PickOne"
+            "value" : "Chosen with Three for Tonight"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elegida con PickOne"
+            "value" : "Elegida con Three for Tonight"
           }
         }
       }
@@ -2902,22 +2902,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elegida: %@"
-          }
-        }
-      }
-    },
-    "PickOne" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PickOne"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PickOne"
           }
         }
       }

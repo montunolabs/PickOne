@@ -1,8 +1,8 @@
-# PickOne
+# Three for Tonight
 
-PickOne is an iOS app focused on helping people decide what movie to watch, faster.
+Three for Tonight is an iOS app focused on helping people decide what movie to watch, faster.
 
-The name is currently a product codename. The app is in a private two-person
+`PickOne` is the internal codename used in the code and this repository. The app is in a private two-person
 pilot and remains under active development.
 
 The canonical product definition, target experience, accepted decisions, and

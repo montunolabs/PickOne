@@ -43,7 +43,7 @@ struct AboutView: View {
                     .accessibilityHidden(true)
 
                 VStack(spacing: 6) {
-                    Text(verbatim: "PickOne")
+                    Text(verbatim: AppConfiguration.displayName)
                         .font(.system(.largeTitle, design: .serif, weight: .semibold))
                     Text(versionText)
                         .font(.subheadline)

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Three for Tonight</title>
+  <path fill="#000000" fill-rule="evenodd" d="M1024 1024L0 1024L0 0L1024 0Z"/>
+  <path fill="#1C1C1E" fill-rule="evenodd" d="M1024 1024L0 1024L0 640L1024 640Z"/>
+  <path fill="#B8B8B8" fill-rule="evenodd" d="M864 640L622.08 1024L181.76 1024L704 640L704 632L864 632Z"/>
+  <path fill="#858585" fill-rule="evenodd" d="M320 640L160 640L160 200L320 200ZM592 640L432 640L432 200L592 200Z"/>
+  <path fill="#FFFFFF" fill-rule="evenodd" d="M864 640L704 640L704 200L864 200Z"/>
+</svg>

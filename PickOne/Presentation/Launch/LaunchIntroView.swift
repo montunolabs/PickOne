@@ -26,7 +26,7 @@ struct LaunchIntroView: View {
 
                 Image(.launchDoors)
                     .overlay(alignment: .trailing) {
-                        Color(red: 1, green: 0.886, blue: 0.682)
+                        Color(.launchDoorLit)
                             .frame(width: doorWidth)
                             .opacity(model.step >= .doorLit ? 1 : 0)
                             .animation(.easeOut(duration: 0.2), value: model.step)
@@ -57,14 +57,14 @@ struct LaunchIntroView: View {
     private func floor(height: CGFloat) -> some View {
         let isLit = model.step >= .lightOnFloor
 
-        return Color(red: 0.204, green: 0.063, blue: 0.11)
+        return Color(.launchFloor)
             .overlay {
                 FloorLight(
                     doorTrailingOffset: doorsSize.width / 2,
                     doorWidth: doorWidth,
                     reach: isLit ? 1 : 0
                 )
-                .fill(Color(red: 0.969, green: 0.627, blue: 0.447))
+                .fill(Color(.launchFloorLight))
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.4), value: isLit)
             }
             .frame(height: height)

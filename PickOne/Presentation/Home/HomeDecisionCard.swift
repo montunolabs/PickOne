@@ -189,10 +189,15 @@ struct HomeDecisionCard: View {
             .padding(.top, 8)
         } else {
             HStack(spacing: 8) {
-                Spacer(minLength: 0)
-                secondaryControl
-                pickControl
-                watchControl
+                // The controls take the space they need first.
+                HomeProviderLogos(providers: item.providers, imagePipeline: imagePipeline)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 8) {
+                    secondaryControl
+                    pickControl
+                    watchControl
+                }
+                .layoutPriority(1)
             }
         }
     }
@@ -329,43 +334,62 @@ private struct HomeDecisionCardText: View {
     let isPicked: Bool
     let pickFailure: String?
 
-    private var lineLimit: Int? {
-        dynamicTypeSize.isAccessibilitySize ? nil : 2
+    var body: some View {
+        content
+            .frame(
+                maxWidth: .infinity,
+                maxHeight: dynamicTypeSize.isAccessibilitySize ? nil : .infinity,
+                alignment: .topLeading
+            )
+            .contentShape(.rect)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint("Open movie details")
     }
 
-    var body: some View {
+    /// The card's height is fixed, so a long title takes a smaller size before
+    /// anything is shortened.
+    @ViewBuilder
+    private var content: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            text(titleStyle: .title3)
+        } else {
+            ViewThatFits(in: .vertical) {
+                text(titleStyle: .title3)
+                text(titleStyle: .headline)
+                text(titleStyle: .subheadline)
+                text(titleStyle: .subheadline, titleLines: 3, reasonLines: 2)
+            }
+        }
+    }
+
+    private func text(
+        titleStyle: Font.TextStyle,
+        titleLines: Int? = nil,
+        reasonLines: Int? = nil
+    ) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             status
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.tint)
 
             Text(item.title)
-                .font(.system(.title3, design: .serif, weight: .semibold))
-                .lineLimit(lineLimit)
+                .font(.system(titleStyle, design: .serif, weight: .semibold))
+                .lineLimit(titleLines)
                 .layoutPriority(2)
 
             // A failure takes the space it needs to be read in full.
             if pickFailure == nil {
-                Text(metadata)
-                    .accessibilityLabel(join(item.providers.map(\.name).formatted(), item.details))
+                Text(dynamicTypeSize.isAccessibilitySize ? servicesAndDetails : item.details)
+                    .accessibilityLabel(servicesAndDetails)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                    .lineLimit(lineLimit)
                     .layoutPriority(1)
             }
 
             Text(pickFailure ?? item.reason)
                 .font(.footnote)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize || pickFailure != nil ? nil : 3)
+                .lineLimit(pickFailure == nil ? reasonLines : nil)
         }
-        .frame(
-            maxWidth: .infinity,
-            maxHeight: dynamicTypeSize.isAccessibilitySize ? nil : .infinity,
-            alignment: .topLeading
-        )
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint("Open movie details")
     }
 
     private var status: some View {
@@ -386,13 +410,12 @@ private struct HomeDecisionCardText: View {
         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
     }
 
-    /// The service comes first because long genre lists are shortened.
-    private var metadata: String {
-        join(item.providerSummary, item.details)
-    }
-
-    private func join(_ parts: String...) -> String {
-        parts.filter { !$0.isEmpty }.joined(separator: " · ")
+    /// Logos show the services on the card, so their names are only read aloud
+    /// or shown at sizes where the card grows.
+    private var servicesAndDetails: String {
+        [item.providers.map(\.name).formatted(), item.details]
+            .filter { !$0.isEmpty }
+            .joined(separator: " · ")
     }
 }
 

@@ -26,7 +26,10 @@ struct MovieDetailPresentationMapperTests {
                 MovieSummary(id: 2, title: "Movie B", posterPath: "/posterB.jpg", releaseYear: 2022, rating: 7.4),
             ],
             director: Person(id: 10, name: "Director", profilePath: nil, role: .director),
-            topCast: [Person(id: 11, name: "Actor", profilePath: nil, role: .cast(character: "Hero"))],
+            topCast: [
+                Person(id: 11, name: "Actor", profilePath: "/face.jpg", role: .cast(character: "Hero")),
+                Person(id: 12, name: "Extra", profilePath: nil, role: .cast(character: "")),
+            ],
             isSimilarUnavailable: false,
             isCreditsUnavailable: true,
             asOf: Date()
@@ -38,6 +41,10 @@ struct MovieDetailPresentationMapperTests {
         #expect(model.similar.count == 1)
         #expect(model.isCreditsUnavailable == true)
         #expect(model.directorName == "Director")
+        #expect(model.cast.map(\.name) == ["Actor", "Extra"])
+        #expect(model.cast.map(\.character) == ["Hero", nil])
+        #expect(model.cast[0].photoURL?.absoluteString.hasSuffix("/w185/face.jpg") == true)
+        #expect(model.cast[1].photoURL == nil)
         #expect(model.similar[0].posterURL?.absoluteString.contains("posterB.jpg") == true)
     }
 }

@@ -34,8 +34,7 @@ Home; a "watch on <service>" handoff after a Pick; release assets, privacy
 policy, Archive, and TestFlight.
 
 **Out (deferred, not rejected):** iPad support and its M9 quality bar;
-M9 Home PR4's acceptance matrix; Similar movies on Movie Detail; Pilot insights
-outside Debug builds; TV series; any LLM, backend, account, or remote
+M9 Home PR4's acceptance matrix; Pilot insights outside Debug builds; TV series; any LLM, backend, account, or remote
 analytics; further persistence hardening.
 
 M9 Home closes at PR3 (#71). Issues #57, #64 and #65 are closed against this
@@ -47,7 +46,8 @@ decision instead of the original acceptance matrix.
    `Makefile` and CI, the release-year inconsistency, UI smoke in the PR gate.
    UI journeys left the PR gate on `2026-12-28`; see [Merge gate](#merge-gate).
 2. Scope cut: iPhone-only target, Similar movies hidden, Pilot insights
-   Debug-only. The Discover tab was cut here and restored on `2026-12-26`.
+   Debug-only. The Discover tab was cut here and restored on `2026-12-26`;
+   Similar movies was restored on `2026-12-29` with a better source.
 3. Complete English/Spanish localization.
 4. "Watch on <service>" handoff after Pick.
 5. Product Owner check on their own iPhone of the merged steps 1–4. Release

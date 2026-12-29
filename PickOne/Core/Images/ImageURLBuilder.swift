@@ -13,6 +13,10 @@ enum ImageURLBuilder {
         buildURL(path: path, size: .providerLogo)
     }
 
+    static func profileURL(path: String?) -> URL? {
+        buildURL(path: path, size: .posterSmall)
+    }
+
     private static func buildURL(path: String?, size: AppConfiguration.ImageSize) -> URL? {
         guard let path, !path.isEmpty else { return nil }
         let trimmed = path.hasPrefix("/") ? String(path.dropFirst()) : path

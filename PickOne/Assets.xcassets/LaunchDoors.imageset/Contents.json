@@ -3,6 +3,16 @@
     {
       "filename" : "LaunchDoors.svg",
       "idiom" : "universal"
+    },
+    {
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "filename" : "LaunchDoors-Dark.svg",
+      "idiom" : "universal"
     }
   ],
   "info" : {

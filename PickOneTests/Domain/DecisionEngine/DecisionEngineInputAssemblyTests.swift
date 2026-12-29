@@ -308,6 +308,7 @@ private actor InputAssemblyMovieRepository: MovieRepository {
     func getSimilarMovies(
         id _: Int,
         page _: Int,
+        contentLocale _: MovieContentLocale,
         policy _: CachePolicy
     ) async throws -> CacheResult<MoviePage> {
         throw InputAssemblyTestError.failed

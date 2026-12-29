@@ -64,24 +64,35 @@ extension DefaultMovieRepository: MovieRepository {
         return CacheResult(value: fresh, isStale: false)
     }
 
-    func getSimilarMovies(id: Int, page: Int, policy: CachePolicy) async throws -> CacheResult<MoviePage> {
-        let key = CacheKey(rawValue: "movie.similar.\(id).page.\(page)")
+    func getSimilarMovies(
+        id: Int,
+        page: Int,
+        contentLocale: MovieContentLocale,
+        policy: CachePolicy
+    ) async throws -> CacheResult<MoviePage> {
+        let key = CacheKey(
+            rawValue: "movie.recommendations.\(contentLocale.rawValue).\(id).page.\(page)"
+        )
         if policy == .returnCacheElseLoad,
            let cached: CacheEntry<MoviePage> = await cacheStore.get(for: key, as: MoviePage.self)
         {
             if cached.isExpired {
                 Task { [weak self] in
-                    _ = try? await self?.fetchSimilarMoviesDedup(id: id, page: page, cacheKey: key)
+                    _ = try? await self?.fetchSimilarMoviesDedup(
+                        id: id, page: page, contentLocale: contentLocale, cacheKey: key
+                    )
                 }
             }
             return CacheResult(value: cached.value, isStale: cached.isExpired)
         }
-        let fresh = try await fetchSimilarMoviesDedup(id: id, page: page, cacheKey: key)
+        let fresh = try await fetchSimilarMoviesDedup(
+            id: id, page: page, contentLocale: contentLocale, cacheKey: key
+        )
         return CacheResult(value: fresh, isStale: false)
     }
 
     func getCredits(id: Int, policy: CachePolicy) async throws -> CacheResult<Credits> {
-        let key = CacheKey(rawValue: "movie.credits.\(id)")
+        let key = CacheKey(rawValue: "movie.credits.v2.\(id)")
         if policy == .returnCacheElseLoad,
            let cached: CacheEntry<Credits> = await cacheStore.get(for: key, as: Credits.self)
         {
@@ -161,8 +172,15 @@ private extension DefaultMovieRepository {
         }
     }
 
-    func fetchSimilarMovies(id: Int, page: Int, cacheKey: CacheKey) async throws -> MoviePage {
-        let response = try await client.getSimilarMovies(id: id, page: page)
+    func fetchSimilarMovies(
+        id: Int,
+        page: Int,
+        contentLocale: MovieContentLocale,
+        cacheKey: CacheKey
+    ) async throws -> MoviePage {
+        let response = try await client.getSimilarMovies(
+            id: id, page: page, contentLocale: contentLocale
+        )
         let pageValue = MoviePage(
             page: response.page,
             totalPages: response.totalPages,
@@ -172,9 +190,16 @@ private extension DefaultMovieRepository {
         return pageValue
     }
 
-    func fetchSimilarMoviesDedup(id: Int, page: Int, cacheKey: CacheKey) async throws -> MoviePage {
+    func fetchSimilarMoviesDedup(
+        id: Int,
+        page: Int,
+        contentLocale: MovieContentLocale,
+        cacheKey: CacheKey
+    ) async throws -> MoviePage {
         try await inFlight.run(key: cacheKey.rawValue) { [self] in
-            try await fetchSimilarMovies(id: id, page: page, cacheKey: cacheKey)
+            try await fetchSimilarMovies(
+                id: id, page: page, contentLocale: contentLocale, cacheKey: cacheKey
+            )
         }
     }
 

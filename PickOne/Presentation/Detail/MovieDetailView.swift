@@ -117,8 +117,9 @@ struct MovieDetailView: View {
                 SynopsisSection(text: data.overview)
                 CreditsSection(
                     directorName: data.directorName,
-                    topCastNames: data.topCastNames,
-                    isUnavailable: data.isCreditsUnavailable
+                    cast: data.cast,
+                    isUnavailable: data.isCreditsUnavailable,
+                    imagePipeline: imagePipeline
                 )
                 if showsPlaybackOptions(for: data) {
                     Button(action: openPlaybackOptions) {
@@ -131,8 +132,13 @@ struct MovieDetailView: View {
                     .buttonStyle(.plain)
                     .foregroundStyle(.tint)
                 }
-                // TMDB "similar" results were often unrelated titles;
-                // the section is hidden for v1.0.
+                if !data.similar.isEmpty {
+                    SimilarMoviesSection(
+                        movies: data.similar,
+                        imagePipeline: imagePipeline,
+                        navigationDependencies: navigationDependencies
+                    )
+                }
             }
             .padding(.horizontal, ScreenStyle.margin)
         }
@@ -176,41 +182,6 @@ struct MovieDetailView: View {
         feedbackTask = Task {
             await action()
         }
-    }
-}
-
-@MainActor
-private struct CreditsSection: View {
-    let directorName: String?
-    let topCastNames: [String]
-    let isUnavailable: Bool
-
-    var body: some View {
-        CardSection(title: "Cast & Crew") {
-            if isUnavailable || (directorName ?? "").isEmpty && topCastNames.isEmpty {
-                Text("Credits are unavailable right now.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            } else {
-                if let directorName, !directorName.isEmpty {
-                    credit("Direction", directorName)
-                }
-                if !topCastNames.isEmpty {
-                    credit("Cast", topCastNames.joined(separator: ", "))
-                }
-            }
-        }
-    }
-
-    private func credit(_ role: LocalizedStringKey, _ names: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(role)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            Text(verbatim: names)
-                .font(.subheadline)
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 

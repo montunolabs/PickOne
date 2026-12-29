@@ -17,13 +17,23 @@ enum MovieDetailPresentationMapper {
                 SimilarMovieItem(
                     id: movie.id,
                     title: movie.title,
-                    posterURL: ImageURLBuilder.posterURL(path: movie.posterPath, size: .posterSmall)
+                    posterURL: ImageURLBuilder.posterURL(path: movie.posterPath, size: .posterMedium)
                 )
             },
-            isSimilarUnavailable: snapshot.isSimilarUnavailable,
             isCreditsUnavailable: snapshot.isCreditsUnavailable,
             directorName: snapshot.director?.name,
-            topCastNames: snapshot.topCast.map(\.name)
+            cast: snapshot.topCast.map(castItem)
+        )
+    }
+
+    private static func castItem(_ person: Person) -> CastItem {
+        var character: String?
+        if case let .cast(name) = person.role, !name.isEmpty { character = name }
+        return CastItem(
+            id: person.id,
+            name: person.name,
+            character: character,
+            photoURL: ImageURLBuilder.profileURL(path: person.profilePath)
         )
     }
 }

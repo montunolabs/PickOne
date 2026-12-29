@@ -10,6 +10,9 @@ import Foundation
 /// Configuration for the application
 /// Centralized access to API keys and environment settings
 struct AppConfiguration {
+    /// Matches `CFBundleDisplayName`, the name under the Home Screen icon.
+    static let displayName = "Three for Tonight"
+
     static let isUITesting = ProcessInfo.processInfo.arguments.contains("-ui-testing")
     static let isUnitTesting = detectsUnitTestHost(
         in: ProcessInfo.processInfo.environment

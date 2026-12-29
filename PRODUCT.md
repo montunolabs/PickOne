@@ -3,9 +3,9 @@
 ## Document Status
 
 - Status: `Canonical`
-- Last product review: `2026-10-05`
-- Product name: `PickOne` is a codename until the decision experience is
-  validated.
+- Last product review: `2026-12-29`
+- Product name: **Three for Tonight**, in every language. `PickOne` is the
+  internal codename used in this document, the code, and the repository.
 
 This is the single source of truth for what PickOne is, whom it serves, the
 problem it solves, and the behavior the product is intended to provide.
@@ -594,9 +594,9 @@ without a prior Pick creates no PickOne provenance. The direct `Already watched`
 action does not launch the separate post-Pick viewing-confirmation or optional
 satisfaction flow; that Milestone 8 flow and its measurement remain unchanged.
 
-`My movies` shows confirmed provenance as a compact `PickOne` badge with icon
-and accessibility label `Chosen with PickOne` / `Elegida con PickOne`, separate
-from the current reaction. Marking the movie unwatched hides the badge. Metric
+`My movies` shows confirmed provenance as a compact line, `Chosen with Three
+for Tonight` / `Elegida con Three for Tonight`, separate from the current
+reaction. Marking the movie unwatched hides the badge. Metric
 retention, metric deletion, and Reset preferences never remove provenance while
 the watched fact remains current.
 
@@ -902,6 +902,10 @@ As of the last review:
 - Onboarding captures region, subscriptions, and title-based taste signals.
 - Subscription and regional availability are primary eligibility constraints.
 - Included subscription access is distinct from rent or buy availability.
+- A cold start opens on three unlit doors. The third lights up, its light falls
+  towards the viewer, and the name appears. The scene lasts about a second, never
+  delays loading, ends on a tap, and does not repeat when returning to the app.
+  Reduce Motion shows only the final image; VoiceOver skips the scene.
 - Recommendation sets persist across app launches until deliberately refreshed
   or invalidated.
 - A visible new-set action is required; pull to refresh is optional support.
@@ -1072,7 +1076,7 @@ As of the last review:
 - Confirmed viewing establishes watched plus durable PickOne provenance before
   an optional four-reaction satisfaction step. Historic satisfaction is a
   snapshot and is not rewritten by later reaction edits.
-- `My movies` presents confirmed provenance as a compact `PickOne` badge,
+- `My movies` presents confirmed provenance as a compact line of text,
   separately from reaction, and provides a compact pending-confirmations
   section. Direct rating or `Already watched` without Pick creates no
   provenance.

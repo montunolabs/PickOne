@@ -69,7 +69,7 @@ struct SettingsView: View {
                         .accessibilityIdentifier("pilot-insights-link")
                     #endif
                 } header: {
-                    Text(verbatim: "PickOne")
+                    Text(verbatim: AppConfiguration.displayName)
                 }
 
                 Section {

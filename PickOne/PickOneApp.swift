@@ -11,6 +11,7 @@ import SwiftUI
 @MainActor
 struct PickOneApp: App {
     private let container: AppContainer?
+    @State private var launchIntro = LaunchIntroModel(isEnabled: !AppConfiguration.isUITesting)
 
     init() {
         container = AppConfiguration.isUnitTesting ? nil : AppContainer()
@@ -27,6 +28,14 @@ struct PickOneApp: App {
                     \.homeAccessibilityReductionForUITests,
                     AppConfiguration.usesReducedHomeAccessibilityForUITests
                 )
+                .overlay {
+                    if !launchIntro.isFinished {
+                        LaunchIntroView(model: launchIntro)
+                            .transition(.opacity)
+                    }
+                }
+                .statusBarHidden(!launchIntro.isFinished)
+                .animation(.easeOut(duration: 0.3), value: launchIntro.isFinished)
             }
         }
     }

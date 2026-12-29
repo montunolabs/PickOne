@@ -119,7 +119,7 @@ struct MyMoviesView: View {
                         imagePipeline: imagePipeline
                     ) {
                         if item.hasPickOneProvenance {
-                            Text("Chosen with PickOne")
+                            Text("Chosen with Three for Tonight")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                                 .accessibilityIdentifier("pickone-provenance-\(item.id)")

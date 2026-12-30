@@ -709,7 +709,8 @@ ineligible titles.
 
 Detail names every selected provider for which eligibility is verified. Its main
 button opens the service with a search for the title (`Watch on Netflix` /
-`Ver en Netflix`); with several services it shows their logos and offers a
+`Ver en Netflix`). HBO Max and Disney+ only search inside their app: without it,
+the button opens the home page of the service. With several services it shows their logos and offers a
 choice. A separate line names the services only when the button cannot open all
 of them. When PickOne has no link for any of them, the button opens the
 country-specific watch URL returned by TMDB and says so. Detail has no other link

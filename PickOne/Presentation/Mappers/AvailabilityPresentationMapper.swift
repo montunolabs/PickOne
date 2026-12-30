@@ -18,6 +18,7 @@ enum AvailabilityPresentationMapper {
                                 )
                             )
                         },
+                        region: evidence.regionalEvidence.region,
                         showsPlaybackOptionsAction:
                         evidence.validTMDBWatchURL != nil
                     )

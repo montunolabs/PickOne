@@ -59,6 +59,7 @@
                         name: service.name
                     )
                 },
+                region: .spain,
                 isSaved: false,
                 feedbackMetadata: metadata
             )

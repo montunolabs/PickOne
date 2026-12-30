@@ -95,8 +95,13 @@ jobs:
       - name: Check secrets
         run: Scripts/check-secrets.sh
 
+      # SwiftFormat stops when a rule takes longer than about a second, which
+      # happens on a slow runner, and the limit has no option. Retry once, but
+      # never after a hook changed a file: the second run would then pass.
       - name: Format and lint
-        run: pre-commit run --all-files --show-diff-on-failure
+        run: |
+          check() { pre-commit run --all-files --show-diff-on-failure; }
+          check || { git diff --quiet && echo "::warning::Retrying the format check" && check; }
 
       - name: Prepare iOS simulator
         id: simulator

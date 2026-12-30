@@ -14,7 +14,7 @@ struct StreamingServiceLinkTests {
         (11, "https://mubi.com/search/films?query=El%20padrino%20II"),
     ])
     func searchesOnTheWeb(providerID: Int, address: String) throws {
-        let link = try #require(link(providerID, "El padrino II"))
+        let link = try #require(makeLink(providerID, "El padrino II"))
 
         #expect(link.url.absoluteString == address)
         #expect(link.websiteURL == nil)
@@ -25,7 +25,7 @@ struct StreamingServiceLinkTests {
         (337, "https://www.disneyplus.com/browse/search?q=Up", "https://www.disneyplus.com/"),
     ])
     func searchesInTheApp(providerID: Int, address: String, website: String) throws {
-        let link = try #require(link(providerID, "Up"))
+        let link = try #require(makeLink(providerID, "Up"))
 
         #expect(link.url.absoluteString == address)
         #expect(link.websiteURL?.absoluteString == website)
@@ -40,24 +40,24 @@ struct StreamingServiceLinkTests {
 
     @Test("an unknown service or an empty title has no link")
     func noLink() {
-        #expect(link(999, "Up") == nil)
-        #expect(link(8, "  ") == nil)
+        #expect(makeLink(999, "Up") == nil)
+        #expect(makeLink(8, "  ") == nil)
     }
 
     @Test("a slash in the title does not break the Filmin address")
     func filminSlash() {
-        #expect(link(63, "50/50")?.url.absoluteString == "https://www.filmin.es/busqueda/texto/50%2050?q=50%2050")
+        #expect(makeLink(63, "50/50")?.url.absoluteString == "https://www.filmin.es/busqueda/texto/50%2050?q=50%2050")
     }
 
     @Test("reserved characters are part of the title")
     func reservedCharacters() throws {
-        let url = try #require(link(8, "Amélie & 50/50?")).url
+        let url = try #require(makeLink(8, "Amélie & 50/50?")).url
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
 
         #expect(components?.queryItems?.first?.value == "Amélie & 50/50?")
     }
 
-    private func link(_ providerID: Int, _ title: String) -> StreamingServiceLink? {
+    private func makeLink(_ providerID: Int, _ title: String) -> StreamingServiceLink? {
         StreamingServiceLink(providerID: providerID, title: title, region: .spain)
     }
 }

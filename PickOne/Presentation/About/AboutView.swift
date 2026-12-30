@@ -66,6 +66,15 @@ struct AboutView: View {
                         .accessibilityLabel("The Movie Database")
                 }
 
+                NavigationLink {
+                    PrivacyView()
+                } label: {
+                    Label("Privacy", systemImage: "hand.raised")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .cardBackground()
+                }
+
                 if let tmdbURL = URL(string: "https://www.themoviedb.org") {
                     Link(destination: tmdbURL) {
                         Label("Visit The Movie Database", systemImage: "arrow.up.right.square")

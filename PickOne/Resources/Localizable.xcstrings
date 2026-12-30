@@ -833,6 +833,23 @@
         }
       }
     },
+    "Contact" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contacto"
+          }
+        }
+      }
+    },
     "Continue" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1168,6 +1185,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eliminar medición"
+          }
+        }
+      }
+    },
+    "Delete the app to erase everything it stored on your iPhone. Copies in your backups last until you delete the backup." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the app to erase everything it stored on your iPhone. Copies in your backups last until you delete the backup."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina la app para borrar todo lo que guardó en tu iPhone. Lo que haya en tus copias de seguridad sigue ahí hasta que borres la copia."
+          }
+        }
+      }
+    },
+    "Delete your data" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete your data"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar tus datos"
           }
         }
       }
@@ -3502,6 +3553,23 @@
         }
       }
     },
+    "Privacy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacidad"
+          }
+        }
+      }
+    },
     "Psychological horror" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4874,6 +4942,23 @@
         }
       }
     },
+    "There are no accounts, ads, analytics or tracking, and we don't sell data." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no accounts, ads, analytics or tracking, and we don't sell data."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay cuentas, anuncios, analítica ni rastreo, y no vendemos datos."
+          }
+        }
+      }
+    },
     "This clears only your saved onboarding progress." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4989,6 +5074,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Viajes en el tiempo y mundos paralelos"
+          }
+        }
+      }
+    },
+    "To find movies, the app asks The Movie Database (TMDB) directly. TMDB receives your searches, country and services, plus the genres, themes and movies the app looks up for you, and it can see your IP address." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To find movies, the app asks The Movie Database (TMDB) directly. TMDB receives your searches, country and services, plus the genres, themes and movies the app looks up for you, and it can see your IP address."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para encontrar películas, la app consulta directamente The Movie Database (TMDB). TMDB recibe tus búsquedas, tu país y tus servicios, además de los géneros, temas y películas que la app consulta para ti, y puede ver tu dirección IP."
           }
         }
       }
@@ -5558,6 +5660,74 @@
         }
       }
     },
+    "What leaves your iPhone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What leaves your iPhone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que sale de tu iPhone"
+          }
+        }
+      }
+    },
+    "What stays on your iPhone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What stays on your iPhone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que se queda en tu iPhone"
+          }
+        }
+      }
+    },
+    "What we don't do" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What we don't do"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que no hacemos"
+          }
+        }
+      }
+    },
+    "When you open a movie in a streaming service, that service may receive the title." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you open a movie in a streaming service, that service may receive the title."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando abres una película en un servicio de streaming, ese servicio puede recibir el título."
+          }
+        }
+      }
+    },
     "Where do you watch movies?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5605,6 +5775,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Por qué encaja"
+          }
+        }
+      }
+    },
+    "Write to us through the support link on the app's App Store page." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write to us through the support link on the app's App Store page."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escríbenos desde el enlace de soporte de la página de la app en el App Store."
           }
         }
       }
@@ -5791,6 +5978,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se ha podido guardar tu elección. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Your country, streaming services, ratings, Watchlist, picks and recent searches are stored on your iPhone. They may be part of your device backup. We never receive them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your country, streaming services, ratings, Watchlist, picks and recent searches are stored on your iPhone. They may be part of your device backup. We never receive them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu país, tus servicios de streaming, tus valoraciones, Mi lista, las películas que eliges y tus búsquedas recientes se guardan en tu iPhone. Pueden formar parte de la copia de seguridad del dispositivo. Nosotros no los recibimos nunca."
           }
         }
       }

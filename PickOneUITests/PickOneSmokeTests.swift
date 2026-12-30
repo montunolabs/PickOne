@@ -365,6 +365,9 @@ final class PickOneSmokeTests: XCTestCase {
                 "Streaming availability data is provided by JustWatch."
             ].exists
         )
+        app.buttons["Privacy"].tap()
+        XCTAssertTrue(app.navigationBars["Privacy"].waitForExistence(timeout: 15))
+        app.navigationBars["Privacy"].buttons["About"].tap()
         app.navigationBars["About"].buttons["Settings"].tap()
     }
 

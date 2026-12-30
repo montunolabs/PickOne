@@ -1,6 +1,10 @@
 import Foundation
 
 struct DecisionGenre: Hashable, Sendable {
+    /// Movie Detail shows this many genres, and a reason only names one of them.
+    /// TMDB lists the most relevant ones first.
+    static let mainCount = 3
+
     let id: Int
     let name: String?
 

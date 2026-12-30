@@ -62,6 +62,22 @@ struct TasteDecisionEngineEvidenceTests {
         #expect(affinity.genres == [.thriller])
     }
 
+    @Test("a reason only names a genre shown in Movie Detail")
+    func shownGenres() throws {
+        let reason = try reason(
+            for: TasteTestFixtures.candidate(
+                1, [.action, .comedy, .crime, .mystery], mainGenres: [.action, .comedy, .crime]
+            ),
+            evidence: [TasteTestFixtures.evidence(100, .loveIt, [.mystery, .crime])]
+        )
+
+        guard case let .positiveGenreAffinity(affinity) = reason else {
+            Issue.record("Expected a genre")
+            return
+        }
+        #expect(affinity.genres == [.crime])
+    }
+
     @Test("a genre the viewer has not liked is never given as their taste")
     func unprovenGenreUsesRatings() throws {
         let reason = try reason(

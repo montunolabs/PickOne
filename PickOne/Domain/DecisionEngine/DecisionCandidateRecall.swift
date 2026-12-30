@@ -31,6 +31,8 @@ struct DecisionCandidateSeed: Equatable, Sendable {
     let posterPath: String?
     let backdropPath: String?
     let genres: Set<DecisionGenre>
+    /// The genres Movie Detail shows.
+    let mainGenres: Set<DecisionGenre>
     let releaseYear: Int?
     let voteAverage: Double?
     let voteCount: Int?
@@ -41,6 +43,7 @@ struct DecisionCandidateSeed: Equatable, Sendable {
         posterPath: String?,
         backdropPath: String?,
         genres: Set<DecisionGenre>,
+        mainGenres: Set<DecisionGenre>? = nil,
         releaseYear: Int?,
         voteAverage: Double?,
         voteCount: Int?
@@ -57,6 +60,7 @@ struct DecisionCandidateSeed: Equatable, Sendable {
         self.posterPath = Self.normalizedPath(posterPath)
         self.backdropPath = Self.normalizedPath(backdropPath)
         self.genres = genres
+        self.mainGenres = mainGenres ?? genres
         self.releaseYear = releaseYear.flatMap { $0 > 0 ? $0 : nil }
         self.voteAverage = voteAverage.flatMap {
             $0.isFinite && (0 ... 10).contains($0) ? $0 : nil

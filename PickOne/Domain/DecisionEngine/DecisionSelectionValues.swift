@@ -7,6 +7,8 @@ enum DecisionAvailability: Equatable, Sendable {
 struct DecisionCandidate: Equatable, Sendable {
     let movieID: Int
     let genres: Set<DecisionGenre>
+    /// The genres Movie Detail shows.
+    let mainGenres: Set<DecisionGenre>
     let themes: Set<MovieTheme>
     let releaseYear: Int?
     let voteAverage: Double?
@@ -16,6 +18,7 @@ struct DecisionCandidate: Equatable, Sendable {
     init?(
         movieID: Int,
         genres: Set<DecisionGenre>,
+        mainGenres: Set<DecisionGenre>? = nil,
         themes: Set<MovieTheme> = [],
         releaseYear: Int?,
         voteAverage: Double?,
@@ -28,6 +31,7 @@ struct DecisionCandidate: Equatable, Sendable {
 
         self.movieID = movieID
         self.genres = genres
+        self.mainGenres = mainGenres ?? genres
         self.themes = themes
         self.releaseYear = releaseYear
         self.voteAverage = voteAverage

@@ -1,15 +1,15 @@
 enum DecisionCandidateMapper {
     static func map(_ dto: DecisionCandidateItemDTO) -> DecisionCandidateSeed? {
-        DecisionCandidateSeed(
+        let genres = (dto.genreIds ?? [])
+            .filter { $0 > 0 }
+            .map { DecisionGenre(id: $0) }
+        return DecisionCandidateSeed(
             movieID: dto.id,
             localizedTitle: dto.title,
             posterPath: dto.posterPath,
             backdropPath: dto.backdropPath,
-            genres: Set(
-                (dto.genreIds ?? [])
-                    .filter { $0 > 0 }
-                    .map { DecisionGenre(id: $0) }
-            ),
+            genres: Set(genres),
+            mainGenres: Set(genres.prefix(DecisionGenre.mainCount)),
             releaseYear: releaseYear(from: dto.releaseDate),
             voteAverage: dto.voteAverage,
             voteCount: dto.voteCount

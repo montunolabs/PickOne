@@ -60,7 +60,8 @@ by genre.
 1. a liked movie with the same audience-defining genres, at least one common
    theme, a genre similarity of at least 0.3, and a total similarity of at least
    0.28. When the common theme is specific, the card names it;
-2. a specific theme found in two liked movies, or a liked genre;
+2. a specific theme found in two liked movies, or a liked genre among the first
+   three of the movie, which are the ones Movie Detail shows;
 3. good ratings.
 
 **Roles.** Safe takes the best match in the viewer's favourite genre. Stretch

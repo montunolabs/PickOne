@@ -28,6 +28,18 @@ struct DecisionCandidateRepositoryTests {
         #expect(candidate.voteCount == 1200)
     }
 
+    @Test("the first three genres are the ones shown in Movie Detail")
+    func mainGenres() async throws {
+        let client = CandidateClientStub(results: [item(id: 42, genreIds: [28, 35, 80, 9648])])
+        let candidate = try #require(
+            try await DefaultDecisionCandidateRepository(client: client)
+                .discoverPage(1, context: testContext()).first
+        )
+
+        #expect(candidate.genres.map(\.id).sorted() == [28, 35, 80, 9648])
+        #expect(candidate.mainGenres.map(\.id).sorted() == [28, 35, 80])
+    }
+
     @Test("malformed identity is omitted while missing optional metadata stays valid")
     func rejectsMalformedIdentity() async throws {
         let client = CandidateClientStub(results: [

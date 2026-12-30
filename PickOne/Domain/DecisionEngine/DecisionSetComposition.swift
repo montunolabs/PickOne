@@ -142,6 +142,9 @@ struct DecisionMemberRehydrator: Sendable {
             posterPath: recommendation.display.posterPath,
             backdropPath: recommendation.display.backdropPath,
             genres: Set(movie.genres.map { DecisionGenre(id: $0.id, name: $0.name) }),
+            mainGenres: Set(movie.genres.prefix(DecisionGenre.mainCount).map {
+                DecisionGenre(id: $0.id, name: $0.name)
+            }),
             releaseYear: movie.releaseYear,
             voteAverage: movie.rating,
             voteCount: movie.voteCount
@@ -162,6 +165,7 @@ struct DecisionMemberRehydrator: Sendable {
         guard let candidate = DecisionCandidate(
             movieID: movieID,
             genres: seed.genres,
+            mainGenres: seed.mainGenres,
             themes: Set(themeKeywords.map(\.theme)),
             releaseYear: seed.releaseYear,
             voteAverage: seed.voteAverage,

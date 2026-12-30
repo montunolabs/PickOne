@@ -378,6 +378,7 @@ struct AssembleDecisionEngineInput: Sendable {
         guard let candidate = DecisionCandidate(
             movieID: seed.movieID,
             genres: seed.genres,
+            mainGenres: seed.mainGenres,
             themes: Set(themeKeywords.map(\.theme)),
             releaseYear: seed.releaseYear,
             voteAverage: seed.voteAverage,
@@ -412,6 +413,7 @@ private extension DecisionCandidateSeed {
             posterPath: movie.posterPath,
             backdropPath: movie.backdropPath,
             genres: Set(movie.genres.map { DecisionGenre(id: $0.id) }),
+            mainGenres: Set(movie.genres.prefix(DecisionGenre.mainCount).map { DecisionGenre(id: $0.id) }),
             releaseYear: movie.releaseYear,
             voteAverage: movie.rating,
             voteCount: movie.voteCount

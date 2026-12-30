@@ -78,7 +78,7 @@ struct TasteReasoning: Sendable {
         if let theme {
             return PositiveAffinityEvidence(genres: [], era: nil, theme: theme)
         }
-        let genre = candidate.genres
+        let genre = candidate.mainGenres
             .compactMap { genre in strength(of: genre).map { (genre, $0) } }
             .max { ($0.1, $1.0.id) < ($1.1, $0.0.id) }?.0
         return genre.flatMap(readable).map {

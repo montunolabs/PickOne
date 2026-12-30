@@ -40,6 +40,7 @@ enum TasteTestFixtures {
     static func candidate(
         _ movieID: Int,
         _ genres: Set<DecisionGenre>,
+        mainGenres: Set<DecisionGenre>? = nil,
         themes: Set<MovieTheme> = [],
         rating: Double? = 8,
         votes: Int? = 20000,
@@ -48,6 +49,7 @@ enum TasteTestFixtures {
         try #require(DecisionCandidate(
             movieID: movieID,
             genres: genres,
+            mainGenres: mainGenres,
             themes: themes,
             releaseYear: 2025,
             voteAverage: rating,

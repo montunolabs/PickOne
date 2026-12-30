@@ -447,6 +447,8 @@ The viewer's taste follows these rules:
 - an audience-defining genre without any reaction is unknown, so it cannot be
   the Safe Choice.
 
+A card only names genres that Movie Detail also shows for that movie.
+
 Every genre named to the Viewer must use a human-readable label. TMDB genre IDs
 may support internal identity, comparison, and scoring, but they must never
 appear in recommendation copy. If a supported genre signal has no readable

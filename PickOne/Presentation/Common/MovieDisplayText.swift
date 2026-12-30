@@ -9,7 +9,7 @@ enum MovieDisplayText {
 
     /// TMDB lists the most relevant genres first; more than three would wrap.
     static func genres(_ names: [String]) -> String? {
-        names.isEmpty ? nil : names.prefix(3).joined(separator: " · ")
+        names.isEmpty ? nil : names.prefix(DecisionGenre.mainCount).joined(separator: " · ")
     }
 
     /// `nil` when nobody has rated the movie.

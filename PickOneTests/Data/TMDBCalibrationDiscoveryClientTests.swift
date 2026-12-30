@@ -25,7 +25,7 @@ struct TMDBCalibrationDiscoveryClientTests {
         #expect(query["with_original_language"] == nil)
     }
 
-    @Test("language slots follow the catalog locale")
+    @Test("language slots follow the country, with the codes TMDB uses")
     func languageSlotQueries() async throws {
         let local = CalibrationSlot(genre: nil, age: .upTo(20), language: .local)
         let international = CalibrationSlot(genre: nil, age: .upTo(20), language: .international)
@@ -35,6 +35,9 @@ struct TMDBCalibrationDiscoveryClientTests {
             try await query(for: international)["with_original_language"] == "ko|fr|ja|it|de|da|pt"
         )
         #expect(try await query(for: local)["with_genres"] == nil)
+        for (region, language) in [("US", "en"), ("NO", "no"), ("PH", "tl"), ("HK", "zh|cn"), ("BR", "pt")] {
+            #expect(try await query(for: local, region: region)["with_original_language"] == language)
+        }
     }
 
     @Test("one slot accepts superheroes and animation excludes no genre")
@@ -63,6 +66,40 @@ struct TMDBCalibrationDiscoveryClientTests {
         #expect(movies == [
             CalibrationCandidate(id: 1, title: "Origen", releaseYear: 2010, originalLanguage: "en"),
         ])
+    }
+
+    @Test("a country with few releases is completed with movies from anywhere")
+    func widensShortSlots() async throws {
+        transport.requestHandler = { request in
+            let query = request.url?.query() ?? ""
+            let ids = if query.contains("region=") {
+                1 ... 2
+            } else if query.contains("with_original_language") {
+                2 ... 3
+            } else {
+                3 ... 9
+            }
+            let movies = ids.map { id in
+                #"{"id":\#(id),"title":"T","original_language":"sw","poster_path":"/a.jpg","release_date":"2010-08-06"}"#
+            }
+            let url = try #require(request.url)
+            let response = try #require(HTTPURLResponse(
+                url: url, statusCode: 200, httpVersion: nil, headerFields: nil
+            ))
+            return (response, Data(#"{"page":1,"results":[\#(movies.joined(separator: ","))]}"#.utf8))
+        }
+
+        let movies = try await makeSUT().candidates(
+            for: CalibrationSlot(genre: nil, age: .upTo(20), language: .local),
+            region: "UG",
+            locale: "en-US",
+            date: Self.date
+        )
+
+        #expect(movies.map(\.id) == Array(1 ... 9), "local releases come first")
+        #expect(transport.capturedRequests.count == 3)
+        let last = transport.capturedRequests.last?.url?.query() ?? ""
+        #expect(!last.contains("release_type"))
     }
 
     @Test("the detail gives the English title, original year and franchise")
@@ -95,15 +132,20 @@ struct TMDBCalibrationDiscoveryClientTests {
         )
     }
 
-    private func query(for slot: CalibrationSlot) async throws -> [String: String] {
+    /// The first request for the slot; an empty answer is followed by wider ones.
+    private func query(
+        for slot: CalibrationSlot,
+        region: String = "ES"
+    ) async throws -> [String: String] {
+        let previous = transport.capturedRequests.count
         transport.setSuccessResponse(data: Data(#"{"page":1,"results":[]}"#.utf8))
         _ = try await makeSUT().candidates(
             for: slot,
-            region: "ES",
+            region: region,
             locale: "es-ES",
             date: Self.date
         )
-        let request = try #require(transport.capturedRequests.last)
+        let request = try #require(transport.capturedRequests.dropFirst(previous).first)
         let url = try #require(request.url)
         #expect(url.path == "/3/discover/movie")
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []

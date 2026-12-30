@@ -14,7 +14,8 @@ struct TMDBDecisionCandidateClientTests {
                 baseURL: "https://api.themoviedb.org/3",
                 session: transport.createMockSession()
             ),
-            apiKey: "test-token"
+            apiKey: "test-token",
+            contentLocale: .spanish
         )
         let context = try #require(DecisionCandidateContext(
             region: .spain,
@@ -48,7 +49,7 @@ struct TMDBDecisionCandidateClientTests {
         #expect(values["primary_release_date.gte"] == nil)
     }
 
-    @Test("A release cutoff limits the primary release date")
+    @Test("A release cutoff, country, and language reach the request")
     func requestsReleaseCutoff() async throws {
         transport.setSuccessResponse(data: responseData)
         let sut = TMDBDecisionCandidateClient(
@@ -56,10 +57,11 @@ struct TMDBDecisionCandidateClientTests {
                 baseURL: "https://api.themoviedb.org/3",
                 session: transport.createMockSession()
             ),
-            apiKey: "test-token"
+            apiKey: "test-token",
+            contentLocale: .english
         )
         let context = try #require(DecisionCandidateContext(
-            region: .spain,
+            region: ViewingRegion(code: "MX"),
             selectedProviderIDs: [8],
             releaseCutoff: ReleaseCutoff(year: 2024, month: 2, day: 6)
         ))
@@ -69,6 +71,8 @@ struct TMDBDecisionCandidateClientTests {
         let requestURL = try #require(transport.capturedRequests.first?.url)
         let query = URLComponents(url: requestURL, resolvingAgainstBaseURL: false)?.queryItems
         #expect(query?.first { $0.name == "primary_release_date.gte" }?.value == "2024-02-06")
+        #expect(query?.first { $0.name == "watch_region" }?.value == "MX")
+        #expect(query?.first { $0.name == "language" }?.value == "en-US")
     }
 
     private var responseData: Data {

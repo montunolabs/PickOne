@@ -79,7 +79,7 @@ struct RecallDecisionCandidatesTests {
     func rejectsInvalidContext() {
         #expect(DecisionCandidateContext(region: .spain, selectedProviderIDs: []) == nil)
         #expect(DecisionCandidateContext(
-            region: ViewingRegion(code: "US"),
+            region: ViewingRegion(code: "XX"),
             selectedProviderIDs: [8]
         ) == nil)
         #expect(DecisionCandidateContext(region: .spain, selectedProviderIDs: [-1]) == nil)

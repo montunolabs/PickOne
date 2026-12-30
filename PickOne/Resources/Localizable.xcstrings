@@ -86,23 +86,6 @@
         }
       }
     },
-    "A small set of movies included with your services in Spain." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A small set of movies included with your services in Spain."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una pequeña selección de películas incluidas en tus servicios en España."
-          }
-        }
-      }
-    },
     "A tense sci-fi movie with emotional depth" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -562,6 +545,23 @@
         }
       }
     },
+    "Change" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar"
+          }
+        }
+      }
+    },
     "Check your connection and try again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -596,19 +596,19 @@
         }
       }
     },
-    "Choose the services you already pay for in %@. We only recommend what you can watch without paying extra." : {
+    "Choose your country and the services you already pay for. We only recommend what you can watch without paying extra." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose the services you already pay for in %@. We only recommend what you can watch without paying extra."
+            "value" : "Choose your country and the services you already pay for. We only recommend what you can watch without paying extra."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige los servicios que ya pagas en %@. Solo te recomendaremos lo que puedas ver sin pagar más."
+            "value" : "Elige tu país y los servicios que ya pagas. Solo recomendamos lo que puedes ver sin pagar más."
           }
         }
       }
@@ -913,6 +913,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo actualizar Mi lista"
+          }
+        }
+      }
+    },
+    "Country" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Country"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "País"
+          }
+        }
+      }
+    },
+    "Country and services" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Country and services"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "País y servicios"
           }
         }
       }
@@ -1303,6 +1337,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muestras de tiempo de la elección final"
+          }
+        }
+      }
+    },
+    "Find a country" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find a country"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar país"
           }
         }
       }
@@ -3987,6 +4038,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus gustos"
+          }
+        }
+      }
+    },
+    "That country isn't available yet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That country isn't available yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese país todavía no está disponible."
           }
         }
       }

@@ -75,12 +75,31 @@ struct ViewerProfileViewModelTests {
         #expect(sut.currentMovie?.id == resolution.snapshot.movies[0].id)
     }
 
+    @Test("another country prepares its own movies with a new deadline")
+    func changingCountryPreparesItsCatalog() async {
+        let resolver = CalibrationCatalogResolverSpy()
+        let sut = makeSUT(manage: ViewerProfileManageSpy(loadStates: [.absent]), resolver: resolver)
+
+        await sut.load()
+        await waitUntil { await resolver.prefetchedRegions == ["ES"] }
+        await sut.toggleFirstOnboardingService(.netflix)
+        await sut.selectFirstOnboardingRegion(ViewingRegion(code: "MX"))
+        #expect(sut.firstDraft?.selectedServices.isEmpty == true)
+        await waitUntil { await resolver.prefetchedRegions == ["ES", "MX"] }
+        await sut.toggleFirstOnboardingService(.netflix)
+        await sut.continueFromServices()
+
+        #expect(await resolver.resolvedRegions == ["MX"])
+        #expect(sut.firstDraft?.region.code == "MX")
+    }
+
     @Test("resumed calibration keeps its frozen catalog without resolving a newer one")
     func resumedCalibrationKeepsFrozenCatalog() async {
         let frozenSnapshot = CalibrationCatalogTestFixtures.snapshot(version: 2)
         let frozenDraft = FirstOnboardingDraft(
             catalog: frozenSnapshot.catalog,
             step: .calibration,
+            region: .spain,
             selectedServices: [.netflix],
             reactions: [:],
             currentCatalogPosition: 0,
@@ -107,6 +126,7 @@ struct ViewerProfileViewModelTests {
         let draft = FirstOnboardingDraft(
             catalog: frozenSnapshot.catalog,
             step: .services,
+            region: .spain,
             selectedServices: [.netflix],
             reactions: [:],
             currentCatalogPosition: 0,

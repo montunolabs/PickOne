@@ -242,17 +242,45 @@ actor DefaultCalibrationCatalogRepository: CalibrationCatalogRepository {
         do {
             bundledDocument = try decoder.decode(
                 bundled.load(),
-                expectedRegion: key.region,
-                expectedLocale: key.locale
+                expectedRegion: ViewingRegion.spain.code,
+                expectedLocale: MovieContentLocale.spanish.rawValue
             )
         } catch {
             throw CalibrationCatalogResolutionError.invalidBundledCatalog
         }
         return CalibrationCatalogResolution(
-            snapshot: bundledDocument.snapshot,
+            snapshot: bundledDocument.snapshot.titled(for: key.locale),
             source: .bundled,
             remoteFailure: remoteFailure,
             cacheWriteFailed: false
+        )
+    }
+}
+
+private extension CalibrationCatalogSnapshot {
+    /// The bundled movies are known everywhere, so they serve every region. Only
+    /// their titles depend on the language.
+    func titled(for locale: String) -> CalibrationCatalogSnapshot {
+        guard locale != reference.locale else { return self }
+        return CalibrationCatalogSnapshot(
+            reference: CalibrationCatalogReference(
+                schemaVersion: reference.schemaVersion,
+                catalogID: reference.catalogID,
+                version: reference.version,
+                region: reference.region,
+                locale: locale
+            ),
+            movies: movies.map { movie in
+                CalibrationMovie(
+                    id: movie.id,
+                    titleKnownInSpain: movie.originalOrEnglishTitle,
+                    originalOrEnglishTitle: movie.originalOrEnglishTitle,
+                    year: movie.year,
+                    originalLanguage: movie.originalLanguage,
+                    block: movie.block
+                )
+            },
+            updatedAt: updatedAt
         )
     }
 }

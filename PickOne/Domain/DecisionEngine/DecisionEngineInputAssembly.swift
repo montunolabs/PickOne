@@ -72,12 +72,14 @@ struct AssembleDecisionEngineInput: Sendable {
     private let movieRepository: any MovieRepository
     private let availabilityRepository: any AvailabilityRepository
     private let availabilityEvaluator: DecisionAvailabilityEvaluator
+    private let contentLocale: MovieContentLocale
 
     init(
         candidateRepository: any DecisionCandidateRepository,
         movieRepository: any MovieRepository,
         availabilityRepository: any AvailabilityRepository,
-        availabilityEvaluator: DecisionAvailabilityEvaluator = DecisionAvailabilityEvaluator()
+        availabilityEvaluator: DecisionAvailabilityEvaluator = DecisionAvailabilityEvaluator(),
+        contentLocale: MovieContentLocale = MovieContentLocale(effectiveLocale: .current)
     ) {
         recallCandidates = RecallDecisionCandidates(repository: candidateRepository)
         tasteProfileHydrator = HydrateDecisionTasteProfile(
@@ -86,6 +88,7 @@ struct AssembleDecisionEngineInput: Sendable {
         self.movieRepository = movieRepository
         self.availabilityRepository = availabilityRepository
         self.availabilityEvaluator = availabilityEvaluator
+        self.contentLocale = contentLocale
     }
 
     func execute(
@@ -281,10 +284,10 @@ struct AssembleDecisionEngineInput: Sendable {
         }
         let movie: Movie
         do {
-            // Discover seeds carry Spanish display metadata; match them.
+            // Discover seeds use the app language; match them.
             movie = try await movieRepository.getMovieDetail(
                 id: movieID,
-                contentLocale: .spanish,
+                contentLocale: contentLocale,
                 policy: .returnCacheElseLoad
             ).value
         } catch is CancellationError {

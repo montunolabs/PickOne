@@ -25,7 +25,7 @@ struct UnavailableCatalogRemoteSource: CalibrationCatalogRemoteSource {
 struct TMDBCalibrationCatalogSource: CalibrationCatalogRemoteSource {
     static let catalogID = "tmdb-calibration"
     /// Raise it when the slots or selection rules change.
-    static let rulesVersion = 1
+    static let rulesVersion = 2
     /// A new pick can reveal another shared franchise. Four rounds covered
     /// every case in a 1,000-run simulation with live data.
     private static let maximumFranchiseRounds = 6

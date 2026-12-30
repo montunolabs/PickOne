@@ -27,8 +27,13 @@ manually maintained file.
 - A movie or franchise appears once. Only the first slot accepts superheroes.
   Animation has its own slot and is excluded from the others.
 - Movies with a reaction are not asked again unless a slot has nothing else.
-- Language slots follow the catalog locale: its own language, and languages
-  other than it and English.
+- The local-language slots use the region's main language, according to the
+  system's language data. The international slots use languages other than
+  it and English.
+- A slot with fewer than six movies released in the region is completed with
+  movies released anywhere and then, for the local language, in any language.
+  On 2026-12-29, 37 of the 137 supported countries needed it in some slot.
+- Titles use the app language, English or Spanish.
 - The result uses the existing document schema with the ID `tmdb-calibration`.
   Its version identifies the rules, so it rises when they change.
 - Order of sources: TMDB within two seconds, the last built catalog, the bundled
@@ -42,6 +47,6 @@ manually maintained file.
   only the detail names the franchise and the English title.
 - A fallback catalog can repeat movies the viewer has already rated.
 - TMDB votes are worldwide. The region only removes movies not released there.
-- Opening another country needs its region and locale accepted by the catalog
-  validation and by the stored profile, which still require `ES` and `es-ES`.
+- The bundled catalog serves every country. In English it shows the English
+  titles it already contains.
 - UI tests use the bundled catalog.

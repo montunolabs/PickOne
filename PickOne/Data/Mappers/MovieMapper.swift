@@ -22,7 +22,8 @@ enum MovieMapper {
             originalTitle: originalTitle.isEmpty ? localizedTitle : originalTitle,
             overview: dto.overview ?? "",
             releaseDate: date(from: dto.releaseDate),
-            runtime: dto.runtime,
+            // TMDB sends 0 for a new movie whose runtime is not known yet.
+            runtime: dto.runtime.flatMap { $0 > 0 ? $0 : nil },
             rating: dto.voteAverage ?? 0,
             voteCount: dto.voteCount ?? 0,
             posterPath: dto.posterPath,

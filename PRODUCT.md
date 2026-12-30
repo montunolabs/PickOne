@@ -237,15 +237,18 @@ needed to improve the first recommendation set.
 
 #### Region
 
-- use Spain (`ES`) as the only supported region in v1.0
-- display Spain to the user without exposing a country selector
-- persist the region explicitly so later product versions can support region
-  selection without redefining availability
+- propose the country of the iPhone's region settings, or Spain when PickOne
+  does not support it
+- show the country above the services and let the user change it, there and
+  later in Settings
+- support every country for which TMDB lists services
+- clear the chosen services when the country changes during onboarding, because
+  a service belongs to one country
+- when it changes in Settings, keep the chosen services that also exist in the
+  new country and require at least one; ratings, Watchlist, and history stay
 
-The region represents where the user intends to watch, not nationality or
-language. Region editing is deferred until PickOne supports another market.
-Services and calibration movies are already loaded per region. Opening another
-market also needs its content language.
+The country represents where the user intends to watch, not nationality or
+language. The app language stays English or Spanish in every country.
 
 #### Streaming subscriptions
 
@@ -327,8 +330,10 @@ that fit:
 - five positions ask for movies from the last two years;
 - a movie or franchise appears once, and at most one position accepts
   superheroes;
-- the first eight positions include one movie in the local language and one in a
-  language other than it and English;
+- the first eight positions include one movie in the country's main language and
+  one in a language other than it and English;
+- where TMDB knows too few releases for a position, it is completed with movies
+  released elsewhere;
 - movies the viewer has already rated are not asked again while a position has
   other options.
 
@@ -339,7 +344,7 @@ fallback catalog can repeat rated movies. Once a flow starts, its exact catalog
 snapshot is frozen through completion and relaunch; a late or newer catalog can
 affect only a later onboarding or recalibration flow.
 
-Calibration cards use the title known in Spain as the primary title and an
+Calibration cards use the title in the app language as the primary title and an
 original or English title with the release year as secondary recognition
 context. The bundled catalog preserves both title forms and year as fallback
 metadata when localized TMDB hydration is unavailable.
@@ -479,6 +484,9 @@ The set changes when:
 - feedback makes a replacement appropriate
 - the active profile, region, services, or viewing context changes
 - an accepted freshness policy expires the set
+
+While Home replaces the whole set, each card says that it is finding more, so
+movies chosen for the previous country or services never look current.
 
 Provide a visible action such as `Give me three more`. It stays in the Home
 header as `Three more` / `Otras tres`, reachable without scrolling. Pull to refresh may exist
@@ -928,8 +936,8 @@ As of the last review:
 - Natural-language Ask is a later enhancement using the same decision rules.
 - Shared viewing is an important future direction, but separate or combined
   household profiles are outside the first individual version.
-- The first pilot market is Spain (`ES`).
-- The pilot stores `ES` explicitly but does not expose a country selector.
+- The first pilot market is Spain (`ES`). v1.0 opens every country for which
+  TMDB lists services; the viewer can change the proposed country.
 - Selectable services are the subscription services TMDB lists for the
   viewer's region, filtered by PickOne (ADR-017). Netflix `8`, Amazon Prime
   Video `119`, Disney Plus `337`, and HBO Max `1899` remain bundled for Spain.
@@ -938,8 +946,8 @@ As of the last review:
 - Onboarding asks for services, not plan variants. The known pilot
   entitlements are mapped internally; plan selection remains deferred until it
   materially and reliably changes availability.
-- Onboarding shows Spain inside service selection rather than as a separate
-  non-interactive screen, requires at least one service, and preselects none.
+- Onboarding shows the country inside service selection rather than as a
+  separate screen, requires at least one service, and preselects none.
 - Onboarding progress is resumable. Successful completion atomically commits
   profile lifecycle and informative Movie reactions while preserving Search
   History and every unrelated Watchlist intent. When completion upserts a
@@ -956,7 +964,7 @@ As of the last review:
   application.
 - Informative-signal count is calculated in Domain from the four informative
   reactions and is not persisted independently.
-- Calibration uses Spain-localized titles with bundled localized, original or
+- Calibration uses titles in the app language with bundled localized, original or
   English, and year fallbacks to reduce false `Don't know it` responses.
 - A movie with no title in the app language keeps its original one when it uses
   the Latin alphabet; otherwise PickOne shows the English title.

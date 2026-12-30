@@ -9,17 +9,28 @@ struct StreamingServicesViewModelTests {
         let useCase = CatalogUseCaseStub()
         let sut = StreamingServicesViewModel(getCatalog: useCase)
 
-        await sut.load()
+        await sut.load(region: .spain)
         #expect(sut.state == .failed)
 
         let catalog = try #require(StreamingServiceCatalog.bundled(for: .spain))
         await useCase.respond(with: catalog)
-        await sut.load()
+        await sut.load(region: .spain)
         #expect(sut.state == .loaded(catalog))
 
         await useCase.respond(with: nil)
-        await sut.load()
+        await sut.load(region: .spain)
         #expect(sut.state == .loaded(catalog))
+
+        await sut.load(region: ViewingRegion(code: "MX"))
+        #expect(sut.state == .failed, "another country's services must not stay on screen")
+    }
+
+    @Test("countries are found by name without accents")
+    func countrySearch() {
+        let all = ViewingRegion.matches("")
+        #expect(all.count == ViewingRegion.supported.count)
+        #expect(ViewingRegion.matches(" \(ViewingRegion.spain.localizedName) ").contains(.spain))
+        #expect(ViewingRegion.matches("no such country").isEmpty)
     }
 
     @Test("search ignores case and accents and finds both names of a service")
@@ -45,7 +56,7 @@ private actor CatalogUseCaseStub: GetStreamingServiceCatalogUseCase {
         self.catalog = catalog
     }
 
-    func execute() async throws -> StreamingServiceCatalog {
+    func execute(region _: ViewingRegion) async throws -> StreamingServiceCatalog {
         guard let catalog else { throw StreamingServiceCatalogError.unavailable }
         return catalog
     }

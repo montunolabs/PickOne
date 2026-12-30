@@ -180,6 +180,24 @@ struct DefaultCalibrationCatalogRepositoryTests {
         }
     }
 
+    @Test("the bundled movies serve every country, with titles in the app language")
+    func bundledServesEveryCountry() async throws {
+        let sut = try makeSUT(remote: FixedCalibrationCatalogRemoteSource(result: .failure(.unavailable)))
+        func movies(_ region: String, _ locale: String) async throws -> [CalibrationMovie] {
+            let resolution = try await sut.resolve(
+                region: region, locale: locale, deadline: Date().addingTimeInterval(30)
+            )
+            #expect(resolution.source == .bundled)
+            #expect(resolution.snapshot.reference.locale == locale)
+            return resolution.snapshot.movies
+        }
+
+        #expect(try await movies("MX", "es-ES") == CalibrationCatalog.spainHouseholdV1.movies)
+        let english = try await movies("US", "en-US")
+        #expect(english.map(\.id) == CalibrationCatalog.spainHouseholdV1.movies.map(\.id))
+        #expect(english.allSatisfy { $0.titleKnownInSpain == $0.originalOrEnglishTitle })
+    }
+
     @Test("Caches store round trips one exact entry per region and locale")
     func cacheStoreRoundTrip() throws {
         let root = FileManager.default.temporaryDirectory.appending(

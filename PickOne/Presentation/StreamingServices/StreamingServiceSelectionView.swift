@@ -5,45 +5,54 @@ import SwiftUI
 struct StreamingServiceSelectionView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let model: StreamingServicesViewModel
+    let region: ViewingRegion
     let selectedServices: [StreamingService]
     let isSaving: Bool
     let imagePipeline: ImagePipeline
+    let selectRegion: (ViewingRegion) -> Void
     let toggle: (StreamingService) -> Void
     let continueAction: () -> Void
 
     var body: some View {
-        StreamingServicesContent(model: model) { catalog in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    header(region: catalog.region)
-                    LazyVGrid(columns: columns, spacing: 12) {
-                        ForEach(highlighted(in: catalog), id: \.providerID) { service in
-                            card(service)
-                        }
-                    }
-                    if !catalog.others.isEmpty {
-                        allServicesLink(catalog)
-                    }
-                    if dynamicTypeSize.isAccessibilitySize {
-                        continueButton
-                    }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                header
+                regionLink
+                StreamingServicesContent(model: model, region: region) { catalog in
+                    services(catalog)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
-            }
-            .safeAreaInset(edge: .bottom) {
-                // At the largest text sizes a fixed button would cover the
-                // services, so it scrolls with them instead.
-                if !dynamicTypeSize.isAccessibilitySize {
+                if dynamicTypeSize.isAccessibilitySize {
                     continueButton
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 12)
-                        .background(Color(.systemGroupedBackground))
                 }
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+        }
+        .safeAreaInset(edge: .bottom) {
+            // At the largest text sizes a fixed button would cover the
+            // services, so it scrolls with them instead.
+            if !dynamicTypeSize.isAccessibilitySize {
+                continueButton
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .background(Color(.systemGroupedBackground))
             }
         }
         .background(Color(.systemGroupedBackground))
         .toolbarBackground(.hidden, for: .navigationBar)
+    }
+
+    private func services(_ catalog: StreamingServiceCatalog) -> some View {
+        VStack(spacing: 16) {
+            LazyVGrid(columns: columns, spacing: 12) {
+                ForEach(highlighted(in: catalog), id: \.providerID) { service in
+                    card(service)
+                }
+            }
+            if !catalog.others.isEmpty {
+                allServicesLink(catalog)
+            }
+        }
     }
 
     private var columns: [GridItem] {
@@ -60,17 +69,42 @@ struct StreamingServiceSelectionView: View {
         return catalog.featured + selectedServices.filter { !featured.contains($0.providerID) }
     }
 
-    private func header(region: ViewingRegion) -> some View {
+    private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Where do you watch movies?")
                 .font(.system(.title, design: .serif, weight: .semibold))
                 .accessibilityAddTraits(.isHeader)
             Text("""
-            Choose the services you already pay for in \(region.localizedName). \
+            Choose your country and the services you already pay for. \
             We only recommend what you can watch without paying extra.
             """)
             .foregroundStyle(.secondary)
         }
+    }
+
+    /// Shown even when the services cannot be loaded, so a wrong country can
+    /// always be corrected.
+    private var regionLink: some View {
+        NavigationLink {
+            ViewingRegionListView(selection: region, select: selectRegion)
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "globe").foregroundStyle(.tint)
+                Text(verbatim: region.localizedName).foregroundStyle(Color.primary)
+                Spacer()
+                if dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                } else {
+                    Text("Change").foregroundStyle(.tint)
+                }
+            }
+            .linkCard()
+        }
+        .buttonStyle(.plain)
+        .disabled(isSaving)
+        .accessibilityLabel("Country")
+        .accessibilityValue(Text(verbatim: region.localizedName))
+        .accessibilityIdentifier("viewing-region")
     }
 
     private func card(_ service: StreamingService) -> some View {
@@ -120,11 +154,7 @@ struct StreamingServiceSelectionView: View {
                 Spacer()
                 Image(systemName: "chevron.right").foregroundStyle(.secondary)
             }
-            .font(.callout.weight(.semibold))
-            .padding(.horizontal, 16)
-            .frame(minHeight: 52)
-            .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
-            .contentShape(.rect(cornerRadius: 24))
+            .linkCard()
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("all-streaming-services")
@@ -144,6 +174,16 @@ struct StreamingServiceSelectionView: View {
 
     private func isSelected(_ service: StreamingService) -> Bool {
         selectedServices.contains { $0.providerID == service.providerID }
+    }
+}
+
+private extension View {
+    func linkCard() -> some View {
+        font(.callout.weight(.semibold))
+            .padding(.horizontal, 16)
+            .frame(minHeight: 52)
+            .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
+            .contentShape(.rect(cornerRadius: 24))
     }
 }
 

@@ -351,7 +351,8 @@ private extension AppContainer {
             calibrationMovieMetadata: DefaultCalibrationMetadataRepository(
                 client: TMDBCalibrationMovieMetadataClient(
                     httpClient: httpClient,
-                    apiKey: AppConfiguration.tmdbAPIKey
+                    apiKey: AppConfiguration.tmdbAPIKey,
+                    contentLocale: MovieContentLocale(effectiveLocale: .current)
                 )
             ),
             availability: DefaultAvailabilityRepository(
@@ -376,7 +377,8 @@ private extension AppContainer {
             decisionCandidate: DefaultDecisionCandidateRepository(
                 client: TMDBDecisionCandidateClient(
                     httpClient: httpClient,
-                    apiKey: AppConfiguration.tmdbAPIKey
+                    apiKey: AppConfiguration.tmdbAPIKey,
+                    contentLocale: MovieContentLocale(effectiveLocale: .current)
                 )
             ),
             decisionSet: DefaultDecisionSetRepository(
@@ -511,7 +513,8 @@ private extension AppContainer {
             ),
             manageViewerProfile: ManageViewerProfile(
                 repository: repositories.viewerProfile,
-                catalog: .spainHouseholdV1
+                catalog: .spainHouseholdV1,
+                suggestedRegion: AppConfiguration.isUITesting ? .spain : .suggested(for: .current)
             ),
             getCalibrationMovieMetadata: GetCalibrationMovieMetadata(
                 repository: repositories.calibrationMovieMetadata

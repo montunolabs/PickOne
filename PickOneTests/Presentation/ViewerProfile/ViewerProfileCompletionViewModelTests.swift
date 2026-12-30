@@ -199,7 +199,8 @@ struct ViewerProfileCompletionViewModelTests {
         let sut = ViewerProfileViewModel(
             manageProfile: ManageViewerProfile(
                 repository: repository,
-                catalog: ViewerProfileTestFixtures.catalog
+                catalog: ViewerProfileTestFixtures.catalog,
+                suggestedRegion: .spain
             ),
             getMovieMetadata: CompletionMetadataStub(),
             resolveCalibrationCatalog: ImmediateCalibrationCatalogResolver()
@@ -419,8 +420,16 @@ private actor CompletionManageSpy: ManageViewerProfileUseCase {
         throw CompletionTestError.unexpectedCall
     }
 
+    func selectRegion(
+        _: ViewingRegion,
+        in _: FirstOnboardingDraft
+    ) async throws -> FirstOnboardingDraft {
+        throw CompletionTestError.unexpectedCall
+    }
+
     func updateServices(
-        _: [StreamingService]
+        _: [StreamingService],
+        region _: ViewingRegion
     ) async throws -> ViewerProfile {
         throw CompletionTestError.unexpectedCall
     }

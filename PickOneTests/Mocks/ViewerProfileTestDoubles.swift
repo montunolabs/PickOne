@@ -89,9 +89,17 @@ struct ImmediateCalibrationCatalogResolver: ResolveCalibrationCatalogUseCase {
 actor CalibrationCatalogResolverSpy: ResolveCalibrationCatalogUseCase {
     private let resolution: CalibrationCatalogResolution
     private var executeFailures: Int
-    private(set) var prefetchCallCount = 0
-    private(set) var resolveCallCount = 0
+    private(set) var prefetchedRegions: [String] = []
+    private(set) var resolvedRegions: [String] = []
     private(set) var requestedDeadlines: [Date] = []
+
+    var prefetchCallCount: Int {
+        prefetchedRegions.count
+    }
+
+    var resolveCallCount: Int {
+        resolvedRegions.count
+    }
 
     init(
         resolution: CalibrationCatalogResolution = CalibrationCatalogTestFixtures.resolution(
@@ -103,16 +111,16 @@ actor CalibrationCatalogResolverSpy: ResolveCalibrationCatalogUseCase {
         self.executeFailures = executeFailures
     }
 
-    func prefetch(region _: String, locale _: String) {
-        prefetchCallCount += 1
+    func prefetch(region: String, locale _: String) {
+        prefetchedRegions.append(region)
     }
 
     func execute(
-        region _: String,
+        region: String,
         locale _: String,
         deadline: Date
     ) throws -> CalibrationCatalogResolution {
-        resolveCallCount += 1
+        resolvedRegions.append(region)
         requestedDeadlines.append(deadline)
         if executeFailures > 0 {
             executeFailures -= 1

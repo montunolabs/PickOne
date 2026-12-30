@@ -1,9 +1,9 @@
 protocol GetStreamingServiceCatalogUseCase: Sendable {
-    func execute() async throws -> StreamingServiceCatalog
+    func execute(region: ViewingRegion) async throws -> StreamingServiceCatalog
 }
 
-/// Loads the services of the viewer's own region. The region comes from the
-/// saved profile, so a future account only has to change that profile.
+/// Loads the services of a region. In the viewer's own region, the ones they
+/// already selected stay in the list.
 struct GetStreamingServiceCatalog: GetStreamingServiceCatalogUseCase {
     private let catalogRepository: any StreamingServiceCatalogRepository
     private let profileRepository: any ViewerProfileRepository
@@ -16,16 +16,15 @@ struct GetStreamingServiceCatalog: GetStreamingServiceCatalogUseCase {
         self.profileRepository = profileRepository
     }
 
-    func execute() async throws -> StreamingServiceCatalog {
-        switch await profileRepository.loadState() {
-            case let .completed(profile, _):
-                try await catalogRepository.catalog(for: profile.region)
-                    .keeping(profile.selectedServices)
-            case let .firstOnboarding(draft):
-                try await catalogRepository.catalog(for: .launchDefault)
-                    .keeping(draft.selectedServices)
-            case .absent, .recovery:
-                try await catalogRepository.catalog(for: .launchDefault)
+    func execute(region: ViewingRegion) async throws -> StreamingServiceCatalog {
+        let catalog = try await catalogRepository.catalog(for: region)
+        return switch await profileRepository.loadState() {
+            case let .completed(profile, _) where profile.region == region:
+                catalog.keeping(profile.selectedServices)
+            case let .firstOnboarding(draft) where draft.region == region:
+                catalog.keeping(draft.selectedServices)
+            case .absent, .firstOnboarding, .completed, .recovery:
+                catalog
         }
     }
 }

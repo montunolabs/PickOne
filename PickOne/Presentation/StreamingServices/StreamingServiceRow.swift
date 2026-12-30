@@ -97,10 +97,36 @@ struct StreamingServiceRows: View {
     }
 }
 
+/// Takes the place of the services, below the country, when they cannot be loaded.
+@MainActor
+struct StreamingServicesFailureView: View {
+    let retry: () -> Void
+
+    var body: some View {
+        VStack(spacing: 14) {
+            VStack(spacing: 6) {
+                Text("Couldn't load services")
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Text("Check your connection and try again.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .multilineTextAlignment(.center)
+            Button(action: retry) {
+                Text("Try again").font(.headline).frame(maxWidth: .infinity)
+            }
+            .primaryAction()
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
 /// Shows the services once they are known, with a way out when they are not.
 @MainActor
 struct StreamingServicesContent<Content: View>: View {
     let model: StreamingServicesViewModel
+    let region: ViewingRegion
     @ViewBuilder let content: (StreamingServiceCatalog) -> Content
 
     var body: some View {
@@ -108,18 +134,15 @@ struct StreamingServicesContent<Content: View>: View {
             switch model.state {
                 case .loading:
                     ProgressView("Loading services…")
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .frame(maxWidth: .infinity, minHeight: 240)
                 case .failed:
-                    EmptyStateView(
-                        title: String(localized: "Couldn't load services"),
-                        message: String(localized: "Check your connection and try again."),
-                        actionTitle: "Try again",
-                        action: { Task { await model.load() } }
-                    )
+                    StreamingServicesFailureView { Task { await model.load(region: region) } }
+                        .padding(16)
+                        .cardBackground()
                 case let .loaded(catalog):
                     content(catalog)
             }
         }
-        .task { await model.load() }
+        .task(id: region) { await model.load(region: region) }
     }
 }

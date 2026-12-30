@@ -21,6 +21,7 @@ struct CalibrationCatalogIntegrationTests {
         draft = FirstOnboardingDraft(
             catalog: draft.catalog,
             step: .services,
+            region: .spain,
             selectedServices: [.netflix],
             reactions: [:],
             currentCatalogPosition: 0,

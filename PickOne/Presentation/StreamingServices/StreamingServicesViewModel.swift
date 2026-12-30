@@ -17,16 +17,23 @@ final class StreamingServicesViewModel {
         self.getCatalog = getCatalog
     }
 
-    /// Keeps the current list on screen while it is refreshed.
-    func load() async {
-        if state == .failed {
+    private var shownRegion: ViewingRegion? {
+        guard case let .loaded(catalog) = state else { return nil }
+        return catalog.region
+    }
+
+    /// Keeps the current list on screen while it is refreshed, unless it belongs
+    /// to another region.
+    func load(region: ViewingRegion) async {
+        if shownRegion != region {
             state = .loading
         }
         do {
-            state = try await .loaded(getCatalog.execute())
-        } catch is CancellationError {
-            return
+            let catalog = try await getCatalog.execute(region: region)
+            guard !Task.isCancelled else { return }
+            state = .loaded(catalog)
         } catch {
+            guard !Task.isCancelled else { return }
             guard case .loaded = state else {
                 state = .failed
                 return
@@ -48,6 +55,14 @@ final class StreamingServicesViewModel {
 }
 
 extension ViewingRegion {
+    /// Every supported country whose name contains the query, by name.
+    static func matches(_ query: String) -> [ViewingRegion] {
+        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        return supported
+            .filter { query.isEmpty || $0.localizedName.localizedStandardContains(query) }
+            .sorted { $0.localizedName.localizedStandardCompare($1.localizedName) == .orderedAscending }
+    }
+
     /// The country's name in the app's language.
     var localizedName: String {
         Locale.current.localizedString(forRegionCode: code) ?? code

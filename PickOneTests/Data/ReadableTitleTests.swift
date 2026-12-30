@@ -28,8 +28,10 @@ struct ReadableTitleTests {
         )
         let context = try #require(DecisionCandidateContext(region: .spain, selectedProviderIDs: [8]))
 
-        let response = try await TMDBDecisionCandidateClient(httpClient: httpClient, apiKey: "test")
-            .discoverPage(1, context: context)
+        let response = try await TMDBDecisionCandidateClient(
+            httpClient: httpClient, apiKey: "test", contentLocale: .spanish
+        )
+        .discoverPage(1, context: context)
 
         #expect(response.results.map(\.title) == ["The Paradise", "Origen"])
         #expect(languages == ["es-ES", "en-US"])
@@ -80,7 +82,9 @@ struct ReadableTitleTests {
         respond(spanish: json, english: json)
 
         let metadata = try await DefaultCalibrationMetadataRepository(
-            client: TMDBCalibrationMovieMetadataClient(httpClient: httpClient, apiKey: "test")
+            client: TMDBCalibrationMovieMetadataClient(
+                httpClient: httpClient, apiKey: "test", contentLocale: .spanish
+            )
         ).getMetadata(movieID: 496_243)
 
         #expect(metadata.title == "Parásitos")

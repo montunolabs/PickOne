@@ -1,3 +1,4 @@
+import Foundation
 @testable import PickOne
 import Testing
 
@@ -44,16 +45,16 @@ struct StreamingServiceCatalogTests {
         #expect(catalog.featured.dropFirst().first == .hboMax)
     }
 
-    @Test("a country without its own order follows the source's priority")
+    @Test("a country without its own order shows worldwide services, then the source's priority")
     func otherCountryOrder() throws {
         let catalog = try #require(StreamingServiceCatalogPolicy.catalog(
-            from: (1 ... 10).map { listing(1000 + $0, "Service \($0)", 11 - $0) },
-            region: ViewingRegion(code: "us")
+            from: (1 ... 9).map { listing(1000 + $0, "Service \($0)", 11 - $0) } + [listing(1899, "HBO Max", 40)],
+            region: ViewingRegion(code: "mx")
         ))
 
-        #expect(catalog.region.code == "US")
+        #expect(catalog.region.code == "MX")
         #expect(catalog.featured.count == 8)
-        #expect(catalog.featured.first?.providerID == 1010)
+        #expect(catalog.featured.prefix(2).map(\.providerID) == [1899, 1009])
         #expect(Set(catalog.others.map(\.providerID)) == [1001, 1002])
     }
 
@@ -81,10 +82,43 @@ struct StreamingServiceCatalogTests {
         #expect(filmin.name == "Filmin")
         #expect(DecisionCandidateContext(region: .spain, selectedProviderIDs: [63]) != nil)
         #expect(DecisionCandidateContext(region: .spain, selectedProviderIDs: [0]) == nil)
-        #expect(DecisionCandidateContext(region: ViewingRegion(code: "US"), selectedProviderIDs: [8]) == nil)
+        #expect(DecisionCandidateContext(region: ViewingRegion(code: "US"), selectedProviderIDs: [9]) != nil)
+        #expect(DecisionCandidateContext(region: ViewingRegion(code: "XX"), selectedProviderIDs: [8]) == nil)
+    }
+
+    @Test("the iPhone's country is proposed when it is supported")
+    func suggestedCountry() {
+        func suggestion(_ identifier: String) -> String {
+            ViewingRegion.suggested(for: Locale(identifier: identifier)).code
+        }
+        #expect(suggestion("es_MX") == "MX")
+        #expect(suggestion("en_US") == "US")
+        #expect(suggestion("en_FJ") == "ES", "Fiji has no services")
+        #expect(suggestion("es") == "ES")
+        #expect(ViewingRegion.supported.count == 137)
+    }
+
+    @Test("the chosen services stay only in their own country's list")
+    func selectionBelongsToItsCountry() async throws {
+        let profileRepository = DefaultViewerProfileRepository(store: InMemoryViewerProfileDataStore())
+        let retired = StreamingService.hboMax
+        _ = try await ViewerProfileTestFixtures.completedProfile(in: profileRepository, services: [retired])
+        let sut = GetStreamingServiceCatalog(
+            catalogRepository: NetflixOnlyCatalogs(),
+            profileRepository: profileRepository
+        )
+
+        #expect(try await sut.execute(region: .spain).services == [.netflix, retired])
+        #expect(try await sut.execute(region: ViewingRegion(code: "MX")).services == [.netflix])
     }
 
     private func listing(_ id: Int, _ name: String, _ priority: Int) -> StreamingServiceListing {
         StreamingServiceListing(providerID: id, name: name, logoPath: nil, regionalPriority: priority)
+    }
+}
+
+private struct NetflixOnlyCatalogs: StreamingServiceCatalogRepository {
+    func catalog(for region: ViewingRegion) async throws -> StreamingServiceCatalog {
+        StreamingServiceCatalog(region: region, featured: [.netflix], others: [])
     }
 }

@@ -209,6 +209,7 @@ struct LegacyViewerStateMigrator: Sendable {
         let draft = try FirstOnboardingDraft(
             catalogID: catalogID,
             step: step,
+            region: .spain,
             selectedServices: services(from: dto.selectedProviderIDs),
             reactions: reactions(from: dto.reactionsByMovieID),
             currentCatalogPosition: dto.currentCatalogPosition,

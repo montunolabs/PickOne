@@ -75,7 +75,10 @@ actor CoordinatorProfileRepository: ViewerProfileRepository {
         .completed(profile: profile, recalibrationDraft: nil)
     }
 
-    func beginFirstOnboarding(catalog _: CalibrationCatalog) throws -> FirstOnboardingDraft {
+    func beginFirstOnboarding(
+        catalog _: CalibrationCatalog,
+        region _: ViewingRegion
+    ) throws -> FirstOnboardingDraft {
         throw error
     }
 
@@ -106,7 +109,7 @@ actor CoordinatorProfileRepository: ViewerProfileRepository {
         throw error
     }
 
-    func updateServices(_: [StreamingService]) throws -> ViewerProfile {
+    func updateServices(_: [StreamingService], region _: ViewingRegion) throws -> ViewerProfile {
         throw error
     }
 

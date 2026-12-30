@@ -3,6 +3,10 @@ protocol ManageViewerProfileUseCase: Sendable {
 
     func loadState() async -> ViewerProfileLoadState
     func beginFirstOnboarding() async throws -> FirstOnboardingDraft
+    func selectRegion(
+        _ region: ViewingRegion,
+        in draft: FirstOnboardingDraft
+    ) async throws -> FirstOnboardingDraft
     func selectServices(
         _ services: [StreamingService],
         in draft: FirstOnboardingDraft
@@ -27,7 +31,10 @@ protocol ManageViewerProfileUseCase: Sendable {
     func completeFirstOnboarding() async throws -> ViewerProfile
     func beginRecalibration(snapshot: CalibrationCatalogSnapshot) async throws -> RecalibrationDraft
     func completeRecalibration() async throws -> ViewerProfile
-    func updateServices(_ services: [StreamingService]) async throws -> ViewerProfile
+    func updateServices(
+        _ services: [StreamingService],
+        region: ViewingRegion
+    ) async throws -> ViewerProfile
     func resetDraft() async throws
     func resetProfileAndDraft() async throws
 }
@@ -35,13 +42,16 @@ protocol ManageViewerProfileUseCase: Sendable {
 struct ManageViewerProfile: ManageViewerProfileUseCase {
     let catalog: CalibrationCatalog
     private let repository: ViewerProfileRepository
+    private let suggestedRegion: ViewingRegion
 
     init(
         repository: ViewerProfileRepository,
-        catalog: CalibrationCatalog
+        catalog: CalibrationCatalog,
+        suggestedRegion: ViewingRegion
     ) {
         self.repository = repository
         self.catalog = catalog
+        self.suggestedRegion = suggestedRegion
     }
 
     func loadState() async -> ViewerProfileLoadState {
@@ -49,22 +59,28 @@ struct ManageViewerProfile: ManageViewerProfileUseCase {
     }
 
     func beginFirstOnboarding() async throws -> FirstOnboardingDraft {
-        try await repository.beginFirstOnboarding(catalog: catalog)
+        try await repository.beginFirstOnboarding(catalog: catalog, region: suggestedRegion)
+    }
+
+    /// A service belongs to one country, so the selection starts again.
+    func selectRegion(
+        _ region: ViewingRegion,
+        in draft: FirstOnboardingDraft
+    ) async throws -> FirstOnboardingDraft {
+        guard region != draft.region else { return draft }
+        var updated = draft
+        updated.region = region
+        updated.selectedServices = []
+        try await repository.saveFirstOnboardingDraft(updated)
+        return updated
     }
 
     func selectServices(
         _ services: [StreamingService],
         in draft: FirstOnboardingDraft
     ) async throws -> FirstOnboardingDraft {
-        let updated = try FirstOnboardingDraft(
-            catalog: draft.catalog,
-            step: draft.step,
-            selectedServices: validatedServices(services),
-            reactions: draft.reactions,
-            currentCatalogPosition: draft.currentCatalogPosition,
-            optionalExtensionAccepted: draft.optionalExtensionAccepted,
-            isCatalogFrozen: draft.isCatalogFrozen
-        )
+        var updated = draft
+        updated.selectedServices = try validatedServices(services)
         try await repository.saveFirstOnboardingDraft(updated)
         return updated
     }
@@ -93,15 +109,10 @@ struct ManageViewerProfile: ManageViewerProfileUseCase {
             optionalExtensionAccepted: draft.optionalExtensionAccepted,
             catalog: draft.catalog
         )
-        let updated = FirstOnboardingDraft(
-            catalog: draft.catalog,
-            step: firstStep(for: progress.destination),
-            selectedServices: draft.selectedServices,
-            reactions: progress.reactions,
-            currentCatalogPosition: progress.position,
-            optionalExtensionAccepted: draft.optionalExtensionAccepted,
-            isCatalogFrozen: draft.isCatalogFrozen
-        )
+        var updated = draft
+        updated.step = firstStep(for: progress.destination)
+        updated.reactions = progress.reactions
+        updated.currentCatalogPosition = progress.position
         try await repository.saveFirstOnboardingDraft(updated)
         return updated
     }
@@ -128,18 +139,12 @@ struct ManageViewerProfile: ManageViewerProfileUseCase {
     }
 
     func goBack(in draft: FirstOnboardingDraft) async throws -> FirstOnboardingDraft {
-        let updated: FirstOnboardingDraft = if draft.currentCatalogPosition == 0 {
-            firstDraft(draft, step: .services)
+        var updated = draft
+        if draft.currentCatalogPosition == 0 {
+            updated.step = .services
         } else {
-            FirstOnboardingDraft(
-                catalog: draft.catalog,
-                step: .calibration,
-                selectedServices: draft.selectedServices,
-                reactions: draft.reactions,
-                currentCatalogPosition: draft.currentCatalogPosition - 1,
-                optionalExtensionAccepted: draft.optionalExtensionAccepted,
-                isCatalogFrozen: draft.isCatalogFrozen
-            )
+            updated.step = .calibration
+            updated.currentCatalogPosition -= 1
         }
         try await repository.saveFirstOnboardingDraft(updated)
         return updated
@@ -158,15 +163,9 @@ struct ManageViewerProfile: ManageViewerProfileUseCase {
     }
 
     func acceptOptionalExtension(in draft: FirstOnboardingDraft) async throws -> FirstOnboardingDraft {
-        let updated = FirstOnboardingDraft(
-            catalog: draft.catalog,
-            step: .calibration,
-            selectedServices: draft.selectedServices,
-            reactions: draft.reactions,
-            currentCatalogPosition: draft.currentCatalogPosition,
-            optionalExtensionAccepted: true,
-            isCatalogFrozen: draft.isCatalogFrozen
-        )
+        var updated = draft
+        updated.step = .calibration
+        updated.optionalExtensionAccepted = true
         try await repository.saveFirstOnboardingDraft(updated)
         return updated
     }
@@ -183,7 +182,8 @@ struct ManageViewerProfile: ManageViewerProfileUseCase {
     }
 
     func continueWithLowSignals(in draft: FirstOnboardingDraft) async throws -> FirstOnboardingDraft {
-        let updated = firstDraft(draft, step: .completion)
+        var updated = draft
+        updated.step = .completion
         try await repository.saveFirstOnboardingDraft(updated)
         return updated
     }
@@ -202,8 +202,11 @@ struct ManageViewerProfile: ManageViewerProfileUseCase {
         try await repository.completeRecalibration()
     }
 
-    func updateServices(_ services: [StreamingService]) async throws -> ViewerProfile {
-        try await repository.updateServices(validatedServices(services))
+    func updateServices(
+        _ services: [StreamingService],
+        region: ViewingRegion
+    ) async throws -> ViewerProfile {
+        try await repository.updateServices(validatedServices(services), region: region)
     }
 
     func resetDraft() async throws {
@@ -249,21 +252,6 @@ struct ManageViewerProfile: ManageViewerProfileUseCase {
             case .lowSignalDecision: .lowSignalDecision
             case .completion: .completion
         }
-    }
-
-    private func firstDraft(
-        _ draft: FirstOnboardingDraft,
-        step: FirstOnboardingStep
-    ) -> FirstOnboardingDraft {
-        FirstOnboardingDraft(
-            catalog: draft.catalog,
-            step: step,
-            selectedServices: draft.selectedServices,
-            reactions: draft.reactions,
-            currentCatalogPosition: draft.currentCatalogPosition,
-            optionalExtensionAccepted: draft.optionalExtensionAccepted,
-            isCatalogFrozen: draft.isCatalogFrozen
-        )
     }
 
     private func validatedServices(

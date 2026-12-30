@@ -10,10 +10,12 @@ protocol DecisionCandidateClient: Sendable {
 final class TMDBDecisionCandidateClient {
     private let httpClient: any HTTPClient
     private let apiKey: String
+    private let contentLocale: MovieContentLocale
 
-    init(httpClient: any HTTPClient, apiKey: String) {
+    init(httpClient: any HTTPClient, apiKey: String, contentLocale: MovieContentLocale) {
         self.httpClient = httpClient
         self.apiKey = apiKey
+        self.contentLocale = contentLocale
     }
 }
 
@@ -22,7 +24,7 @@ extension TMDBDecisionCandidateClient: DecisionCandidateClient {
         _ page: Int,
         context: DecisionCandidateContext
     ) async throws -> DecisionCandidatePageDTO {
-        let language = MovieContentLocale.spanish.rawValue
+        let language = contentLocale.rawValue
         var response = try await requestPage(page, context: context, language: language)
         response.results = try await ReadableTitle.resolve(response.results, language: language) {
             try await requestPage(page, context: context, language: $0).results

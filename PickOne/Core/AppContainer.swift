@@ -302,7 +302,13 @@ private extension AppContainer {
         } catch {
             store = UnavailableViewingDecisionStore()
         }
-        return LocalViewingDecisionRepository(store: store)
+        // The published app has no screen to read or delete measurement, so it records none.
+        #if DEBUG
+            let recordsMeasurement = true
+        #else
+            let recordsMeasurement = false
+        #endif
+        return LocalViewingDecisionRepository(store: store, recordsMeasurement: recordsMeasurement)
     }
 
     static func makeRepositories() -> Repositories {

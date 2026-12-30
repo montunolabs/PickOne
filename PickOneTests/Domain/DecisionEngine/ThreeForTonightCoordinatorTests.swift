@@ -30,6 +30,48 @@ struct ThreeForTonightCoordinatorTests {
         #expect(await decisionSetRepository.replacements.isEmpty)
     }
 
+    @Test("a set from an older engine model is replaced and its movies are not repeated")
+    func olderModelIsReplaced() async throws {
+        let profile = sparseProfile()
+        let signature = try StableDecisionCycleSigner().signature(
+            for: DecisionCycleIdentity(engineModelVersion: .genresAndEra, profile: profile)
+        )
+        let current = try CoordinatorTestFixtures.envelope(currentMovieIDs: [10])
+        let older = try PersistedDecisionSet(
+            id: current.id,
+            generatedAt: current.generatedAt,
+            engineModelVersion: .genresAndEra,
+            cycle: DecisionCycle(id: UUID(), identitySignature: signature, shownMovieIDs: [10]),
+            sourceViewerStateSnapshotID: current.sourceViewerStateSnapshotID,
+            region: current.region,
+            selectedProviderIDs: current.selectedProviderIDs,
+            recommendations: current.recommendations
+        )
+        let movieIDs = [10, 20, 21, 22]
+        let sut = try CoordinatorTestFixtures.makeCoordinator(
+            candidateRepository: CoordinatorCandidateRepository(
+                candidatesByPage: [1: movieIDs.map(CoordinatorTestFixtures.candidate)]
+            ),
+            availabilityRepository: CoordinatorAvailabilityRepository(
+                evidenceByMovieID: Dictionary(uniqueKeysWithValues: movieIDs.map {
+                    ($0, CoordinatorTestFixtures.evidence($0))
+                })
+            ),
+            decisionSetRepository: CoordinatorDecisionSetRepository(loadResult: .available(older)),
+            movieRepository: CoordinatorMovieRepository(movies: Dictionary(
+                uniqueKeysWithValues: movieIDs.map { ($0, CoordinatorTestFixtures.movie($0)) }
+            ))
+        )
+
+        guard case let .usable(snapshot) = try await sut.load() else {
+            Issue.record("Expected a new set")
+            return
+        }
+
+        #expect(snapshot.decisionSet.engineModelVersion == .current)
+        #expect(Set(snapshot.decisionSet.recommendations.map(\.display.movieID)) == [20, 21, 22])
+    }
+
     @Test("initial generation stops at an empty page and persists partial exhaustion")
     func initialGenerationPersistsWinner() async throws {
         let profile = sparseProfile()
@@ -347,7 +389,8 @@ private extension ThreeForTonightCoordinatorTests {
             inputAssembler: AssembleDecisionEngineInput(
                 candidateRepository: candidateRepository,
                 movieRepository: movieRepository,
-                availabilityRepository: availabilityRepository
+                availabilityRepository: availabilityRepository,
+                themeRepository: ThemeRepositoryStub()
             ),
             movieRepository: movieRepository,
             availabilityRepository: availabilityRepository,
@@ -371,13 +414,13 @@ private extension ThreeForTonightCoordinatorTests {
         sourceSnapshotID: ViewerStateSnapshotID = CoordinatorViewerMovieStateRepository.defaultSnapshotID
     ) throws -> PersistedDecisionSet {
         let signature = try StableDecisionCycleSigner().signature(for: DecisionCycleIdentity(
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             profile: profile
         ))
         return try PersistedDecisionSet(
             id: UUID(),
             generatedAt: Date(timeIntervalSince1970: 1000),
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             cycle: DecisionCycle(
                 id: UUID(),
                 identitySignature: signature,
@@ -395,7 +438,7 @@ private extension ThreeForTonightCoordinatorTests {
         profile: ViewerProfile
     ) throws -> PersistedDecisionSet {
         let signature = try StableDecisionCycleSigner().signature(for: DecisionCycleIdentity(
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             profile: profile
         ))
         let display = try DecisionDisplaySnapshot(
@@ -426,7 +469,7 @@ private extension ThreeForTonightCoordinatorTests {
         return try PersistedDecisionSet(
             id: UUID(),
             generatedAt: Date(timeIntervalSince1970: 1000),
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             cycle: DecisionCycle(
                 id: UUID(),
                 identitySignature: signature,

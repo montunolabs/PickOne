@@ -567,7 +567,8 @@ private extension ThreeForTonightProgressiveRecoveryTests {
             inputAssembler: AssembleDecisionEngineInput(
                 candidateRepository: candidates,
                 movieRepository: movies,
-                availabilityRepository: availability
+                availabilityRepository: availability,
+                themeRepository: ThemeRepositoryStub()
             ),
             movieRepository: movies,
             availabilityRepository: availability,

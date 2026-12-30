@@ -28,7 +28,8 @@ enum CoordinatorTestFixtures {
             inputAssembler: AssembleDecisionEngineInput(
                 candidateRepository: candidateRepository,
                 movieRepository: movieRepository,
-                availabilityRepository: availabilityRepository
+                availabilityRepository: availabilityRepository,
+                themeRepository: ThemeRepositoryStub()
             ),
             movieRepository: movieRepository,
             availabilityRepository: availabilityRepository,
@@ -55,7 +56,7 @@ enum CoordinatorTestFixtures {
         primaryEvidence: RecommendationPrimaryEvidence = .sparseQuality
     ) throws -> PersistedDecisionSet {
         let signature = try StableDecisionCycleSigner().signature(for: DecisionCycleIdentity(
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             profile: profile
         ))
         let roles: [DecisionRole] = [.safeChoice, .stretchChoice, .discoveryChoice]
@@ -69,7 +70,7 @@ enum CoordinatorTestFixtures {
         return try PersistedDecisionSet(
             id: UUID(),
             generatedAt: Date(timeIntervalSince1970: 1000),
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             cycle: DecisionCycle(
                 id: UUID(),
                 identitySignature: signature,

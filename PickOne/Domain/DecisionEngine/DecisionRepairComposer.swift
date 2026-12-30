@@ -1,7 +1,7 @@
-struct P1DecisionRepairComposer: Sendable {
-    private let engine: P1DecisionEngine
+struct DecisionRepairComposer: Sendable {
+    private let engine: TasteDecisionEngine
 
-    init(engine: P1DecisionEngine = P1DecisionEngine()) {
+    init(engine: TasteDecisionEngine = TasteDecisionEngine()) {
         self.engine = engine
     }
 

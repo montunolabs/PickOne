@@ -43,7 +43,7 @@ struct DecisionSetEnvelopeComposer: Sendable {
         return try PersistedDecisionSet(
             id: makeUUID(),
             generatedAt: clock.now(),
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             cycle: presentedCycle,
             sourceViewerStateSnapshotID: sourceViewerStateSnapshotID,
             outcome: outcome,
@@ -109,15 +109,18 @@ struct DecisionMemberRehydrator: Sendable {
     private let movieRepository: any MovieRepository
     private let availabilityRepository: any AvailabilityRepository
     private let availabilityEvaluator: DecisionAvailabilityEvaluator
+    private let themeRepository: any MovieThemeRepository
 
     init(
         movieRepository: any MovieRepository,
         availabilityRepository: any AvailabilityRepository,
-        availabilityEvaluator: DecisionAvailabilityEvaluator
+        availabilityEvaluator: DecisionAvailabilityEvaluator,
+        themeRepository: any MovieThemeRepository
     ) {
         self.movieRepository = movieRepository
         self.availabilityRepository = availabilityRepository
         self.availabilityEvaluator = availabilityEvaluator
+        self.themeRepository = themeRepository
     }
 
     func rehydrate(
@@ -155,9 +158,11 @@ struct DecisionMemberRehydrator: Sendable {
             case .ineligible: .ineligible
             case .unknown: .unknown
         }
+        let themeKeywords = await themeRepository.themeKeywordsIfAvailable(movieID: movieID)
         guard let candidate = DecisionCandidate(
             movieID: movieID,
             genres: seed.genres,
+            themes: Set(themeKeywords.map(\.theme)),
             releaseYear: seed.releaseYear,
             voteAverage: seed.voteAverage,
             voteCount: seed.voteCount,

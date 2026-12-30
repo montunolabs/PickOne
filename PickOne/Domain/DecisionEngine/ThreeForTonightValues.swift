@@ -185,9 +185,7 @@ enum ThreeForTonightSnapshotFactory {
                 return movieID
             }
             if hasStaleTasteEvidence,
-               recommendation.evidence.requiresTasteEvidenceRepair(
-                   reactions: trustedState.reactions
-               )
+               recommendation.evidence.requiresTasteEvidenceRepair
             {
                 return movieID
             }
@@ -242,24 +240,18 @@ private extension RecommendationEvidence {
         }
     }
 
-    func requiresTasteEvidenceRepair(reactions: [Int: MovieReaction]) -> Bool {
+    var requiresTasteEvidenceRepair: Bool {
         switch primary {
             case let .watchlistIntent(match):
                 if case .positiveAffinity = match {
-                    return true
+                    true
+                } else {
+                    false
                 }
-                return false
             case .positiveGenreAffinity:
-                return true
-            case .sparseQuality:
-                let directionalCount = reactions.values.count {
-                    $0.calibrationReaction.isDirectionalEvidence
-                }
-                return P1Scoring.profileConfidence(
-                    directionalCount: directionalCount
-                ) >= 1.0 / 3.0
-            case .positiveAnchor:
-                return false
+                true
+            case .positiveAnchor, .sparseQuality:
+                false
         }
     }
 }

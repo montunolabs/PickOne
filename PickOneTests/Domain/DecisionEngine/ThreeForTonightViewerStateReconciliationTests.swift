@@ -446,7 +446,8 @@ private extension ViewerStateReconciliationTests {
             inputAssembler: AssembleDecisionEngineInput(
                 candidateRepository: candidateRepository,
                 movieRepository: movieRepository,
-                availabilityRepository: availabilityRepository
+                availabilityRepository: availabilityRepository,
+                themeRepository: ThemeRepositoryStub()
             ),
             movieRepository: movieRepository,
             availabilityRepository: availabilityRepository,

@@ -148,7 +148,7 @@ enum HomeDecisionPresentationMapper {
             case let .positiveGenreAffinity(affinity):
                 affinityReason(affinity, sentenceStart: true, locale: locale, projection: projection)
             case .sparseQuality:
-                localized("Backed by strong ratings and broad viewer evidence", locale: locale)
+                localized("Highly rated", locale: locale)
         }
     }
 
@@ -181,6 +181,9 @@ enum HomeDecisionPresentationMapper {
         guard let anchorTitle = projection.movies[anchor.movieID]?.title else {
             return genericTasteReason(sentenceStart: sentenceStart, locale: locale)
         }
+        if sentenceStart, let theme = anchor.sharedTheme {
+            return localized("\(localized(theme.nameKey, locale: locale)), like \(anchorTitle)", locale: locale)
+        }
         let verb = reactionVerb(anchor.reaction, locale: locale)
         return sentenceStart
             ? localized("Because you \(verb) \(anchorTitle)", locale: locale)
@@ -201,6 +204,9 @@ enum HomeDecisionPresentationMapper {
                 defaultValue: "matches",
                 locale: locale
             )
+        if let theme = affinity.theme {
+            return localized("\(prefix) your taste for \(localized(theme.nameKey, locale: locale))", locale: locale)
+        }
         let genreNames = affinity.genres.compactMap { projection.genreName(for: $0.id) }
         if !affinity.genres.isEmpty {
             guard genreNames.count == affinity.genres.count else {

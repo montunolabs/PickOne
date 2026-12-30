@@ -8,7 +8,7 @@ actor ThreeForTonightCoordinator: ThreeForTonightUseCase {
     let memberRehydrator: DecisionMemberRehydrator
     private let signer: any DecisionCycleSigning
     let selector: any DecisionSelecting
-    let repairComposer: P1DecisionRepairComposer
+    let repairComposer: DecisionRepairComposer
     let migrationPlanner: DecisionSetMigrationPlanner
     let clock: any DecisionSetClock
     let searchPolicy: RecommendationSearchPolicy
@@ -30,8 +30,8 @@ actor ThreeForTonightCoordinator: ThreeForTonightUseCase {
         availabilityRepository: any AvailabilityRepository,
         availabilityEvaluator: DecisionAvailabilityEvaluator = DecisionAvailabilityEvaluator(),
         signer: any DecisionCycleSigning,
-        selector: any DecisionSelecting = P1DecisionEngine(),
-        repairComposer: P1DecisionRepairComposer = P1DecisionRepairComposer(),
+        selector: any DecisionSelecting = TasteDecisionEngine(),
+        repairComposer: DecisionRepairComposer = DecisionRepairComposer(),
         clock: any DecisionSetClock = SystemDecisionSetClock(),
         searchPolicy: RecommendationSearchPolicy = .accepted,
         exhaustionPolicy: RecommendationExhaustionPolicy = .accepted,
@@ -70,8 +70,8 @@ actor ThreeForTonightCoordinator: ThreeForTonightUseCase {
         availabilityRepository: any AvailabilityRepository,
         availabilityEvaluator: DecisionAvailabilityEvaluator = DecisionAvailabilityEvaluator(),
         signer: any DecisionCycleSigning,
-        selector: any DecisionSelecting = P1DecisionEngine(),
-        repairComposer: P1DecisionRepairComposer = P1DecisionRepairComposer(),
+        selector: any DecisionSelecting = TasteDecisionEngine(),
+        repairComposer: DecisionRepairComposer = DecisionRepairComposer(),
         clock: any DecisionSetClock = SystemDecisionSetClock(),
         searchPolicy: RecommendationSearchPolicy = .accepted,
         exhaustionPolicy: RecommendationExhaustionPolicy = .accepted,
@@ -90,7 +90,8 @@ actor ThreeForTonightCoordinator: ThreeForTonightUseCase {
         memberRehydrator = DecisionMemberRehydrator(
             movieRepository: movieRepository,
             availabilityRepository: availabilityRepository,
-            availabilityEvaluator: availabilityEvaluator
+            availabilityEvaluator: availabilityEvaluator,
+            themeRepository: inputAssembler.themeRepository
         )
         self.signer = signer
         self.selector = selector
@@ -522,7 +523,7 @@ extension ThreeForTonightCoordinator {
         for trusted: TrustedDecisionState
     ) throws -> DecisionCycleSignature {
         try signer.signature(for: DecisionCycleIdentity(
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             profile: trusted.profile,
             reactions: trusted.reactions,
             releaseWindow: trusted.releaseWindow

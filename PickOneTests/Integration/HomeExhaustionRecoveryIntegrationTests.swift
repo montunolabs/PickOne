@@ -27,7 +27,8 @@ struct HomeExhaustionRecoveryIntegrationTests {
             let sut = ProgressiveRecallDiagnosticsScenario.makeUseCase(
                 candidateRepository: candidates,
                 movieRepository: movies,
-                availabilityRepository: availability
+                availabilityRepository: availability,
+                themeRepository: ThemeRepositoryStub()
             )
 
             guard case let .usable(snapshot) = try await sut.load() else {
@@ -293,7 +294,8 @@ private extension HomeExhaustionRecoveryIntegrationTests {
             inputAssembler: AssembleDecisionEngineInput(
                 candidateRepository: candidates,
                 movieRepository: movies,
-                availabilityRepository: availability
+                availabilityRepository: availability,
+                themeRepository: ThemeRepositoryStub()
             ),
             movieRepository: movies,
             availabilityRepository: availability,
@@ -400,13 +402,13 @@ private extension HomeExhaustionRecoveryIntegrationTests {
             reactions: reactions
         )
         let signature = try StableDecisionCycleSigner().signature(
-            for: DecisionCycleIdentity(engineModelVersion: .p1Model, profile: profile)
+            for: DecisionCycleIdentity(engineModelVersion: .current, profile: profile)
         )
         return try DecisionSetEnvelopeV2DTO(
             envelopeSchemaVersion: DecisionSetEnvelopeV2DTO.schemaVersion,
             decisionSetID: requiredUUID("80000000-0000-0000-0000-000000000002"),
             generatedAt: Date(timeIntervalSince1970: 1_700_000_000),
-            engineModelVersion: DecisionEngineModelVersion.p1Model.rawValue,
+            engineModelVersion: DecisionEngineModelVersion.current.rawValue,
             cycle: DecisionCycleV1DTO(
                 id: requiredUUID("80000000-0000-0000-0000-000000000003"),
                 identitySignature: signature.rawValue,

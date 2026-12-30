@@ -25,7 +25,7 @@ struct DecisionEngineInputSnapshot: Equatable, Sendable {
 
 struct PreparedDecisionEngineInput: Equatable, Sendable {
     let trustedState: TrustedDecisionState
-    let profile: P1TasteProfile
+    let profile: TasteProfile
     let candidateContext: DecisionCandidateContext
     let availabilityContext: AvailabilityViewingContext
 }
@@ -72,19 +72,23 @@ struct AssembleDecisionEngineInput: Sendable {
     private let movieRepository: any MovieRepository
     private let availabilityRepository: any AvailabilityRepository
     private let availabilityEvaluator: DecisionAvailabilityEvaluator
+    let themeRepository: any MovieThemeRepository
     private let contentLocale: MovieContentLocale
 
     init(
         candidateRepository: any DecisionCandidateRepository,
         movieRepository: any MovieRepository,
         availabilityRepository: any AvailabilityRepository,
+        themeRepository: any MovieThemeRepository,
         availabilityEvaluator: DecisionAvailabilityEvaluator = DecisionAvailabilityEvaluator(),
         contentLocale: MovieContentLocale = MovieContentLocale(effectiveLocale: .current)
     ) {
         recallCandidates = RecallDecisionCandidates(repository: candidateRepository)
         tasteProfileHydrator = HydrateDecisionTasteProfile(
-            movieRepository: movieRepository
+            movieRepository: movieRepository,
+            themeRepository: themeRepository
         )
+        self.themeRepository = themeRepository
         self.movieRepository = movieRepository
         self.availabilityRepository = availabilityRepository
         self.availabilityEvaluator = availabilityEvaluator
@@ -99,6 +103,7 @@ struct AssembleDecisionEngineInput: Sendable {
         let batch = try await recallAndEnrich(
             pages: RecommendationSearchPolicy.accepted.normalPageRange,
             prepared: prepared,
+            tasteQueries: TasteRecallPlan.queries(for: prepared.profile),
             excludingMovieIDs: trustedState.recommendationExcludedMovieIDs
                 .union(currentCycleShownMovieIDs),
             alreadyRecalledMovieIDs: []
@@ -114,7 +119,7 @@ struct AssembleDecisionEngineInput: Sendable {
         trustedState: TrustedDecisionState
     ) async throws -> PreparedDecisionEngineInput {
         let context = try candidateContext(for: trustedState)
-        let tasteProfile: P1TasteProfile
+        let tasteProfile: TasteProfile
         do {
             tasteProfile = try await tasteProfileHydrator.execute(
                 reactions: trustedState.reactions
@@ -143,15 +148,22 @@ struct AssembleDecisionEngineInput: Sendable {
     func recallAndEnrich(
         pages: ClosedRange<Int>,
         prepared: PreparedDecisionEngineInput,
+        tasteQueries: [DecisionCandidateQuery] = [],
         excludingMovieIDs: Set<Int>,
         alreadyRecalledMovieIDs: Set<Int>
     ) async throws -> DecisionInputCandidateBatch {
-        let recalled: RecalledDecisionCandidateBatch
+        var recalled: RecalledDecisionCandidateBatch
         do {
-            recalled = try await recallCandidates.executeBatch(
+            async let popular = recallCandidates.executeBatch(
                 pages: pages,
                 context: prepared.candidateContext
             )
+            async let matchingTaste = recallCandidates.execute(
+                queries: tasteQueries,
+                context: prepared.candidateContext
+            )
+            recalled = try await popular
+            try await recalled.add(matchingTaste, requestCount: tasteQueries.count)
         } catch is CancellationError {
             throw CancellationError()
         } catch {
@@ -190,7 +202,10 @@ struct AssembleDecisionEngineInput: Sendable {
             .subtracting(excludingMovieIDs)
             .sorted()
         RecommendationDiagnosticsContext.operation?.recordRecalledCandidates(movieIDs)
-        let results = try await boundedResults(for: movieIDs) { movieID in
+        let results = try await boundedConcurrentMap(
+            movieIDs,
+            limit: Self.availabilityRequestLimit
+        ) { movieID in
             try await watchlistRecall(
                 movieID: movieID,
                 context: prepared.availabilityContext
@@ -250,14 +265,19 @@ struct AssembleDecisionEngineInput: Sendable {
         _ seeds: [DecisionCandidateSeed],
         context: AvailabilityViewingContext
     ) async throws -> AvailabilityEnrichmentBatch {
-        let completed = try await boundedResults(for: seeds) { seed in
+        let completed = try await boundedConcurrentMap(
+            seeds,
+            limit: Self.availabilityRequestLimit
+        ) { seed in
+            async let themeKeywords = themeRepository.themeKeywordsIfAvailable(movieID: seed.movieID)
             let enrichment = try await availabilityOutcome(
                 for: seed.movieID,
                 context: context
             )
-            return try AvailabilityEnrichment(
+            return try await AvailabilityEnrichment(
                 candidate: makeInputCandidate(
                     seed: seed,
+                    themeKeywords: themeKeywords,
                     outcome: enrichment.outcome
                 ),
                 requestFailed: enrichment.requestFailed
@@ -298,44 +318,14 @@ struct AssembleDecisionEngineInput: Sendable {
         guard movie.id == movieID, let seed = DecisionCandidateSeed(movie: movie) else {
             return WatchlistRecall(candidate: nil, isUnresolved: true)
         }
-        return try WatchlistRecall(
-            candidate: makeInputCandidate(seed: seed, outcome: availability.outcome),
+        return try await WatchlistRecall(
+            candidate: makeInputCandidate(
+                seed: seed,
+                themeKeywords: themeRepository.themeKeywordsIfAvailable(movieID: movieID),
+                outcome: availability.outcome
+            ),
             isUnresolved: false
         )
-    }
-
-    /// Runs `operation` for every element with at most
-    /// `availabilityRequestLimit` in flight, preserving the input order.
-    private func boundedResults<Element: Sendable, Output: Sendable>(
-        for elements: [Element],
-        operation: @escaping @Sendable (Element) async throws -> Output
-    ) async throws -> [Output] {
-        var results = [Output?](repeating: nil, count: elements.count)
-        var nextIndex = 0
-
-        try await withThrowingTaskGroup(of: (Int, Output).self) { group in
-            func addTask(at index: Int) {
-                let element = elements[index]
-                group.addTask {
-                    try await (index, operation(element))
-                }
-            }
-
-            while nextIndex < min(Self.availabilityRequestLimit, elements.count) {
-                addTask(at: nextIndex)
-                nextIndex += 1
-            }
-
-            while let (index, output) = try await group.next() {
-                results[index] = output
-                try Task.checkCancellation()
-                if nextIndex < elements.count {
-                    addTask(at: nextIndex)
-                    nextIndex += 1
-                }
-            }
-        }
-        return results.compactMap { $0 }
     }
 
     private func availabilityOutcome(
@@ -377,6 +367,7 @@ struct AssembleDecisionEngineInput: Sendable {
 
     private func makeInputCandidate(
         seed: DecisionCandidateSeed,
+        themeKeywords: Set<ThemeKeyword>,
         outcome: AvailabilityOutcome
     ) throws -> DecisionInputCandidate {
         let availability: DecisionAvailability = switch outcome {
@@ -387,6 +378,7 @@ struct AssembleDecisionEngineInput: Sendable {
         guard let candidate = DecisionCandidate(
             movieID: seed.movieID,
             genres: seed.genres,
+            themes: Set(themeKeywords.map(\.theme)),
             releaseYear: seed.releaseYear,
             voteAverage: seed.voteAverage,
             voteCount: seed.voteCount,

@@ -7,6 +7,7 @@ enum DecisionAvailability: Equatable, Sendable {
 struct DecisionCandidate: Equatable, Sendable {
     let movieID: Int
     let genres: Set<DecisionGenre>
+    let themes: Set<MovieTheme>
     let releaseYear: Int?
     let voteAverage: Double?
     let voteCount: Int?
@@ -15,6 +16,7 @@ struct DecisionCandidate: Equatable, Sendable {
     init?(
         movieID: Int,
         genres: Set<DecisionGenre>,
+        themes: Set<MovieTheme> = [],
         releaseYear: Int?,
         voteAverage: Double?,
         voteCount: Int?,
@@ -26,6 +28,7 @@ struct DecisionCandidate: Equatable, Sendable {
 
         self.movieID = movieID
         self.genres = genres
+        self.themes = themes
         self.releaseYear = releaseYear
         self.voteAverage = voteAverage
         self.voteCount = voteCount
@@ -34,7 +37,7 @@ struct DecisionCandidate: Equatable, Sendable {
 }
 
 struct DecisionEngineInput: Equatable, Sendable {
-    let profile: P1TasteProfile
+    let profile: TasteProfile
     let candidates: [DecisionCandidate]
     let recommendationExcludedMovieIDs: Set<Int>
     let savedUnwatchedMovieIDs: Set<Int>
@@ -64,11 +67,13 @@ struct PositiveAnchorEvidence: Equatable, Sendable {
     let anchorGenres: [DecisionGenre]?
     let sharedGenres: [DecisionGenre]
     let eraMatch: RecommendationEraMatch?
+    var sharedTheme: MovieTheme?
 }
 
 struct PositiveAffinityEvidence: Equatable, Sendable {
     let genres: [DecisionGenre]
     let era: DecisionDecade?
+    var theme: MovieTheme?
 }
 
 enum RecommendationTasteEvidence: Equatable, Sendable {

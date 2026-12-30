@@ -75,10 +75,16 @@ protocol DecisionCandidateRepository: Sendable {
         _ page: Int,
         context: DecisionCandidateContext
     ) async throws -> [DecisionCandidateSeed]
+
+    func discover(
+        _ query: DecisionCandidateQuery,
+        context: DecisionCandidateContext
+    ) async throws -> [DecisionCandidateSeed]
 }
 
 struct RecallDecisionCandidates: Sendable {
     private static let candidatesPerPageLimit = 20
+    private static let queryRequestLimit = 5
     private let repository: any DecisionCandidateRepository
 
     init(repository: any DecisionCandidateRepository) {
@@ -140,10 +146,40 @@ struct RecallDecisionCandidates: Sendable {
             reachedEmptyPage: false
         )
     }
+
+    /// These queries only widen the choice, so a failed one is skipped.
+    func execute(
+        queries: [DecisionCandidateQuery],
+        context: DecisionCandidateContext
+    ) async throws -> [DecisionCandidateSeed] {
+        let results = try await boundedConcurrentMap(
+            queries,
+            limit: Self.queryRequestLimit
+        ) { query -> [DecisionCandidateSeed] in
+            RecommendationDiagnosticsContext.operation?.recordDiscoverRequest()
+            do {
+                let candidates = try await repository.discover(query, context: context)
+                RecommendationDiagnosticsContext.operation?.recordRecalledCandidates(
+                    candidates.map(\.movieID)
+                )
+                return Array(candidates.prefix(Self.candidatesPerPageLimit))
+            } catch {
+                try Task.checkCancellation()
+                return []
+            }
+        }
+        return results.flatMap(\.self)
+    }
 }
 
 struct RecalledDecisionCandidateBatch: Equatable, Sendable {
-    let candidates: [DecisionCandidateSeed]
-    let requestedPageCount: Int
+    private(set) var candidates: [DecisionCandidateSeed]
+    private(set) var requestedPageCount: Int
     let reachedEmptyPage: Bool
+
+    mutating func add(_ others: [DecisionCandidateSeed], requestCount: Int) {
+        var seenMovieIDs = Set(candidates.map(\.movieID))
+        candidates += others.filter { seenMovieIDs.insert($0.movieID).inserted }
+        requestedPageCount += requestCount
+    }
 }

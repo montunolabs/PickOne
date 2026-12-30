@@ -5,6 +5,7 @@ struct MovieDetailPresentationModel: Equatable {
     let title: String
     let releaseYear: String?
     let runtimeText: String?
+    let genresText: String?
     let rating: String?
     let overview: String
     let posterURL: URL?

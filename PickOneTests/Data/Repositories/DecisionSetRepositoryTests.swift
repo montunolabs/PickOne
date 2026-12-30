@@ -9,14 +9,14 @@ struct DecisionSetRepositoryTests {
     func stableCycleSignature() throws {
         let signer = StableDecisionCycleSigner()
         let first = DecisionCycleIdentity(
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             profile: profile(
                 services: [.disneyPlus, .netflix],
                 reactions: [155: .loveIt, 238: .didNotLikeIt]
             )
         )
         let reordered = DecisionCycleIdentity(
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             profile: profile(
                 services: [.netflix, .disneyPlus],
                 reactions: [238: .didNotLikeIt, 155: .loveIt]
@@ -27,7 +27,7 @@ struct DecisionSetRepositoryTests {
         let reorderedSignature = try signer.signature(for: reordered)
 
         #expect(signature == reorderedSignature)
-        #expect(signature.rawValue == "9e12e6ef19d6cfcdc5ceccc9121d0b83512aae33417d32607e058cedde596f28")
+        #expect(signature.rawValue == "fc815d68a89d167b917c20a7e3bf86fec63886c940521f79eb1f8627d1cb4d71")
     }
 
     @Test("each release window has its own signature")
@@ -35,7 +35,7 @@ struct DecisionSetRepositoryTests {
         let signer = StableDecisionCycleSigner()
         let signatures = try ReleaseWindow.allCases.map { window in
             try signer.signature(for: DecisionCycleIdentity(
-                engineModelVersion: .p1Model,
+                engineModelVersion: .current,
                 profile: profile(services: [.netflix], reactions: [:]),
                 reactions: [:],
                 releaseWindow: window
@@ -53,7 +53,7 @@ struct DecisionSetRepositoryTests {
             reactions: [155: .loveIt]
         )
         let baseline = try signer.signature(
-            for: DecisionCycleIdentity(engineModelVersion: .p1Model, profile: baselineProfile)
+            for: DecisionCycleIdentity(engineModelVersion: .current, profile: baselineProfile)
         )
         let changedProfileVersion = ViewerProfile(
             profileSchemaVersion: 2,
@@ -78,13 +78,13 @@ struct DecisionSetRepositoryTests {
         )
 
         #expect(try signer
-            .signature(for: .init(engineModelVersion: .p1Model, profile: changedProfileVersion)) != baseline)
-        #expect(try signer.signature(for: .init(engineModelVersion: .p1Model, profile: changedCatalog)) != baseline)
-        #expect(try signer.signature(for: .init(engineModelVersion: .p1Model, profile: changedRegion)) != baseline)
+            .signature(for: .init(engineModelVersion: .current, profile: changedProfileVersion)) != baseline)
+        #expect(try signer.signature(for: .init(engineModelVersion: .current, profile: changedCatalog)) != baseline)
+        #expect(try signer.signature(for: .init(engineModelVersion: .current, profile: changedRegion)) != baseline)
         #expect(
             try signer.signature(
                 for: .init(
-                    engineModelVersion: .p1Model,
+                    engineModelVersion: .current,
                     profile: profile(services: [.disneyPlus], reactions: baselineProfile.reactions)
                 )
             ) != baseline
@@ -92,7 +92,7 @@ struct DecisionSetRepositoryTests {
         #expect(
             try signer.signature(
                 for: .init(
-                    engineModelVersion: .p1Model,
+                    engineModelVersion: .current,
                     profile: profile(services: [.netflix], reactions: [155: .likeIt])
                 )
             ) != baseline
@@ -124,7 +124,7 @@ struct DecisionSetRepositoryTests {
             _ = try PersistedDecisionSet(
                 id: UUID(),
                 generatedAt: Date(),
-                engineModelVersion: .p1Model,
+                engineModelVersion: .current,
                 cycle: cycle,
                 sourceViewerStateSnapshotID: ViewerStateSnapshotID(rawValue: UUID()),
                 region: .spain,
@@ -239,6 +239,31 @@ struct DecisionSetRepositoryTests {
         #expect(await relaunched.load() == .available(expected))
         #expect(dto.sourceViewerStateSnapshotID == expected.sourceViewerStateSnapshotID.rawValue)
         #expect(store.activeReplacementCount == 1)
+    }
+
+    @Test("the theme that explains a movie survives relaunch", arguments: [
+        RecommendationPrimaryEvidence.positiveAnchor(PositiveAnchorEvidence(
+            movieID: 155,
+            movieTitle: "Hereditary",
+            reaction: .loved,
+            anchorGenres: [DecisionGenre(id: 18, name: "Drama")],
+            sharedGenres: [DecisionGenre(id: 18, name: "Drama")],
+            eraMatch: nil,
+            sharedTheme: .supernaturalHorror
+        )),
+        .positiveGenreAffinity(PositiveAffinityEvidence(genres: [], era: nil, theme: .heists)),
+    ])
+    func themeRoundTrip(primary: RecommendationPrimaryEvidence) async throws {
+        let store = InMemoryDecisionSetDataStore()
+        let expected = try decisionSet(recommendations: [recommendation(
+            movieID: 10,
+            role: .safeChoice,
+            evidence: RecommendationEvidence(primary: primary, diversity: nil)
+        )])
+
+        try await DefaultDecisionSetRepository(store: store).replace(expected)
+
+        #expect(await DefaultDecisionSetRepository(store: store).load() == .available(expected))
     }
 
     @Test("an honest empty Decision Set round-trips")
@@ -391,7 +416,7 @@ private extension DecisionSetRepositoryTests {
         return try PersistedDecisionSet(
             id: #require(UUID(uuidString: "20000000-0000-0000-0000-000000000002")),
             generatedAt: Date(timeIntervalSince1970: 1_700_000_000.125),
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             cycle: cycle,
             sourceViewerStateSnapshotID: ViewerStateSnapshotID(
                 rawValue: #require(UUID(uuidString: "30000000-0000-0000-0000-000000000003"))

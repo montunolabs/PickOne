@@ -5,6 +5,11 @@ protocol DecisionCandidateClient: Sendable {
         _ page: Int,
         context: DecisionCandidateContext
     ) async throws -> DecisionCandidatePageDTO
+
+    func discover(
+        _ query: DecisionCandidateQuery,
+        context: DecisionCandidateContext
+    ) async throws -> DecisionCandidatePageDTO
 }
 
 final class TMDBDecisionCandidateClient {
@@ -24,23 +29,64 @@ extension TMDBDecisionCandidateClient: DecisionCandidateClient {
         _ page: Int,
         context: DecisionCandidateContext
     ) async throws -> DecisionCandidatePageDTO {
+        try await readablePage(page, filters: [:], context: context)
+    }
+
+    func discover(
+        _ query: DecisionCandidateQuery,
+        context: DecisionCandidateContext
+    ) async throws -> DecisionCandidatePageDTO {
+        switch query {
+            case let .popular(genreID):
+                try await readablePage(
+                    1,
+                    filters: ["with_genres": String(genreID)],
+                    context: context
+                )
+            case let .topRated(genreID):
+                try await readablePage(
+                    1,
+                    filters: [
+                        "with_genres": String(genreID),
+                        "sort_by": "vote_average.desc",
+                        // Without a minimum, one perfect vote comes first.
+                        "vote_count.gte": "50",
+                    ],
+                    context: context
+                )
+            case let .themed(keywordIDs, page):
+                try await readablePage(
+                    page,
+                    filters: ["with_keywords": keywordIDs.map(String.init).joined(separator: "|")],
+                    context: context
+                )
+        }
+    }
+
+    private func readablePage(
+        _ page: Int,
+        filters: [String: String],
+        context: DecisionCandidateContext
+    ) async throws -> DecisionCandidatePageDTO {
         let language = contentLocale.rawValue
-        var response = try await requestPage(page, context: context, language: language)
+        var response = try await requestPage(page, filters: filters, context: context, language: language)
         response.results = try await ReadableTitle.resolve(response.results, language: language) {
-            try await requestPage(page, context: context, language: $0).results
+            try await requestPage(page, filters: filters, context: context, language: $0).results
         }
         return response
     }
 
     private func requestPage(
         _ page: Int,
+        filters: [String: String],
         context: DecisionCandidateContext,
         language: String
     ) async throws -> DecisionCandidatePageDTO {
         try await httpClient.request(
             endpoint: "discover/movie",
             method: .get,
-            parameters: parameters(page: page, context: context, language: language),
+            parameters: parameters(page: page, context: context, language: language)
+                .merging(filters) { _, filter in filter },
             headers: ["Authorization": "Bearer \(apiKey)"],
             timeout: nil,
             body: nil

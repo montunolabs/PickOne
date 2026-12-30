@@ -23,7 +23,8 @@ struct DecisionEngineInputAssemblyTests {
                     30: verifiedEvidence(movieID: 30, providerID: 119),
                     40: verifiedEvidence(movieID: 40, providerID: 8),
                 ]
-            )
+            ),
+            themeRepository: ThemeRepositoryStub()
         )
 
         let snapshot = try await sut.execute(
@@ -38,6 +39,36 @@ struct DecisionEngineInputAssemblyTests {
         #expect(snapshot.input.currentCycleShownMovieIDs == [40])
         #expect(snapshot.candidates.map(\.seed.movieID) == [30])
         #expect(snapshot.input.candidates == snapshot.candidates.map(\.decisionCandidate))
+    }
+
+    @Test("themes reach the engine, and a failed theme request never blocks a movie")
+    func assemblesThemes() async throws {
+        let trusted = try trustedState(reactions: [10: .loveIt])
+        let zombies = ThemeKeyword(id: 12377, theme: .zombies)
+        let sut = try AssembleDecisionEngineInput(
+            candidateRepository: InputAssemblyCandidateRepository(
+                candidates: [30, 40].map(candidateSeed)
+            ),
+            movieRepository: InputAssemblyMovieRepository(
+                movies: hydrationMovies(for: trusted.reactions)
+            ),
+            availabilityRepository: InputAssemblyAvailabilityRepository(evidenceByMovieID: [
+                30: verifiedEvidence(movieID: 30, providerID: 8),
+                40: verifiedEvidence(movieID: 40, providerID: 8),
+            ]),
+            themeRepository: ThemeRepositoryStub(
+                keywordsByMovieID: [10: [zombies], 30: [zombies]],
+                failingMovieIDs: [40]
+            )
+        )
+
+        let snapshot = try await sut.execute(
+            trustedState: trusted,
+            currentCycleShownMovieIDs: []
+        )
+
+        #expect(snapshot.input.profile.evidence.map(\.themes) == [[.zombies]])
+        #expect(snapshot.input.candidates.map(\.themes) == [[.zombies], []])
     }
 
     @Test("Not interested excludes its title without becoming Taste evidence")
@@ -56,7 +87,8 @@ struct DecisionEngineInputAssemblyTests {
             movieRepository: InputAssemblyMovieRepository(
                 movies: hydrationMovies(for: trusted.reactions)
             ),
-            availabilityRepository: availability
+            availabilityRepository: availability,
+            themeRepository: ThemeRepositoryStub()
         )
 
         let snapshot = try await sut.execute(
@@ -81,7 +113,8 @@ struct DecisionEngineInputAssemblyTests {
                 candidates: [20, 30].map(candidateSeed)
             ),
             movieRepository: InputAssemblyMovieRepository(movies: [:]),
-            availabilityRepository: availability
+            availabilityRepository: availability,
+            themeRepository: ThemeRepositoryStub()
         )
 
         let snapshot = try await sut.execute(
@@ -110,7 +143,8 @@ struct DecisionEngineInputAssemblyTests {
                 candidates: [50, 40, 20, 30, 60].map(candidateSeed)
             ),
             movieRepository: InputAssemblyMovieRepository(movies: [:]),
-            availabilityRepository: availability
+            availabilityRepository: availability,
+            themeRepository: ThemeRepositoryStub()
         )
 
         let snapshot = try await sut.execute(
@@ -133,7 +167,8 @@ struct DecisionEngineInputAssemblyTests {
             availabilityRepository: InputAssemblyAvailabilityRepository(
                 evidenceByMovieID: [40: verifiedEvidence(movieID: 40, providerID: 8)],
                 failingMovieIDs: [30]
-            )
+            ),
+            themeRepository: ThemeRepositoryStub()
         )
 
         let snapshot = try await sut.execute(
@@ -153,7 +188,8 @@ struct DecisionEngineInputAssemblyTests {
             movieRepository: InputAssemblyMovieRepository(movies: [:]),
             availabilityRepository: InputAssemblyAvailabilityRepository(
                 failingMovieIDs: [30, 40]
-            )
+            ),
+            themeRepository: ThemeRepositoryStub()
         )
 
         let prepared = try await sut.prepare(trustedState: trustedState())
@@ -185,7 +221,8 @@ struct DecisionEngineInputAssemblyTests {
                 candidates: candidateIDs.map(candidateSeed)
             ),
             movieRepository: InputAssemblyMovieRepository(movies: [:]),
-            availabilityRepository: availability
+            availabilityRepository: availability,
+            themeRepository: ThemeRepositoryStub()
         )
 
         let snapshot = try await sut.execute(
@@ -209,7 +246,8 @@ struct DecisionEngineInputAssemblyTests {
                 candidates: candidateIDs.map(candidateSeed)
             ),
             movieRepository: InputAssemblyMovieRepository(movies: [:]),
-            availabilityRepository: availability
+            availabilityRepository: availability,
+            themeRepository: ThemeRepositoryStub()
         )
         let assembly = Task {
             try await sut.execute(
@@ -239,7 +277,8 @@ struct DecisionEngineInputAssemblyTests {
                 movies: hydrationMovies(for: trusted.reactions),
                 failingMovieIDs: [10]
             ),
-            availabilityRepository: InputAssemblyAvailabilityRepository()
+            availabilityRepository: InputAssemblyAvailabilityRepository(),
+            themeRepository: ThemeRepositoryStub()
         )
 
         await #expect(
@@ -270,6 +309,13 @@ private actor InputAssemblyCandidateRepository: DecisionCandidateRepository {
     ) async throws -> [DecisionCandidateSeed] {
         requestedPages.append(page)
         return page == 1 ? candidates : []
+    }
+
+    func discover(
+        _: DecisionCandidateQuery,
+        context _: DecisionCandidateContext
+    ) async throws -> [DecisionCandidateSeed] {
+        []
     }
 }
 

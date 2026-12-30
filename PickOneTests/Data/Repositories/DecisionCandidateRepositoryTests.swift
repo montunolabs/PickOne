@@ -3,7 +3,7 @@ import Testing
 
 @Suite("Decision candidate repository tests")
 struct DecisionCandidateRepositoryTests {
-    @Test("mapping keeps only accepted P1 and display metadata")
+    @Test("mapping keeps only engine and display metadata")
     func mapsAcceptedMetadataWithoutPopularity() async throws {
         let first = item(id: 42, popularity: 999)
         let second = item(id: 42, popularity: 1)
@@ -105,6 +105,13 @@ private struct CandidateClientStub: DecisionCandidateClient {
         context: DecisionCandidateContext
     ) async throws -> DecisionCandidatePageDTO {
         DecisionCandidatePageDTO(page: responsePage ?? page, results: results)
+    }
+
+    func discover(
+        _: DecisionCandidateQuery,
+        context _: DecisionCandidateContext
+    ) async throws -> DecisionCandidatePageDTO {
+        DecisionCandidatePageDTO(page: 1, results: results)
     }
 }
 

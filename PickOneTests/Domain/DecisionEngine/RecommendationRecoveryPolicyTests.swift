@@ -51,7 +51,7 @@ struct RecommendationRecoveryPolicyTests {
     func acceptedStages() {
         let stages = RecommendationSearchPolicy.accepted.stages
 
-        #expect(stages.map(\.pageRange) == [1 ... 6, 7 ... 12, 13 ... 20])
+        #expect(stages.map(\.pageRange) == [1 ... 3, 4 ... 12, 13 ... 20])
         #expect(stages.map(\.kind) == [.normal, .firstExpansion, .finalExpansion])
     }
 }

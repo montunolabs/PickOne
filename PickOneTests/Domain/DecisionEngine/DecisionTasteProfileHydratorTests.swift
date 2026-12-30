@@ -25,7 +25,7 @@ struct DecisionTasteProfileHydratorTests {
                 40: .milliseconds(10),
             ]
         )
-        let sut = HydrateDecisionTasteProfile(movieRepository: repository)
+        let sut = HydrateDecisionTasteProfile(movieRepository: repository, themeRepository: ThemeRepositoryStub())
 
         let profile = try await sut.execute(reactions: reactions)
 
@@ -53,7 +53,7 @@ struct DecisionTasteProfileHydratorTests {
             }),
             failingMovieIDs: [1, 4]
         )
-        let sut = HydrateDecisionTasteProfile(movieRepository: repository)
+        let sut = HydrateDecisionTasteProfile(movieRepository: repository, themeRepository: ThemeRepositoryStub())
 
         await #expect(
             throws: DecisionTasteProfileHydrationError.movieUnavailable(movieID: 1)
@@ -73,7 +73,7 @@ struct DecisionTasteProfileHydratorTests {
             movies: [:],
             suspendsUntilCancelled: true
         )
-        let sut = HydrateDecisionTasteProfile(movieRepository: repository)
+        let sut = HydrateDecisionTasteProfile(movieRepository: repository, themeRepository: ThemeRepositoryStub())
         let hydration = Task {
             try await sut.execute(reactions: reactions)
         }

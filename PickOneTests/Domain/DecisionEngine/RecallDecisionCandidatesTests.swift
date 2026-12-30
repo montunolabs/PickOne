@@ -3,15 +3,15 @@ import Testing
 
 @Suite("Decision candidate recall tests")
 struct RecallDecisionCandidatesTests {
-    @Test("normal recall requests exactly six pages in stable order")
-    func requestsSixOrderedPages() async throws {
+    @Test("normal recall requests the normal pages in stable order")
+    func requestsOrderedPages() async throws {
         let repository = CandidateRepositorySpy()
         let sut = RecallDecisionCandidates(repository: repository)
 
         let candidates = try await sut.execute(context: testContext())
 
-        #expect(await repository.requestedPages == [1, 2, 3, 4, 5, 6])
-        #expect(candidates.map(\.movieID) == [1, 2, 3, 4, 5, 6])
+        #expect(await repository.requestedPages == [1, 2, 3])
+        #expect(candidates.map(\.movieID) == [1, 2, 3])
     }
 
     @Test("deduplication keeps the first occurrence and page order")
@@ -20,9 +20,6 @@ struct RecallDecisionCandidatesTests {
             1: [seed(id: 10, title: "First"), seed(id: 20, title: "Second")],
             2: [seed(id: 10, title: "Duplicate"), seed(id: 30, title: "Third")],
             3: [],
-            4: [],
-            5: [],
-            6: [],
         ])
         let sut = RecallDecisionCandidates(repository: repository)
 
@@ -75,6 +72,18 @@ struct RecallDecisionCandidatesTests {
         #expect(await repository.requestedPages == [1, 2])
     }
 
+    @Test("a failed taste query keeps the results of the others")
+    func toleratesFailedQueries() async throws {
+        let sut = RecallDecisionCandidates(repository: CandidateRepositorySpy())
+
+        let candidates = try await sut.execute(
+            queries: [.popular(genreID: 27), .topRated(genreID: 27), .popular(genreID: 53)],
+            context: testContext()
+        )
+
+        #expect(candidates.map(\.movieID) == [27, 53])
+    }
+
     @Test("candidate context rejects unsupported or empty recall filters")
     func rejectsInvalidContext() {
         #expect(DecisionCandidateContext(region: .spain, selectedProviderIDs: []) == nil)
@@ -122,6 +131,16 @@ private actor CandidateRepositorySpy: DecisionCandidateRepository {
             return candidates
         }
         return try [seed(id: page)]
+    }
+
+    func discover(
+        _ query: DecisionCandidateQuery,
+        context _: DecisionCandidateContext
+    ) async throws -> [DecisionCandidateSeed] {
+        guard case let .popular(genreID) = query else {
+            throw CandidateRecallTestError.sourceFailure
+        }
+        return try [seed(id: genreID)]
     }
 }
 

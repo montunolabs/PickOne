@@ -75,6 +75,41 @@ struct TMDBDecisionCandidateClientTests {
         #expect(query?.first { $0.name == "language" }?.value == "en-US")
     }
 
+    @Test("taste queries keep the viewer's services and add their own filters", arguments: [
+        (query: DecisionCandidateQuery.popular(genreID: 27), expected: [
+            "with_genres": "27", "sort_by": "popularity.desc", "page": "1",
+        ]),
+        (query: .topRated(genreID: 27), expected: [
+            "with_genres": "27", "sort_by": "vote_average.desc", "vote_count.gte": "50",
+        ]),
+        (query: .themed(keywordIDs: [10, 20], page: 2), expected: [
+            "with_keywords": "10|20", "page": "2",
+        ]),
+    ])
+    func requestsTasteQueries(query: DecisionCandidateQuery, expected: [String: String]) async throws {
+        transport.setSuccessResponse(data: responseData)
+        let sut = TMDBDecisionCandidateClient(
+            httpClient: URLSessionHTTPClient(
+                baseURL: "https://api.themoviedb.org/3",
+                session: transport.createMockSession()
+            ),
+            apiKey: "test-token",
+            contentLocale: .spanish
+        )
+
+        _ = try await sut.discover(query, context: #require(DecisionCandidateContext(
+            region: .spain,
+            selectedProviderIDs: [8]
+        )))
+
+        let url = try #require(transport.capturedRequests.first?.url)
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        #expect(items.first { $0.name == "with_watch_providers" }?.value == "8")
+        for (name, value) in expected {
+            #expect(items.first { $0.name == name }?.value == value)
+        }
+    }
+
     private var responseData: Data {
         Data(
             """

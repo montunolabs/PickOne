@@ -186,6 +186,7 @@ private extension AppContainer {
         let searchHistory: DefaultSearchHistoryRepository
         let releaseWindow: UserDefaultsReleaseWindowRepository
         let recommendation: StubRecommendationRepository
+        let movieTheme: any MovieThemeRepository
         let decisionCandidate: DefaultDecisionCandidateRepository
         let decisionSet: DefaultDecisionSetRepository
         let calibrationCatalog: DefaultCalibrationCatalogRepository
@@ -374,6 +375,7 @@ private extension AppContainer {
                 suiteName: AppConfiguration.isUITesting ? "PickOne.UITesting.ReleaseWindow" : nil
             ),
             recommendation: StubRecommendationRepository(),
+            movieTheme: makeMovieThemeRepository(httpClient: httpClient),
             decisionCandidate: DefaultDecisionCandidateRepository(
                 client: TMDBDecisionCandidateClient(
                     httpClient: httpClient,
@@ -387,6 +389,17 @@ private extension AppContainer {
             calibrationCatalog: makeCalibrationCatalogRepository(httpClient: httpClient, viewerState: viewerState),
             streamingServiceCatalog: makeStreamingServiceCatalogRepository(httpClient: httpClient),
             availabilityClock: availabilityClock
+        )
+    }
+
+    static func makeMovieThemeRepository(httpClient: any HTTPClient) -> any MovieThemeRepository {
+        DefaultMovieThemeRepository(
+            client: TMDBMovieKeywordClient(
+                httpClient: httpClient,
+                apiKey: AppConfiguration.tmdbAPIKey
+            ),
+            cacheStore: MemoryCacheStore(),
+            ttl: AppConfiguration.movieDetailCacheTTL
         )
     }
 
@@ -453,7 +466,8 @@ private extension AppContainer {
             ProgressiveRecallDiagnosticsScenario.makeUseCase(
                 candidateRepository: repositories.decisionCandidate,
                 movieRepository: repositories.movie,
-                availabilityRepository: repositories.availability
+                availabilityRepository: repositories.availability,
+                themeRepository: repositories.movieTheme
             )
         }
     #endif
@@ -468,7 +482,8 @@ private extension AppContainer {
         let inputAssembler = AssembleDecisionEngineInput(
             candidateRepository: repositories.decisionCandidate,
             movieRepository: repositories.movie,
-            availabilityRepository: repositories.availability
+            availabilityRepository: repositories.availability,
+            themeRepository: repositories.movieTheme
         )
         return UseCases(
             getDiscoveryFeed: GetDiscoveryFeed(repository: repositories.movie),

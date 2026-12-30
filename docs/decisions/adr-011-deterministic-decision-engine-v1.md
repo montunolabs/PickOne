@@ -36,6 +36,11 @@ Watchlist movie to normal recall. Previously a saved movie could be recommended
 only when it also appeared in the popularity-ordered Discover pages. P1 scoring,
 including the Watchlist intent bonus, remains unchanged.
 
+On 2026-12-30, the Product Owner accepted
+[ADR-019](adr-019-genre-and-theme-taste-engine.md). It replaces the P1 scoring
+model, credibility rule, role assignment, visible-anchor threshold, and six-page
+normal recall below. The rest of this ADR still applies.
+
 ## Context
 
 PickOne must produce the first implementation of **Three for Tonight** for

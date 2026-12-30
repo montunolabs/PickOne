@@ -9,6 +9,7 @@ enum MovieDetailPresentationMapper {
             title: movie.title,
             releaseYear: movie.releaseYear.map(String.init),
             runtimeText: movie.runtimeFormatted,
+            genresText: MovieDisplayText.genres(movie.genres.map(\.name)),
             rating: movie.voteCount > 0 ? MovieDisplayText.rating(movie.rating) : nil,
             overview: movie.overview,
             posterURL: ImageURLBuilder.posterURL(path: movie.posterPath, size: .posterLarge),

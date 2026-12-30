@@ -91,7 +91,8 @@ struct Milestone7UpgradeEndToEndTests {
                     1: [CoordinatorTestFixtures.candidate(700)],
                 ]),
                 movieRepository: fixture.movieRepository,
-                availabilityRepository: fixture.availabilityRepository
+                availabilityRepository: fixture.availabilityRepository,
+                themeRepository: ThemeRepositoryStub()
             ),
             movieRepository: fixture.movieRepository,
             availabilityRepository: fixture.availabilityRepository,
@@ -180,7 +181,7 @@ struct Milestone7UpgradeEndToEndTests {
         )
         let shownMovieIDs: Set<Int> = [601, 602]
         let signature = try StableDecisionCycleSigner().signature(
-            for: DecisionCycleIdentity(engineModelVersion: .p1Model, profile: profile)
+            for: DecisionCycleIdentity(engineModelVersion: .current, profile: profile)
         )
         let decisionSetData = try encodeLegacyDecisionSet(
             cycleID: cycleID,
@@ -237,7 +238,7 @@ struct Milestone7UpgradeEndToEndTests {
                 UUID(uuidString: "50000000-0000-0000-0000-000000000005")
             ),
             generatedAt: LocalViewerStateTestFixtures.date,
-            engineModelVersion: DecisionEngineModelVersion.p1Model.rawValue,
+            engineModelVersion: DecisionEngineModelVersion.current.rawValue,
             cycle: DecisionCycleV1DTO(
                 id: cycleID,
                 identitySignature: signature.rawValue,

@@ -46,22 +46,22 @@ struct MovieAvailabilityView: View {
     ) -> some View {
         if destinations.count == 1, let destination = destinations.first {
             Button {
-                openURL(destination.url)
+                openURL(destination.link)
             } label: {
                 label("Watch on \(destination.provider.name)")
             }
             .primaryAction()
-            .accessibilityHint(Text("Opens \(destination.provider.name) to search for \(title)"))
+            .accessibilityHint(destination.link.hint(service: destination.provider.name, title: title))
             .accessibilityIdentifier("detail-watch-\(destination.id)")
         } else if !destinations.isEmpty {
             Menu {
                 ForEach(destinations) { destination in
                     Button {
-                        openURL(destination.url)
+                        openURL(destination.link)
                     } label: {
                         Text("Watch on \(destination.provider.name)")
                     }
-                    .accessibilityHint(Text("Opens \(destination.provider.name) to search for \(title)"))
+                    .accessibilityHint(destination.link.hint(service: destination.provider.name, title: title))
                 }
             } label: {
                 HStack(spacing: 10) {

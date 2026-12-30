@@ -3169,6 +3169,22 @@
         }
       }
     },
+    "Opens %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre %@"
+          }
+        }
+      }
+    },
     "Opens %@ to search for %@" : {
       "localizations" : {
         "en" : {

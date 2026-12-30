@@ -83,6 +83,7 @@ struct AvailabilityPresentationMapperTests {
                 AvailabilityProviderPresentationModel(id: 8, name: "Netflix", logoURL: nil),
                 AvailabilityProviderPresentationModel(id: 999_999, name: "Local", logoURL: nil),
             ],
+            region: .spain,
             showsPlaybackOptionsAction: true
         )
 

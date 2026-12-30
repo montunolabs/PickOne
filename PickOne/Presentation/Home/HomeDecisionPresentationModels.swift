@@ -30,6 +30,7 @@ struct HomeDecisionMovieItem: Identifiable, Equatable {
     let reason: String
     let details: String
     let providers: [HomeDecisionProviderItem]
+    let region: ViewingRegion
     let isSaved: Bool
     let feedbackMetadata: MovieFeedbackMetadata
     /// TMDB's page with the movie's viewing options in the viewer's region.
@@ -71,6 +72,7 @@ enum HomeDecisionPresentationMapper {
             items: snapshot.decisionSet.recommendations.compactMap { recommendation in
                 map(
                     recommendation: recommendation,
+                    region: snapshot.decisionSet.region,
                     isSaved: snapshot.savedMovieIDs.contains(recommendation.display.movieID),
                     locale: contentLocale,
                     projection: projection
@@ -81,6 +83,7 @@ enum HomeDecisionPresentationMapper {
 
     private static func map(
         recommendation: PersistedDecisionRecommendation,
+        region: ViewingRegion,
         isSaved: Bool,
         locale: Locale,
         projection: HomeMovieDisplayProjection
@@ -119,6 +122,7 @@ enum HomeDecisionPresentationMapper {
                     logoURL: ImageURLBuilder.providerLogoURL(path: provider.logoPath)
                 )
             },
+            region: region,
             isSaved: isSaved,
             feedbackMetadata: feedbackMetadata,
             playbackOptionsURL: recommendation.availability.regionalWatchURL

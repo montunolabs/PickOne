@@ -8,20 +8,21 @@ struct AvailabilityProviderPresentationModel: Identifiable, Equatable {
 
 struct EligibleAvailabilityPresentationModel: Equatable {
     let providers: [AvailabilityProviderPresentationModel]
+    let region: ViewingRegion
     let showsPlaybackOptionsAction: Bool
 
     /// The services PickOne can open for this movie.
     func destinations(title: String) -> [WatchDestination] {
         providers.compactMap { provider in
-            StreamingServiceLink.searchURL(providerID: provider.id, title: title)
-                .map { WatchDestination(provider: provider, url: $0) }
+            StreamingServiceLink(providerID: provider.id, title: title, region: region)
+                .map { WatchDestination(provider: provider, link: $0) }
         }
     }
 }
 
 struct WatchDestination: Identifiable, Equatable {
     let provider: AvailabilityProviderPresentationModel
-    let url: URL
+    let link: StreamingServiceLink
 
     var id: Int {
         provider.id

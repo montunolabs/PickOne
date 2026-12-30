@@ -100,7 +100,7 @@ struct HomePickRetryButton: View {
 struct HomeWatchControl: View {
     private struct Destination: Identifiable {
         let provider: HomeDecisionProviderItem
-        let url: URL
+        let link: StreamingServiceLink
 
         var id: Int {
             provider.id
@@ -112,15 +112,15 @@ struct HomeWatchControl: View {
 
     private var destinations: [Destination] {
         item.providers.compactMap { provider in
-            StreamingServiceLink.searchURL(providerID: provider.id, title: item.title)
-                .map { Destination(provider: provider, url: $0) }
+            StreamingServiceLink(providerID: provider.id, title: item.title, region: item.region)
+                .map { Destination(provider: provider, link: $0) }
         }
     }
 
     var body: some View {
         if destinations.count == 1, let destination = destinations.first {
             Button {
-                openURL(destination.url)
+                openURL(destination.link)
             } label: {
                 ViewThatFits(in: .horizontal) {
                     Text("Watch on \(destination.provider.name)").fixedSize()
@@ -129,17 +129,17 @@ struct HomeWatchControl: View {
             }
             .buttonStyle(HomeCardButtonStyle(isProminent: true))
             .accessibilityLabel(Text("Watch on \(destination.provider.name)"))
-            .accessibilityHint(Text("Opens \(destination.provider.name) to search for \(item.title)"))
+            .accessibilityHint(destination.link.hint(service: destination.provider.name, title: item.title))
             .accessibilityIdentifier("home-watch-\(destination.id)-\(item.id)")
         } else if !destinations.isEmpty {
             Menu {
                 ForEach(destinations) { destination in
                     Button {
-                        openURL(destination.url)
+                        openURL(destination.link)
                     } label: {
                         Text("Watch on \(destination.provider.name)")
                     }
-                    .accessibilityHint(Text("Opens \(destination.provider.name) to search for \(item.title)"))
+                    .accessibilityHint(destination.link.hint(service: destination.provider.name, title: item.title))
                     .accessibilityIdentifier("home-watch-\(destination.id)-\(item.id)")
                 }
             } label: {

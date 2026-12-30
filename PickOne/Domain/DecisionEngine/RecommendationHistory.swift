@@ -131,8 +131,8 @@ struct RecommendationSearchPolicyVersion: RawRepresentable, Equatable, Sendable 
 struct RecommendationSearchPolicy: Equatable, Sendable {
     static let accepted = Self(
         version: .boundedRecoveryV1,
-        normalPageRange: 1 ... 6,
-        firstExpansionPageRange: 7 ... 12,
+        normalPageRange: 1 ... 3,
+        firstExpansionPageRange: 4 ... 12,
         finalExpansionPageRange: 13 ... 20,
         recentWindowSize: 30,
         rolloverStep: 3

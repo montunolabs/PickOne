@@ -4,28 +4,8 @@ import Testing
 
 @Suite("Retained Decision evidence")
 struct RetainedDecisionEvidenceTests {
-    @Test("sparse quality remains valid below one-third current confidence")
-    func sparseQualityRemainsValidForSparseCurrentState() throws {
-        let source = try CoordinatorTestFixtures.envelope(currentMovieIDs: [10])
-        let trusted = try trustedState(reactions: [
-            101: .loveIt,
-            102: .didNotLikeIt,
-            103: .itWasOkay,
-        ])
-
-        let retained = try #require(
-            try ThreeForTonightSnapshotFactory.safeRetainedSnapshot(
-                source,
-                trustedState: trusted,
-                currentCycleSignature: signature(for: trusted)
-            )
-        )
-
-        #expect(retained.decisionSet.recommendations.map(\.display.movieID) == [10])
-    }
-
-    @Test("sparse quality is unsafe at one-third current confidence")
-    func sparseQualityIsUnsafeForEstablishedCurrentState() throws {
+    @Test("good ratings stay a valid reason however many movies were rated")
+    func qualityRemainsValid() throws {
         let source = try CoordinatorTestFixtures.envelope(currentMovieIDs: [10])
         let trusted = try trustedState(reactions: [
             101: .loveIt,
@@ -41,7 +21,7 @@ struct RetainedDecisionEvidenceTests {
             )
         )
 
-        #expect(retained.decisionSet.recommendations.isEmpty)
+        #expect(retained.decisionSet.recommendations.map(\.display.movieID) == [10])
     }
 
     private func trustedState(
@@ -74,7 +54,7 @@ struct RetainedDecisionEvidenceTests {
         for trusted: TrustedDecisionState
     ) throws -> DecisionCycleSignature {
         try StableDecisionCycleSigner().signature(for: DecisionCycleIdentity(
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             profile: trusted.profile,
             reactions: trusted.reactions
         ))

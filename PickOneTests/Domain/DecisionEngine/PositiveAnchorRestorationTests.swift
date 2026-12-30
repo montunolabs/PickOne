@@ -20,7 +20,8 @@ struct PositiveAnchorRestorationTests {
                 10: CoordinatorTestFixtures.movie(10),
                 155: CoordinatorTestFixtures.movie(155),
             ]),
-            viewerMovieStates: [reactionState(.loveIt)]
+            viewerMovieStates: [reactionState(.loveIt)],
+            themeRepository: sharedGriefTheme
         )
 
         let result = try await sut.load()
@@ -58,7 +59,8 @@ struct PositiveAnchorRestorationTests {
                 10: CoordinatorTestFixtures.movie(10),
                 155: CoordinatorTestFixtures.movie(155),
             ]),
-            viewerMovieStates: [reactionState(.loveIt)]
+            viewerMovieStates: [reactionState(.loveIt)],
+            themeRepository: sharedGriefTheme
         )
 
         let trusted = try trustedState(profile: profile, reaction: .loveIt)
@@ -107,6 +109,11 @@ struct PositiveAnchorRestorationTests {
         )?.decisionSet.recommendations.isEmpty == true)
     }
 
+    private var sharedGriefTheme: ThemeRepositoryStub {
+        let grief = ThemeKeyword(id: 1, theme: .grief)
+        return ThemeRepositoryStub(keywordsByMovieID: [10: [grief], 155: [grief]])
+    }
+
     private func profile(reaction: CalibrationReaction) -> ViewerProfile {
         ViewerProfile(
             profileSchemaVersion: ViewerProfile.currentSchemaVersion,
@@ -149,7 +156,7 @@ struct PositiveAnchorRestorationTests {
         for trusted: TrustedDecisionState
     ) throws -> DecisionCycleSignature {
         try StableDecisionCycleSigner().signature(for: DecisionCycleIdentity(
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             profile: trusted.profile,
             reactions: trusted.reactions
         ))
@@ -161,7 +168,7 @@ struct PositiveAnchorRestorationTests {
         anchorGenres: [DecisionGenre]?
     ) throws -> PersistedDecisionSet {
         let signature = try StableDecisionCycleSigner().signature(for: DecisionCycleIdentity(
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             profile: profile
         ))
         let drama = DecisionGenre(id: 18, name: "Drama")
@@ -201,7 +208,7 @@ struct PositiveAnchorRestorationTests {
         return try PersistedDecisionSet(
             id: UUID(),
             generatedAt: Date(timeIntervalSince1970: 1000),
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             cycle: DecisionCycle(
                 id: UUID(),
                 identitySignature: signature,
@@ -218,7 +225,7 @@ struct PositiveAnchorRestorationTests {
         profile: ViewerProfile
     ) throws -> PersistedDecisionSet {
         let signature = try StableDecisionCycleSigner().signature(for: DecisionCycleIdentity(
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             profile: profile
         ))
         let unnamedDrama = DecisionGenre(id: 18)
@@ -258,7 +265,7 @@ struct PositiveAnchorRestorationTests {
         return try PersistedDecisionSet(
             id: UUID(),
             generatedAt: Date(timeIntervalSince1970: 1000),
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             cycle: DecisionCycle(
                 id: UUID(),
                 identitySignature: signature,

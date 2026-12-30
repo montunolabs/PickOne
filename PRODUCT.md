@@ -386,12 +386,10 @@ accepted or replace the behavior in this document.
 
 The set should contain:
 
-1. **Safe Choice** — the highest-confidence option based on the available
-   evidence
-2. **Stretch Choice** — a compatible option with a meaningful difference in
-   tone, style, genre, or tradeoff
-3. **Discovery Choice** — a less obvious option with a credible connection to
-   the viewer's preferences or current context
+1. **Safe Choice** — the best match in the genre the viewer prefers
+2. **Stretch Choice** — a good match that is clearly different from the first
+3. **Discovery Choice** — a well-rated movie that few people know, connected to
+   the viewer's preferences
 
 Home is titled `Tonight` / `Esta noche`. The three recommendations are equal
 rows, poster on the left and decision facts on the right, that fit together on
@@ -419,21 +417,37 @@ The short reason uses the strongest supported semantic evidence in this order:
 
 1. saved Watchlist intent combined with a real taste match;
 2. a positive `Love it` or `Like it` movie anchor;
-3. learned positive genre affinities;
-4. general quality evidence while the profile is sparse.
+3. a theme found in several liked movies, or a genre the viewer likes;
+4. good ratings.
 
 The Safe, Stretch, or Discovery role communicates how the set was composed.
 Diversity alone never replaces the reason that the movie fits.
 
-A visible positive-anchor explanation is stricter than the underlying P1
-similarity score. Its anchor must have the Viewer's current `Love it` or `Like
-it` reaction, share at least one genre with the candidate, and reach genre
-Jaccard similarity of at least `1/3`. Release era may reinforce that real genre
-connection but cannot justify an anchor by itself. The copy stays short enough
-to be read in full on the card: it names the anchor movie and the reaction, as
-in `Because you loved Arrival`, and leaves the shared genres and era out.
-Persisted anchor evidence must still match the current reaction and metadata
-threshold when the set is restored or published.
+A card may name a movie only when the viewer currently rates it `Love it` or
+`Like it`, both movies suit the same audience, and they share a theme. Horror,
+animation, family, music, romance, war, western, and documentary define an
+audience: a thriller is not a reason to recommend a horror movie, even if both
+are thrillers. Two movies with the same genres and no common theme can still be
+very different, so the card then names the genre the viewer likes.
+
+When the shared theme is specific, the card names it, as in `Supernatural
+horror, like Hereditary`. When it is broad, such as grief or family, the card
+names the movie and the reaction, as in `Because you loved Arrival`. The copy
+stays short enough to be read in full. A stored reason must still match the
+current reaction when the set is restored or published.
+
+The viewer's taste follows these rules:
+
+- liking one movie of a genre keeps that genre welcome, even if others of the
+  genre were disliked;
+- disliking one movie never rejects its genre, and disliking a movie that most
+  people rate badly counts even less;
+- disliking two or more well-rated movies of an audience-defining genre, without
+  liking any, stops recommending it. A saved movie is exempt;
+- an audience-defining genre without any reaction is unknown, so it cannot be
+  the Safe Choice.
+
+A card only names genres that Movie Detail also shows for that movie.
 
 Every genre named to the Viewer must use a human-readable label. TMDB genre IDs
 may support internal identity, comparison, and scoring, but they must never
@@ -559,7 +573,7 @@ Watch state, Watchlist intent, and preference are distinct meanings:
 - a Movie reaction implies watched and replaces any earlier reaction;
 - removing a reaction preserves watched;
 - `Not interested` means an unwatched title is excluded stably, but it is not a
-  genre or era dislike and contributes no P1 affinity;
+  dislike of its genre or themes;
 - explicit rewatch intent is not supported in this version.
 
 Rating, watched, `Not interested`, and Watchlist actions apply the transition
@@ -675,7 +689,8 @@ decision explicitly enables them. Ad-supported access is eligible only when it
 belongs to the plan the user selected.
 
 Recommendation candidates come from TMDB Discover and from every saved,
-unwatched Watchlist movie, whatever its popularity. A saved movie competes under
+unwatched Watchlist movie, whatever its popularity. Discover provides the most
+popular movies and also movies of the genres and themes the viewer likes. A saved movie competes under
 the same eligibility, credibility, and recent-suppression rules as any other;
 saving it does not guarantee a place in the set.
 
@@ -1010,8 +1025,8 @@ As of the last review:
   movie's services, never as a provider deep link.
 - When PickOne has no link for a movie's service, the Home watch button opens
   that TMDB page and names TMDB as its destination.
-- Decision Engine v1 uses the accepted deterministic P1 formula, eligibility,
-  diversity, role, tie-breaking, and evidence rules in ADR-011.
+- The Decision Engine compares genres and themes with the deterministic rules in
+  ADR-019. ADR-011 keeps the eligibility and persistence rules.
 - Main navigation for Milestone 6 is `Home`, `Search`, `Discover`, `Watchlist`,
   and `Settings`; Ask remains implemented but hidden until its later milestone.
 - Recommendation-cycle identity includes engine version, current Movie
@@ -1022,18 +1037,14 @@ As of the last review:
   bytes, attempts regeneration, and exposes Retry if recovery fails without
   modifying profile, Watchlist, or Search History.
 - Recommendation explanations prefer Watchlist intent plus a real taste match,
-  then a positive movie anchor, then positive genre affinity, then quality for
-  sparse profiles. Product roles communicate composition; diversity is not a
+  then a positive movie anchor, then a liked theme or genre, then good ratings. Product roles communicate composition; diversity is not a
   substitute for fit evidence.
 - Recommendation copy never exposes numeric genre IDs. A genre may be named
   only from trusted human-readable metadata; unlabelled genre evidence must be
   resolved, omitted, or cause explanation repair rather than produce an
   internal fallback such as `genre 28`.
-- A visible positive anchor is limited to the current `Love it` or `Like it`
-  reaction, at least one shared genre, and genre Jaccard similarity of at least
-  `1/3`. Era may strengthen but never establish the anchor. Direct and
-  Watchlist-wrapped copy names only the anchor movie and the reaction. This
-  explanation rule does not change P1 scoring.
+- A card names a liked movie only when both have the same audience-defining
+  genres and a common theme, and names that theme when it is specific.
 - Viewer Profile is persisted viewing configuration and calibration lifecycle;
   Taste Profile is derived from current Movie reactions and the Decision Engine
   version rather than persisted as another source of truth.
@@ -1051,7 +1062,7 @@ As of the last review:
 - `My movies` is the final Settings label for current ratings, watched-only
   movies, and `Not interested`; Watchlist-only titles do not appear there.
 - `Not interested` is a stable unwatched title exclusion. It does not become a
-  negative genre or era affinity and is not available for a watched movie.
+  negative genre or theme affinity and is not available for a watched movie.
 - Viewer Movie State transitions clear conflicting intent according to
   Milestone 7 without restoring it later: rating or watched removes Watchlist,
   unwatching removes a rating, and saving to Watchlist clears `Not interested`.
@@ -1143,8 +1154,9 @@ resolve their own deferred behavior rather than infer it from this scope.
   is the completed implementation specification for the deterministic Decision
   Engine and persistent Home set.
 - [`docs/decisions/adr-011-deterministic-decision-engine-v1.md`](docs/decisions/adr-011-deterministic-decision-engine-v1.md)
-  defines the accepted P1 model, eligibility, composition, explanation, and
-  persistence architecture.
+  defines eligibility and persistence of recommendations.
+- [`docs/decisions/adr-019-genre-and-theme-taste-engine.md`](docs/decisions/adr-019-genre-and-theme-taste-engine.md)
+  defines how genres and themes score, select, and explain recommendations.
 - [`docs/milestones/milestone-5-viewer-profile-onboarding.md`](docs/milestones/milestone-5-viewer-profile-onboarding.md)
   is the completed specification and implementation record for viewer-profile
   onboarding.

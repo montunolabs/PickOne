@@ -57,19 +57,6 @@ struct DecisionSetCompositeValidationTests {
                 ),
                 diversity: nil
             ),
-            RecommendationEvidence(
-                primary: .positiveAnchor(
-                    PositiveAnchorEvidence(
-                        movieID: 155,
-                        movieTitle: "Weak anchor",
-                        reaction: .loved,
-                        anchorGenres: [action, adventure, comedy, drama, thriller],
-                        sharedGenres: [drama],
-                        eraMatch: nil
-                    )
-                ),
-                diversity: nil
-            ),
         ]
 
         for evidence in invalidEvidence {
@@ -167,7 +154,7 @@ struct DecisionSetCompositeValidationTests {
         return try PersistedDecisionSet(
             id: UUID(),
             generatedAt: Date(timeIntervalSince1970: 1_700_000_001),
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             cycle: DecisionCycle(id: UUID(), identitySignature: signature, shownMovieIDs: movieIDs),
             sourceViewerStateSnapshotID: ViewerStateSnapshotID(rawValue: UUID()),
             region: .spain,

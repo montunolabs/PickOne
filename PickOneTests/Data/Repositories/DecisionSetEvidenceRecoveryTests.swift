@@ -70,18 +70,14 @@ struct DecisionSetEvidenceRecoveryTests {
                 diversityKind: nil
             ),
             RecommendationEvidenceV1DTO(
-                primaryKind: "positiveAnchor",
+                primaryKind: "positiveGenreAffinity",
                 tasteKind: nil,
-                anchor: replacing(
-                    anchor,
-                    anchorGenres: [
-                        genre,
-                        DecisionGenreV1DTO(id: 12, name: "Adventure"),
-                        DecisionGenreV1DTO(id: 28, name: "Action"),
-                        DecisionGenreV1DTO(id: 35, name: "Comedy"),
-                    ]
+                anchor: nil,
+                affinity: PositiveAffinityEvidenceV1DTO(
+                    genres: [],
+                    eraStartingYear: nil,
+                    theme: "unknownTheme"
                 ),
-                affinity: nil,
                 diversityKind: nil
             ),
         ]
@@ -465,7 +461,7 @@ private extension DecisionSetEvidenceRecoveryTests {
         let decisionSet = try PersistedDecisionSet(
             id: UUID(),
             generatedAt: Date(timeIntervalSince1970: 1_700_000_001),
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             cycle: cycle.presenting(movieIDs: [20]),
             sourceViewerStateSnapshotID: ViewerStateSnapshotID(rawValue: UUID()),
             region: .spain,

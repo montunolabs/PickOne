@@ -8,68 +8,25 @@ struct HydrateDecisionTasteProfile: Sendable {
     private static let requestLimit = 4
 
     private let movieRepository: any MovieRepository
+    private let themeRepository: any MovieThemeRepository
 
-    init(movieRepository: any MovieRepository) {
+    init(
+        movieRepository: any MovieRepository,
+        themeRepository: any MovieThemeRepository
+    ) {
         self.movieRepository = movieRepository
+        self.themeRepository = themeRepository
     }
 
     func execute(
         reactions: [Int: MovieReaction]
-    ) async throws -> P1TasteProfile {
+    ) async throws -> TasteProfile {
         let orderedReactions = reactions.sorted { $0.key < $1.key }
-        var results = [HydrationResult?](
-            repeating: nil,
-            count: orderedReactions.count
-        )
-        var nextIndex = 0
-
-        try await withThrowingTaskGroup(
-            of: (Int, HydrationResult).self
-        ) { group in
-            func addTask(at index: Int) {
-                let (movieID, reaction) = orderedReactions[index]
-                group.addTask {
-                    let diagnostics = RecommendationDiagnosticsContext.operation
-                    diagnostics?.tasteHydrationStarted()
-                    defer { diagnostics?.tasteHydrationFinished() }
-                    do {
-                        let movie = try await movieRepository.getMovieDetail(
-                            id: movieID,
-                            policy: .returnCacheElseLoad
-                        ).value
-                        guard movie.id == movieID else {
-                            return (index, .failure)
-                        }
-                        return (index, .evidence(TasteReactionEvidence(
-                            movieID: movieID,
-                            movieTitle: movie.title,
-                            reaction: reaction.calibrationReaction,
-                            genres: Set(movie.genres.map {
-                                DecisionGenre(id: $0.id, name: $0.name)
-                            }),
-                            releaseYear: movie.releaseYear
-                        )))
-                    } catch is CancellationError {
-                        throw CancellationError()
-                    } catch {
-                        return (index, .failure)
-                    }
-                }
-            }
-
-            while nextIndex < min(Self.requestLimit, orderedReactions.count) {
-                addTask(at: nextIndex)
-                nextIndex += 1
-            }
-
-            while let (index, result) = try await group.next() {
-                results[index] = result
-                try Task.checkCancellation()
-                if nextIndex < orderedReactions.count {
-                    addTask(at: nextIndex)
-                    nextIndex += 1
-                }
-            }
+        let results = try await boundedConcurrentMap(
+            orderedReactions,
+            limit: Self.requestLimit
+        ) { movieID, reaction in
+            try await hydrate(movieID: movieID, reaction: reaction)
         }
 
         var orderedEvidence: [TasteReactionEvidence] = []
@@ -82,7 +39,40 @@ struct HydrateDecisionTasteProfile: Sendable {
             }
             orderedEvidence.append(evidence)
         }
-        return P1TasteProfile(evidence: orderedEvidence)
+        return TasteProfile(evidence: orderedEvidence)
+    }
+
+    private func hydrate(
+        movieID: Int,
+        reaction: MovieReaction
+    ) async throws -> HydrationResult {
+        let diagnostics = RecommendationDiagnosticsContext.operation
+        diagnostics?.tasteHydrationStarted()
+        defer { diagnostics?.tasteHydrationFinished() }
+        do {
+            async let themeKeywords = themeRepository.themeKeywordsIfAvailable(movieID: movieID)
+            let movie = try await movieRepository.getMovieDetail(
+                id: movieID,
+                policy: .returnCacheElseLoad
+            ).value
+            guard movie.id == movieID else {
+                return .failure
+            }
+            return await .evidence(TasteReactionEvidence(
+                movieID: movieID,
+                movieTitle: movie.title,
+                reaction: reaction.calibrationReaction,
+                genres: Set(movie.genres.map {
+                    DecisionGenre(id: $0.id, name: $0.name)
+                }),
+                themeKeywords: themeKeywords,
+                voteAverage: movie.voteCount > 0 ? movie.rating : nil
+            ))
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            return .failure
+        }
     }
 }
 

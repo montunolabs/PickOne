@@ -217,7 +217,7 @@ struct DecisionSetMigrationCoordinatorTests {
         profile: ViewerProfile
     ) throws -> DecisionCycleSignature {
         try StableDecisionCycleSigner().signature(for: DecisionCycleIdentity(
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             profile: profile
         ))
     }

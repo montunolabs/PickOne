@@ -19,7 +19,9 @@ struct MovieDetailPresentationMapperTests {
                 voteCount: 100,
                 posterPath: "/posterA.jpg",
                 backdropPath: "/backdropA.jpg",
-                genres: [],
+                genres: ["Horror", "Thriller", "Mystery", "Drama"].enumerated().map {
+                    Genre(id: $0.offset + 1, name: $0.element)
+                },
                 tagline: nil
             ),
             similar: [
@@ -38,6 +40,7 @@ struct MovieDetailPresentationMapperTests {
         let model = MovieDetailPresentationMapper.map(snapshot: snapshot)
 
         #expect(model.title == "Movie A")
+        #expect(model.genresText == "Horror · Thriller · Mystery")
         #expect(model.similar.count == 1)
         #expect(model.isCreditsUnavailable == true)
         #expect(model.directorName == "Director")

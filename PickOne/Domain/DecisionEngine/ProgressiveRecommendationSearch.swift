@@ -154,6 +154,8 @@ extension ThreeForTonightCoordinator {
             var batch = try await inputAssembler.recallAndEnrich(
                 pages: stage.pageRange,
                 prepared: prepared,
+                tasteQueries: stage.kind == .normal
+                    ? TasteRecallPlan.queries(for: prepared.profile) : [],
                 excludingMovieIDs: excludedMovieIDs,
                 alreadyRecalledMovieIDs: recalledMovieIDs
             )

@@ -1,5 +1,9 @@
 # Decision Engine v1 — Product Fixtures
 
+> Historical. These fixtures describe the P1 model, replaced by
+> [ADR-019](../decisions/adr-019-genre-and-theme-taste-engine.md). The current
+> rules are covered by the tests in `PickOneTests/Domain/DecisionEngine`.
+
 **Status:** Accepted supporting evidence — P1 selected by ADR-011
 **Purpose:** Preserve the observable product constraints used to select the
 canonical Milestone 6 model. ADR-011 owns the final P1 constants and rules.

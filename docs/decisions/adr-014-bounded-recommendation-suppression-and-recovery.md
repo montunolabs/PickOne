@@ -20,6 +20,10 @@ This ADR defines the persistence and orchestration correction. It changes no
 P1 score, credibility threshold, availability rule, reaction meaning, or
 explicit Viewer Movie State exclusion.
 
+On 2026-12-30, [ADR-019](adr-019-genre-and-theme-taste-engine.md) changed the
+normal recall to pages 1–3 plus queries from taste, and the first expansion to
+pages 4–12. The twenty-page limit is unchanged.
+
 ## Context
 
 The final Milestone 7 implementation stores every previously presented movie

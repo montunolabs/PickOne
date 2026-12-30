@@ -66,15 +66,12 @@ extension PositiveAnchorEvidence {
         if let anchorGenres {
             let anchorGenreIDs = Set(anchorGenres.map(\.id))
             let actualSharedGenreIDs = displayGenreIDs.intersection(anchorGenreIDs)
-            let unionGenreIDs = displayGenreIDs.union(anchorGenreIDs)
             guard
                 !anchorGenres.isEmpty,
                 anchorGenres.allSatisfy({ $0.id > 0 }),
                 anchorGenreIDs.count == anchorGenres.count,
                 !actualSharedGenreIDs.isEmpty,
-                actualSharedGenreIDs == evidenceGenreIDs,
-                Double(actualSharedGenreIDs.count) / Double(unionGenreIDs.count)
-                >= 1.0 / 3.0
+                actualSharedGenreIDs == evidenceGenreIDs
             else {
                 throw DecisionSetValidationError.invalidEvidence
             }
@@ -114,8 +111,8 @@ extension PositiveAffinityEvidence {
             !requiresReadableGenreEvidence || genres.allSatisfy({ $0.name != nil }),
             evidenceGenreIDs.count == genres.count,
             evidenceGenreIDs.isSubset(of: displayGenreIDs),
-            !genres.isEmpty || era != nil,
-            !requiresGenre || !genres.isEmpty
+            !genres.isEmpty || era != nil || theme != nil,
+            !requiresGenre || !genres.isEmpty || theme != nil
         else {
             throw DecisionSetValidationError.invalidEvidence
         }

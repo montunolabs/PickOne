@@ -284,11 +284,13 @@ struct PositiveAnchorEvidenceV1DTO: Codable, Equatable, Sendable {
     let anchorGenres: [DecisionGenreV1DTO]?
     let sharedGenres: [DecisionGenreV1DTO]
     let eraMatch: RecommendationEraMatchV1DTO?
+    var sharedTheme: String?
 }
 
 struct PositiveAffinityEvidenceV1DTO: Codable, Equatable, Sendable {
     let genres: [DecisionGenreV1DTO]
     let eraStartingYear: Int?
+    var theme: String?
 }
 
 struct RecommendationEraMatchV1DTO: Codable, Equatable, Sendable {

@@ -24,4 +24,13 @@ struct DefaultDecisionCandidateRepository: DecisionCandidateRepository {
         }
         return response.results.compactMap(DecisionCandidateMapper.map)
     }
+
+    func discover(
+        _ query: DecisionCandidateQuery,
+        context: DecisionCandidateContext
+    ) async throws -> [DecisionCandidateSeed] {
+        try await client.discover(query, context: context)
+            .results
+            .compactMap(DecisionCandidateMapper.map)
+    }
 }

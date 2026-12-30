@@ -1,7 +1,11 @@
 import Foundation
 
 enum DecisionEngineModelVersion: String, Equatable, Sendable {
-    case p1Model = "P1"
+    /// Genres and era. Only read, to replace its recommendations.
+    case genresAndEra = "P1"
+    case genresAndThemes = "P2"
+
+    static let current = genresAndThemes
 }
 
 enum DecisionViewingContext: String, Equatable, Sendable {

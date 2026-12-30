@@ -12,13 +12,12 @@ struct DecisionRepairComposerTests {
 
     @Test("retains valid members, fills open slots, and restores prefix roles")
     func retainsAndFillsOpenSlots() throws {
-        let profile = P1TasteProfile(evidence: [
+        let profile = TasteProfile(evidence: [
             TasteReactionEvidence(
                 movieID: 900,
                 movieTitle: "Anchor",
                 reaction: .loveIt,
-                genres: [DecisionGenre(id: 1, name: "Drama")],
-                releaseYear: 2020
+                genres: [DecisionGenre(id: 1, name: "Drama")]
             ),
         ])
         let candidates = try [
@@ -35,7 +34,7 @@ struct DecisionRepairComposerTests {
             currentCycleShownMovieIDs: [20, 30]
         )
 
-        let selection = P1DecisionRepairComposer().compose(
+        let selection = DecisionRepairComposer().compose(
             input: input,
             mandatoryRetainedMovieIDs: [20, 30],
             maximumCount: 3
@@ -55,14 +54,14 @@ struct DecisionRepairComposerTests {
         let watched = try candidate(id: 10, genreID: 1, rating: 8.5)
         let replacement = try candidate(id: 20, genreID: 2, rating: 8.4)
         let input = DecisionEngineInput(
-            profile: P1TasteProfile(evidence: []),
+            profile: TasteProfile(evidence: []),
             candidates: [watched, replacement],
             recommendationExcludedMovieIDs: [10],
             savedUnwatchedMovieIDs: [],
             currentCycleShownMovieIDs: []
         )
 
-        let selection = P1DecisionRepairComposer().compose(
+        let selection = DecisionRepairComposer().compose(
             input: input,
             mandatoryRetainedMovieIDs: [10],
             maximumCount: 3

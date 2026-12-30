@@ -22,7 +22,7 @@ struct WatchlistRecallTests {
 
         #expect(movieIDs(in: snapshot).count == 3)
         #expect(movieIDs(in: snapshot).contains(500))
-        #expect(await candidates.requestedPages == Array(1 ... 6))
+        #expect(await candidates.requestedPages == Array(1 ... 3))
     }
 
     @Test("saved movies fill the set when Discover returns nothing")

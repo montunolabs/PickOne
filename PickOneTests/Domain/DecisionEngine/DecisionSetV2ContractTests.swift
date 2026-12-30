@@ -14,7 +14,7 @@ struct DecisionSetV2ContractTests {
         let decisionSet = try PersistedDecisionSet(
             id: UUID(),
             generatedAt: Date(timeIntervalSince1970: 1000),
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             cycle: DecisionCycle(
                 id: UUID(),
                 identitySignature: signature

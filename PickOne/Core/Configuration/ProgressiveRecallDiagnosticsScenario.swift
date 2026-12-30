@@ -6,7 +6,8 @@
         static func makeUseCase(
             candidateRepository: any DecisionCandidateRepository,
             movieRepository: any MovieRepository,
-            availabilityRepository: any AvailabilityRepository
+            availabilityRepository: any AvailabilityRepository,
+            themeRepository: any MovieThemeRepository
         ) -> any ThreeForTonightUseCase {
             let state = ProgressiveRecallDiagnosticsState()
             let diagnosticCandidates = ProgressiveRecallCandidateSource(
@@ -23,7 +24,8 @@
                 inputAssembler: AssembleDecisionEngineInput(
                     candidateRepository: diagnosticCandidates,
                     movieRepository: movieRepository,
-                    availabilityRepository: diagnosticAvailability
+                    availabilityRepository: diagnosticAvailability,
+                    themeRepository: themeRepository
                 ),
                 movieRepository: movieRepository,
                 availabilityRepository: diagnosticAvailability,
@@ -70,6 +72,14 @@
             guard let candidate else { return [] }
             state.suppress(candidate.movieID)
             return [candidate]
+        }
+
+        /// Diagnostics measure the page expansions, which these queries would hide.
+        func discover(
+            _: DecisionCandidateQuery,
+            context _: DecisionCandidateContext
+        ) async throws -> [DecisionCandidateSeed] {
+            []
         }
 
         private func syntheticPageCandidate(_ page: Int) -> [DecisionCandidateSeed] {

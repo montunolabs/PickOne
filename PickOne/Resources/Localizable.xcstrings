@@ -52,6 +52,23 @@
         }
       }
     },
+    "%@, like %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, like %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, como %@"
+          }
+        }
+      }
+    },
     "%lld picks" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -205,6 +222,40 @@
         }
       }
     },
+    "Adventure and exploration" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adventure and exploration"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aventura y exploración"
+          }
+        }
+      }
+    },
+    "Aliens" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aliens"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extraterrestres"
+          }
+        }
+      }
+    },
     "All" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -269,6 +320,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tasa de películas ya vistas"
+          }
+        }
+      }
+    },
+    "Anime" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anime"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anime"
           }
         }
       }
@@ -392,23 +460,6 @@
         }
       }
     },
-    "Backed by strong ratings and broad viewer evidence" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Backed by strong ratings and broad viewer evidence"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avalada por buenas valoraciones y un amplio respaldo del público"
-          }
-        }
-      }
-    },
     "Because you %@ %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -422,6 +473,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Porque %@ %@"
+          }
+        }
+      }
+    },
+    "Body horror" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body horror"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terror corporal"
           }
         }
       }
@@ -524,6 +592,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancela esta elección sin cambiar el estado de vista."
+          }
+        }
+      }
+    },
+    "Cars and racing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cars and racing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coches y carreras"
           }
         }
       }
@@ -663,6 +748,23 @@
         }
       }
     },
+    "Coming of age" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coming of age"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paso a la madurez"
+          }
+        }
+      }
+    },
     "Completed measurement will be deleted. Active sessions, pending confirmations, PickOne badges, movies and preferences are preserved." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -676,6 +778,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se eliminará la medición completada. Se conservarán las sesiones activas, las confirmaciones pendientes, las insignias de PickOne, las películas y las preferencias."
+          }
+        }
+      }
+    },
+    "Complicated love" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complicated love"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amores complicados"
           }
         }
       }
@@ -951,6 +1070,23 @@
         }
       }
     },
+    "Courtroom drama" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Courtroom drama"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drama judicial"
+          }
+        }
+      }
+    },
     "Credits are unavailable right now." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -964,6 +1100,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El reparto no está disponible ahora mismo."
+          }
+        }
+      }
+    },
+    "Dark comedy and satire" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark comedy and satire"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Humor negro y sátira"
           }
         }
       }
@@ -1222,6 +1375,23 @@
         }
       }
     },
+    "Dystopian future" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dystopian future"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Futuro distópico"
+          }
+        }
+      }
+    },
     "Exhausted results" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1273,6 +1443,40 @@
         }
       }
     },
+    "Family" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Family"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Familia"
+          }
+        }
+      }
+    },
+    "Family animation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Family animation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animación familiar"
+          }
+        }
+      }
+    },
     "Feedback controls are unavailable until movie details can be loaded." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1320,6 +1524,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo guardar tu valoración"
+          }
+        }
+      }
+    },
+    "Film noir" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Film noir"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cine negro"
           }
         }
       }
@@ -1511,6 +1732,23 @@
         }
       }
     },
+    "Friendship" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friendship"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historias de amistad"
+          }
+        }
+      }
+    },
     "Get Picks" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1579,6 +1817,23 @@
         }
       }
     },
+    "Grief" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grief"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duelo y pérdida"
+          }
+        }
+      }
+    },
     "Have you seen it?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1609,6 +1864,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No la he visto"
+          }
+        }
+      }
+    },
+    "Heists" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heists"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atracos"
+          }
+        }
+      }
+    },
+    "Highly rated" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highly rated"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy bien valorada"
+          }
+        }
+      }
+    },
+    "Hitmen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hitmen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asesinos a sueldo"
           }
         }
       }
@@ -1799,6 +2105,23 @@
         }
       }
     },
+    "Introspective" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introspective"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retrato íntimo"
+          }
+        }
+      }
+    },
     "It was okay" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1897,6 +2220,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Últimos 10 años"
+          }
+        }
+      }
+    },
+    "LGBT stories" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LGBT stories"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historias LGBT"
           }
         }
       }
@@ -2104,6 +2444,23 @@
         }
       }
     },
+    "Magic and fantasy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magic and fantasy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magia y fantasía"
+          }
+        }
+      }
+    },
     "Mark unwatched" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2134,6 +2491,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marcar como vista"
+          }
+        }
+      }
+    },
+    "Martial arts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Martial arts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artes marciales"
           }
         }
       }
@@ -2221,6 +2595,40 @@
         }
       }
     },
+    "Military" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Military"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aviones y ejército"
+          }
+        }
+      }
+    },
+    "Monsters" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monsters"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monstruos"
+          }
+        }
+      }
+    },
     "More options for %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2285,6 +2693,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cada película cuenta una vez por sesión. Las sesiones anteriores sin datos de observación se excluyen de esta tasa."
+          }
+        }
+      }
+    },
+    "Murder mystery" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Murder mystery"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misterio por resolver"
+          }
+        }
+      }
+    },
+    "Music" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Música"
           }
         }
       }
@@ -2743,6 +3185,23 @@
         }
       }
     },
+    "Organized crime" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organized crime"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crimen organizado"
+          }
+        }
+      }
+    },
     "Pending confirmations" : {
       "localizations" : {
         "en" : {
@@ -2772,6 +3231,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elecciones pendientes"
+          }
+        }
+      }
+    },
+    "Period drama" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Period drama"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cine de época"
           }
         }
       }
@@ -2908,6 +3384,23 @@
         }
       }
     },
+    "Political intrigue" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Political intrigue"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intriga política"
+          }
+        }
+      }
+    },
     "Postponements" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2989,6 +3482,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preparando películas para conocer tus gustos…"
+          }
+        }
+      }
+    },
+    "Psychological horror" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psychological horror"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terror psicológico"
+          }
+        }
+      }
+    },
+    "Psychological thriller" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psychological thriller"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspense psicológico"
           }
         }
       }
@@ -3108,6 +3635,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leer más"
+          }
+        }
+      }
+    },
+    "Real lives" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Real lives"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vidas reales"
           }
         }
       }
@@ -3448,6 +3992,23 @@
         }
       }
     },
+    "Revenge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenge"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venganza"
+          }
+        }
+      }
+    },
     "Review My movies" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3478,6 +4039,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revisar servicios de streaming"
+          }
+        }
+      }
+    },
+    "Robots and artificial intelligence" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Robots and artificial intelligence"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Robots e inteligencia artificial"
+          }
+        }
+      }
+    },
+    "Romantic comedy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Romantic comedy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comedia romántica"
           }
         }
       }
@@ -3787,6 +4382,23 @@
         }
       }
     },
+    "Serial killers" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serial killers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asesinos en serie"
+          }
+        }
+      }
+    },
     "Services" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3923,6 +4535,74 @@
         }
       }
     },
+    "Slasher" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slasher"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slasher"
+          }
+        }
+      }
+    },
+    "Space" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espacio"
+          }
+        }
+      }
+    },
+    "Spies" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spies"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espías"
+          }
+        }
+      }
+    },
+    "Sports" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sports"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deporte"
+          }
+        }
+      }
+    },
     "Start now" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4004,6 +4684,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Algo diferente"
+          }
+        }
+      }
+    },
+    "Superheroes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superheroes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superhéroes"
+          }
+        }
+      }
+    },
+    "Supernatural horror" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supernatural horror"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terror sobrenatural"
+          }
+        }
+      }
+    },
+    "Survival" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Survival"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supervivencia"
           }
         }
       }
@@ -4229,6 +4960,23 @@
         }
       }
     },
+    "Time travel and parallel worlds" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time travel and parallel worlds"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viajes en el tiempo y mundos paralelos"
+          }
+        }
+      }
+    },
     "Tonight" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4276,6 +5024,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se han podido guardar las recomendaciones. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "True crime" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "True crime"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crímenes reales"
           }
         }
       }
@@ -4416,6 +5181,23 @@
         }
       }
     },
+    "Vampires and werewolves" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vampires and werewolves"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vampiros y hombres lobo"
+          }
+        }
+      }
+    },
     "Version %@ (%@)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4480,6 +5262,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visitar The Movie Database"
+          }
+        }
+      }
+    },
+    "War" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "War"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guerra"
           }
         }
       }
@@ -5143,6 +5942,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ %@"
+          }
+        }
+      }
+    },
+    "Zombies" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zombies"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zombis"
           }
         }
       }

@@ -234,14 +234,16 @@ private extension DefaultDecisionSetRepository {
             reaction: reaction,
             anchorGenres: anchor.anchorGenres?.map(map),
             sharedGenres: anchor.sharedGenres.map(map),
-            eraMatch: eraMatch
+            eraMatch: eraMatch,
+            sharedTheme: anchor.sharedTheme?.rawValue
         )
     }
 
     private func map(_ affinity: PositiveAffinityEvidence) -> PositiveAffinityEvidenceV1DTO {
         PositiveAffinityEvidenceV1DTO(
             genres: affinity.genres.map(map),
-            eraStartingYear: affinity.era?.startingYear
+            eraStartingYear: affinity.era?.startingYear,
+            theme: affinity.theme?.rawValue
         )
     }
 }
@@ -437,14 +439,22 @@ private extension DefaultDecisionSetRepository {
             default:
                 throw DecisionSetValidationError.invalidEvidence
         }
-        return PositiveAnchorEvidence(
+        return try PositiveAnchorEvidence(
             movieID: dto.movieID,
             movieTitle: title,
             reaction: reaction,
             anchorGenres: dto.anchorGenres?.map(map),
             sharedGenres: genres,
-            eraMatch: eraMatch
+            eraMatch: eraMatch,
+            sharedTheme: dto.sharedTheme.map(mapTheme)
         )
+    }
+
+    private func mapTheme(_ rawValue: String) throws -> MovieTheme {
+        guard let theme = MovieTheme(rawValue: rawValue) else {
+            throw DecisionSetValidationError.invalidEvidence
+        }
+        return theme
     }
 
     private func map(_ dto: PositiveAffinityEvidenceV1DTO) throws -> PositiveAffinityEvidence {
@@ -452,13 +462,14 @@ private extension DefaultDecisionSetRepository {
         guard
             genres.allSatisfy({ $0.id > 0 }),
             Set(genres.map(\.id)).count == genres.count,
-            !genres.isEmpty || dto.eraStartingYear != nil
+            !genres.isEmpty || dto.eraStartingYear != nil || dto.theme != nil
         else {
             throw DecisionSetValidationError.invalidEvidence
         }
         return try PositiveAffinityEvidence(
             genres: genres,
-            era: dto.eraStartingYear.map(mapDecade)
+            era: dto.eraStartingYear.map(mapDecade),
+            theme: dto.theme.map(mapTheme)
         )
     }
 

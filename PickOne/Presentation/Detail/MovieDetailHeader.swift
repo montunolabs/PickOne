@@ -17,6 +17,9 @@ struct MovieDetailHeader: View {
             if let facts = MovieDisplayText.facts(data.releaseYear, data.runtimeText) {
                 Text(verbatim: facts)
             }
+            if let genres = data.genresText {
+                Text(verbatim: genres)
+            }
             if let rating = data.rating {
                 Text("Average rating: \(rating)")
             }

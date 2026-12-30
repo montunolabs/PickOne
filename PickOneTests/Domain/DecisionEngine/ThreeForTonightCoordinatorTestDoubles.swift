@@ -206,6 +206,13 @@ actor CoordinatorCandidateRepository: DecisionCandidateRepository {
         }
         return candidatesByPage[page] ?? []
     }
+
+    func discover(
+        _: DecisionCandidateQuery,
+        context _: DecisionCandidateContext
+    ) async throws -> [DecisionCandidateSeed] {
+        []
+    }
 }
 
 actor CoordinatorAvailabilityRepository: AvailabilityRepository {

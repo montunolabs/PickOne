@@ -105,7 +105,7 @@ actor UITestingThreeForTonightUseCase: ThreeForTonightUseCase {
         let set = try PersistedDecisionSet(
             id: decisionSetID,
             generatedAt: Date(timeIntervalSince1970: 1_700_000_000),
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             cycle: cycle,
             sourceViewerStateSnapshotID: ViewerStateSnapshotID(rawValue: decisionSetID),
             region: .spain,

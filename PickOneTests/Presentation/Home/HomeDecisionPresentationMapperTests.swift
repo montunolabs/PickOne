@@ -74,6 +74,25 @@ struct HomeDecisionPresentationMapperTests {
         #expect(item.reason == expected)
     }
 
+    @Test("a shared theme names what both movies have in common", arguments: [
+        (MovieContentLocale.english, "Supernatural horror, like Arrival"),
+        (.spanish, "Terror sobrenatural, como Arrival"),
+    ])
+    func sharedThemeReason(locale: MovieContentLocale, expected: String) throws {
+        let recommendation = try HomeDecisionTestFixtures.recommendation(
+            watchlistWrapped: false,
+            sharedTheme: .supernaturalHorror
+        )
+
+        let item = try #require(HomeDecisionPresentationMapper.map(
+            snapshot: HomeDecisionTestFixtures.snapshot(recommendations: [recommendation]),
+            locale: locale.locale,
+            projection: englishProjection
+        ).items.first)
+
+        #expect(item.reason == expected)
+    }
+
     @Test("display mapper preserves artwork paths and stable roles by movie ID")
     func mapsArtworkAndRoles() throws {
         let recommendations = try [
@@ -195,7 +214,7 @@ enum HomeDecisionTestFixtures {
         let set = try PersistedDecisionSet(
             id: decisionSetID,
             generatedAt: Date(timeIntervalSince1970: 1_700_000_000),
-            engineModelVersion: .p1Model,
+            engineModelVersion: .current,
             cycle: cycle,
             sourceViewerStateSnapshotID: ViewerStateSnapshotID(rawValue: decisionSetID),
             region: .spain,
@@ -215,6 +234,7 @@ enum HomeDecisionTestFixtures {
         reaction: PositiveAnchorReaction = .loved,
         sharedGenreIDs: Set<Int> = [18, 878],
         eraMatch: RecommendationEraMatch? = nil,
+        sharedTheme: MovieTheme? = nil,
         backdropPath: String? = nil
     ) throws -> PersistedDecisionRecommendation {
         let drama = DecisionGenre(id: 18, name: "Drama")
@@ -231,7 +251,8 @@ enum HomeDecisionTestFixtures {
             reaction: reaction,
             anchorGenres: anchorGenres,
             sharedGenres: sharedGenres,
-            eraMatch: eraMatch
+            eraMatch: eraMatch,
+            sharedTheme: sharedTheme
         )
         let primary: RecommendationPrimaryEvidence = watchlistWrapped
             ? .watchlistIntent(match: .positiveAnchor(anchor))

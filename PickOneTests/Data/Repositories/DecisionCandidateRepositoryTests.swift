@@ -3,7 +3,7 @@ import Testing
 
 @Suite("Decision candidate repository tests")
 struct DecisionCandidateRepositoryTests {
-    @Test("mapping keeps only accepted P1 and display metadata")
+    @Test("mapping keeps only engine and display metadata")
     func mapsAcceptedMetadataWithoutPopularity() async throws {
         let first = item(id: 42, popularity: 999)
         let second = item(id: 42, popularity: 1)
@@ -26,6 +26,18 @@ struct DecisionCandidateRepositoryTests {
         #expect(candidate.releaseYear == 2024)
         #expect(candidate.voteAverage == 7.8)
         #expect(candidate.voteCount == 1200)
+    }
+
+    @Test("the first three genres are the ones shown in Movie Detail")
+    func mainGenres() async throws {
+        let client = CandidateClientStub(results: [item(id: 42, genreIds: [28, 35, 80, 9648])])
+        let candidate = try #require(
+            try await DefaultDecisionCandidateRepository(client: client)
+                .discoverPage(1, context: testContext()).first
+        )
+
+        #expect(candidate.genres.map(\.id).sorted() == [28, 35, 80, 9648])
+        #expect(candidate.mainGenres.map(\.id).sorted() == [28, 35, 80])
     }
 
     @Test("malformed identity is omitted while missing optional metadata stays valid")
@@ -105,6 +117,13 @@ private struct CandidateClientStub: DecisionCandidateClient {
         context: DecisionCandidateContext
     ) async throws -> DecisionCandidatePageDTO {
         DecisionCandidatePageDTO(page: responsePage ?? page, results: results)
+    }
+
+    func discover(
+        _: DecisionCandidateQuery,
+        context _: DecisionCandidateContext
+    ) async throws -> DecisionCandidatePageDTO {
+        DecisionCandidatePageDTO(page: 1, results: results)
     }
 }
 

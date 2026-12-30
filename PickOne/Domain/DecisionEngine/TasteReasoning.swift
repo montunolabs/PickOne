@@ -39,13 +39,15 @@ struct TasteReasoning: Sendable {
     }
 
     /// A thriller is not a reason to recommend a horror movie, even when they
-    /// share a genre: both must have the same defining genres.
+    /// share a genre: both must have the same defining genres. Genres alone are not
+    /// enough either: a slow mystery and an action movie can have the same ones.
     private func isComparable(
         _ candidate: DecisionCandidate,
         with evidence: TasteReactionEvidence
     ) -> Bool {
         candidate.genres.filter(TasteFeatureWeights.isDefining)
             == evidence.genres.filter(TasteFeatureWeights.isDefining)
+            && !candidate.themes.isDisjoint(with: evidence.themes)
             && MovieSimilarity.genres(candidate.genres, evidence.genres) >= 0.3
     }
 

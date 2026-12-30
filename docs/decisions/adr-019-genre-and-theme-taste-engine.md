@@ -57,9 +57,9 @@ by genre.
 
 **Reason.** Every recommendation needs one of these, in order:
 
-1. a liked movie with the same audience-defining genres, a genre similarity of at
-   least 0.3, and a total similarity of at least 0.28. When both share a specific
-   theme, the card names it;
+1. a liked movie with the same audience-defining genres, at least one common
+   theme, a genre similarity of at least 0.3, and a total similarity of at least
+   0.28. When the common theme is specific, the card names it;
 2. a specific theme found in two liked movies, or a liked genre;
 3. good ratings.
 
@@ -94,6 +94,13 @@ The gain on profiles that were not used to adjust the model is small, from 18 to
 19 of 26. The clearest improvement is that reasons make sense. Real use should
 confirm the rest.
 
+The first version did not require a common theme. On the iPhone it recommended
+"The Accountant 2" because of a slow psychological mystery: TMDB gives both the
+same three genres. Of 179 reasons that named a movie, 70 had no common theme.
+Requiring one removed them and changed neither the recommended movies nor the
+hidden-favourite results. Lowering the score of those movies too was rejected: it
+did not improve the hidden-favourite results, and a strong penalty worsened them.
+
 Preparing the candidates from the network took a median of 0.8 seconds, against
 1.4 before, in seven alternated runs on a simulator. The taste queries run in
 parallel; the previous six pages ran one after another.
@@ -101,6 +108,8 @@ parallel; the previous six pages ran one after another.
 ## Consequences
 
 - Each candidate costs one more request, for its keywords.
+- TMDB does not reliably describe pace or plot twists, so the engine cannot learn
+  that a viewer likes them.
 - Themes depend on TMDB keywords, which volunteers write. Less-known movies have
   few, and some are odd. The engine then relies on genres.
 - The theme list and the weights need a new model version to change.

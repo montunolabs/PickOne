@@ -13,7 +13,8 @@ enum CoordinatorTestFixtures {
         releaseWindowRepository: (any ReleaseWindowRepository)? = nil,
         clock: any DecisionSetClock = SystemDecisionSetClock(),
         diagnosticsSink: any RecommendationGenerationDiagnosticsSink =
-            NoOpRecommendationDiagnosticsSink()
+            NoOpRecommendationDiagnosticsSink(),
+        themeRepository: any MovieThemeRepository = ThemeRepositoryStub()
     ) -> ThreeForTonightCoordinator {
         let profileRepository = CoordinatorProfileRepository(profile: profile)
         let viewerMovieStateRepository = CoordinatorViewerMovieStateRepository(
@@ -29,7 +30,7 @@ enum CoordinatorTestFixtures {
                 candidateRepository: candidateRepository,
                 movieRepository: movieRepository,
                 availabilityRepository: availabilityRepository,
-                themeRepository: ThemeRepositoryStub()
+                themeRepository: themeRepository
             ),
             movieRepository: movieRepository,
             availabilityRepository: availabilityRepository,

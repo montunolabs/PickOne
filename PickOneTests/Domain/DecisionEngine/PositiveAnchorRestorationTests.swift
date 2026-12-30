@@ -20,7 +20,8 @@ struct PositiveAnchorRestorationTests {
                 10: CoordinatorTestFixtures.movie(10),
                 155: CoordinatorTestFixtures.movie(155),
             ]),
-            viewerMovieStates: [reactionState(.loveIt)]
+            viewerMovieStates: [reactionState(.loveIt)],
+            themeRepository: sharedGriefTheme
         )
 
         let result = try await sut.load()
@@ -58,7 +59,8 @@ struct PositiveAnchorRestorationTests {
                 10: CoordinatorTestFixtures.movie(10),
                 155: CoordinatorTestFixtures.movie(155),
             ]),
-            viewerMovieStates: [reactionState(.loveIt)]
+            viewerMovieStates: [reactionState(.loveIt)],
+            themeRepository: sharedGriefTheme
         )
 
         let trusted = try trustedState(profile: profile, reaction: .loveIt)
@@ -105,6 +107,11 @@ struct PositiveAnchorRestorationTests {
             trustedState: trusted,
             currentCycleSignature: signature
         )?.decisionSet.recommendations.isEmpty == true)
+    }
+
+    private var sharedGriefTheme: ThemeRepositoryStub {
+        let grief = ThemeKeyword(id: 1, theme: .grief)
+        return ThemeRepositoryStub(keywordsByMovieID: [10: [grief], 155: [grief]])
     }
 
     private func profile(reaction: CalibrationReaction) -> ViewerProfile {

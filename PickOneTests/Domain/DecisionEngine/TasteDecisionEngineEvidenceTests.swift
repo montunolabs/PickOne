@@ -41,11 +41,25 @@ struct TasteDecisionEngineEvidenceTests {
     )
     func differentAudience(liked: Set<DecisionGenre>, suggested: Set<DecisionGenre>) throws {
         let reason = try reason(
-            for: TasteTestFixtures.candidate(1, suggested),
-            evidence: [TasteTestFixtures.evidence(100, .loveIt, liked)]
+            for: TasteTestFixtures.candidate(1, suggested, themes: [.psychologicalThriller]),
+            evidence: [TasteTestFixtures.evidence(100, .loveIt, liked, themes: [.psychologicalThriller])]
         )
 
         #expect(anchor(reason) == nil)
+    }
+
+    @Test("the same genres without a common theme name the genre, not the movie")
+    func genresAlone() throws {
+        let reason = try reason(
+            for: TasteTestFixtures.candidate(1, [.thriller], themes: [.hitmen]),
+            evidence: [TasteTestFixtures.evidence(100, .loveIt, [.thriller], themes: [.psychologicalThriller])]
+        )
+
+        guard case let .positiveGenreAffinity(affinity) = reason else {
+            Issue.record("Expected a genre")
+            return
+        }
+        #expect(affinity.genres == [.thriller])
     }
 
     @Test("a genre the viewer has not liked is never given as their taste")
@@ -96,8 +110,8 @@ struct TasteDecisionEngineEvidenceTests {
     @Test("a saved movie keeps its reason when there is one")
     func savedMovie() throws {
         let saved = try reason(
-            for: TasteTestFixtures.candidate(1, [.drama]),
-            evidence: [TasteTestFixtures.evidence(100, .loveIt, [.drama])],
+            for: TasteTestFixtures.candidate(1, [.drama], themes: [.grief]),
+            evidence: [TasteTestFixtures.evidence(100, .loveIt, [.drama], themes: [.grief])],
             isSaved: true
         )
         guard case .watchlistIntent(.positiveAnchor) = saved else {
@@ -121,6 +135,7 @@ struct TasteDecisionEngineEvidenceTests {
         ReportedMismatch(movieID: 2, genres: [.music, .drama], themes: [.realLives, .music]),
         ReportedMismatch(movieID: 3, genres: [.horror, .action], themes: [.zombies, .survival]),
         ReportedMismatch(movieID: 4, genres: [.horror, .mystery, .thriller], themes: [.supernaturalHorror]),
+        ReportedMismatch(movieID: 5, genres: [.mystery, .thriller, .crime], themes: [.hitmen, .whodunit]),
     ])
     func reportedMismatches(suggestion: ReportedMismatch) throws {
         let evidence = [

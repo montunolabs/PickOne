@@ -424,15 +424,17 @@ The Safe, Stretch, or Discovery role communicates how the set was composed.
 Diversity alone never replaces the reason that the movie fits.
 
 A card may name a movie only when the viewer currently rates it `Love it` or
-`Like it` and both movies suit the same audience. Horror, animation, family,
-music, romance, war, western, and documentary define an audience: a thriller is
-not a reason to recommend a horror movie, even if both are thrillers.
+`Like it`, both movies suit the same audience, and they share a theme. Horror,
+animation, family, music, romance, war, western, and documentary define an
+audience: a thriller is not a reason to recommend a horror movie, even if both
+are thrillers. Two movies with the same genres and no common theme can still be
+very different, so the card then names the genre the viewer likes.
 
-When both movies share a specific theme, the card names it, as in `Supernatural
-horror, like Hereditary`. Otherwise it names the movie and the reaction, as in
-`Because you loved Arrival`. The copy stays short enough to be read in full. A
-stored reason must still match the current reaction when the set is restored or
-published.
+When the shared theme is specific, the card names it, as in `Supernatural
+horror, like Hereditary`. When it is broad, such as grief or family, the card
+names the movie and the reaction, as in `Because you loved Arrival`. The copy
+stays short enough to be read in full. A stored reason must still match the
+current reaction when the set is restored or published.
 
 The viewer's taste follows these rules:
 
@@ -1040,7 +1042,7 @@ As of the last review:
   resolved, omitted, or cause explanation repair rather than produce an
   internal fallback such as `genre 28`.
 - A card names a liked movie only when both have the same audience-defining
-  genres, and names their shared theme when it is specific.
+  genres and a common theme, and names that theme when it is specific.
 - Viewer Profile is persisted viewing configuration and calibration lifecycle;
   Taste Profile is derived from current Movie reactions and the Decision Engine
   version rather than persisted as another source of truth.

@@ -2,12 +2,16 @@ import Foundation
 
 actor LocalViewingDecisionRepository: ViewingDecisionRepository, PilotMeasurementRepository {
     private let store: any ViewingDecisionFileStore
+    private let recordsMeasurement: Bool
     private var envelope: ViewingDecisionEnvelope?
     private var committedBytes: Data?
     private var timingWasInterrupted = false
 
-    init(store: any ViewingDecisionFileStore) {
+    /// - Parameter recordsMeasurement: `false` keeps Picks and confirmations but
+    ///   no sessions, timings or searches, which only `Pilot insights` reads.
+    init(store: any ViewingDecisionFileStore, recordsMeasurement: Bool = true) {
         self.store = store
+        self.recordsMeasurement = recordsMeasurement
     }
 
     func snapshot() throws -> ViewingDecisionState {
@@ -18,6 +22,12 @@ actor LocalViewingDecisionRepository: ViewingDecisionRepository, PilotMeasuremen
         try Task.checkCancellation()
         var candidate = try load()
         if let receipt = candidate.receipts.first(where: { $0.operationID == operation.id }) { return receipt }
+        guard recordsMeasurement || !operation.action.isMeasurementOnly else {
+            return ViewingDecisionReceipt(
+                operationID: operation.id, sessionID: nil,
+                decisionID: candidate.state.activeDecision?.id, recordedAt: operation.moment.wall
+            )
+        }
         if timingWasInterrupted {
             for index in candidate.state.sessions.indices where candidate.state.sessions[index].status == .open {
                 candidate.state.sessions[index].timingIsReliable = false

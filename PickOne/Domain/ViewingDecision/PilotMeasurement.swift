@@ -106,6 +106,17 @@ protocol PilotMeasurementRepository: Sendable {
     func deleteMeasurement(operationID: UUID, at date: Date) async throws
 }
 
+extension ViewingDecisionAction {
+    /// Whether the action feeds only pilot measurement and leaves Picks unchanged.
+    var isMeasurementOnly: Bool {
+        switch self {
+            case .activate, .pause, .observe, .leaveSurface, .refresh, .alreadyWatched, .search: true
+            // Expiry closes a session, so one left by a Debug build can still end.
+            case .pick, .cancel, .expire, .confirmation: false
+        }
+    }
+}
+
 extension ViewingDecisionState {
     mutating func recordMeasurement(_ action: ViewingDecisionAction) throws -> Bool {
         if case let .search(evidence) = action {

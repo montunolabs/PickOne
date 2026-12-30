@@ -831,7 +831,10 @@ recommendations, or passes a device smoke test.
 - keep Milestone 8 pilot measurement on-device, with no backend, analytics SDK,
   account, sync, or remote transmission
 - retain completed measurement sessions for 180 days and provide local
-  `Pilot insights`, export, and measurement-only deletion in Settings
+  `Pilot insights`, export, and measurement-only deletion in Settings; both the
+  recording and its screen exist only in Debug builds, so the published app
+  stores no sessions, timings, or searches, while Picks and their confirmations
+  keep working
 - preserve durable PickOne viewing provenance independently from measurement
   retention or deletion
 - store semantic identifiers, explicit actions, required timing, and bounded

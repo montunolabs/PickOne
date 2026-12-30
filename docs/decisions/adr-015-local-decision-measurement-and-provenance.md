@@ -435,6 +435,13 @@ remote transmission has no accepted product or privacy scope.
 Rejected because the new boundary is not stable and current build evidence
 does not justify package/module overhead.
 
+## Amendment for v1.0
+
+The published app has no `Pilot insights` screen, so Release builds record no
+sessions, timings, observed movies, or searches. Picks, confirmations, and
+provenance are unchanged; a Pick made there has no session and unavailable
+timing. Debug builds measure as described above.
+
 ## Implementation gate
 
 Implementation may begin only after:

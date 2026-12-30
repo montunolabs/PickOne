@@ -396,7 +396,8 @@ The set should contain:
 Home is titled `Tonight` / `Esta noche`. The three recommendations are equal
 rows, poster on the left and decision facts on the right, that fit together on
 an iPhone screen at standard text sizes. A smaller screen or larger text grows
-the rows and scrolls instead of hiding content. A row keeps its size while its
+the rows and scrolls instead of hiding content. Home always follows the finger
+when dragged, even when everything fits. A row keeps its size while its
 artwork loads, while it is chosen, and while its movie is replaced, so no action
 moves the other two. Each row shows one genre and the logos of the services that
 include the movie; a long title takes a smaller size before any text is cut. The

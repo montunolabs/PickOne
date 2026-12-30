@@ -254,7 +254,7 @@ private struct HomeDecisionLoadedView: View {
                     value: set.items.map(\.id)
                 )
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .scrollBounceBehavior(.always)
         }
         .onChange(of: updateFeedback) { _, feedback in
             if let feedback { AccessibilityNotification.Announcement(feedback).post() }

@@ -72,6 +72,20 @@ struct ViewingConfirmationPresentationTests {
         #expect(try await harness.coordinator().snapshot().confirmationOperations.count == 1)
     }
 
+    @Test("leaving the screen during a check is not a failed answer")
+    func cancelledRefreshIsNotAFailure() async throws {
+        let harness = try await ConfirmationHarness.make()
+        let model = ViewingConfirmationViewModel(coordinator: harness.coordinator(), now: { harness.now.wall })
+        await model.refresh()
+
+        let refresh = Task { await model.refresh() }
+        refresh.cancel()
+        await refresh.value
+
+        #expect(!model.failure)
+        #expect(model.automatic?.id == harness.decisionID, "What was known stays")
+    }
+
     @Test func closingTheQuestionKeepsItUnanswered() async throws {
         let harness = try await ConfirmationHarness.make()
         let model = ViewingConfirmationViewModel(coordinator: harness.coordinator(), now: { harness.now.wall })

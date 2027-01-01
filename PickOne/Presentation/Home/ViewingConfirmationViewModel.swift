@@ -64,8 +64,9 @@ final class ViewingConfirmationViewModel {
                 }
             }
         } catch {
+            // Leaving the screen cancels the check; the next visit repeats it.
+            guard generation == token, !Task.isCancelled else { return }
             // A measurement failure must not replace the core Home or My movies state.
-            guard generation == token else { return }
             automatic = nil
             manual = []
             failure = true

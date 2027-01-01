@@ -1,7 +1,7 @@
 # Version 1.1
 
 Status: Accepted — Product Owner, 2027-01-01.
-Last review: 2027-01-01.
+Last review: 2027-01-02.
 
 What version 1.1 should contain, in order, and what waits for later. Accepted
 behavior belongs in [`PRODUCT.md`](../../PRODUCT.md); each feature updates it in
@@ -14,11 +14,12 @@ choosing one of the three.
 
 | # | Feature | Status |
 | --- | --- | --- |
-| 1 | Free services | In review, [PR #103](https://github.com/montunolabs/PickOne/pull/103) |
-| 2 | Quick context for tonight | Pending |
+| 1 | Free services | Merged, [PR #103](https://github.com/montunolabs/PickOne/pull/103) |
+| 2 | Quick context for tonight | In review, [PR #105](https://github.com/montunolabs/PickOne/pull/105) |
 | 3 | Trailers in Movie Detail | Pending |
-| 4 | iPhone Duo | Pending |
-| 5 | Small fixes | Pending |
+| 4 | Availability in other countries | Pending |
+| 5 | iPhone Duo | Pending |
+| 6 | Small fixes | Pending |
 
 ### 1. Free services
 
@@ -47,7 +48,24 @@ one. It never plays by itself. Without a trailer there is no button.
 Done when: the button opens the right video, and watching it does not count as
 feedback.
 
-### 4. iPhone Duo
+### 4. Availability in other countries
+
+Movie Detail shows in which other countries a movie is included, the viewer's
+services first ("Netflix: Belgium, United States"), then the rest, with a country
+search. Useful when travelling or to know why a movie is not on a service here.
+
+TMDB already sends every country in the answer that PickOne downloads for Detail,
+so it needs no new source. Home keeps recommending only what is included in the
+viewer's country.
+
+Done when: the countries match TMDB's answer, the viewer's services come first
+under one name even when it changes by country, and the screen credits JustWatch.
+
+Limits: it shows where a movie is listed, not that the viewer can play it from
+here. The app and its store page do not mention VPNs, because avoiding a
+service's country limits usually breaks its terms.
+
+### 5. iPhone Duo
 
 With the large screen open, the third Home movie is cut off. Search, Watchlist,
 and Settings have not been checked on this iPhone.
@@ -58,7 +76,7 @@ works closed, half open, and open, and the App Store has its screenshots.
 To confirm with Apple before planning: the date from which those screenshots are
 mandatory. We noted April 2027.
 
-### 5. Small fixes
+### 6. Small fixes
 
 - `Read more` appears under synopses that are already complete.
 - The running time has a different format in Home and in Detail.

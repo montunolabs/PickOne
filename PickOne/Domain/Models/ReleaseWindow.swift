@@ -20,16 +20,7 @@ enum ReleaseWindow: String, CaseIterable, Sendable {
 
     /// The earliest accepted release day, or `nil` when any date is accepted.
     func cutoff(asOf date: Date) -> ReleaseCutoff? {
-        guard let years else { return nil }
-        let calendar = Calendar(identifier: .gregorian)
-        guard let earliest = calendar.date(byAdding: .year, value: -years, to: date) else {
-            return nil
-        }
-        let day = calendar.dateComponents([.year, .month, .day], from: earliest)
-        guard let year = day.year, let month = day.month, let dayOfMonth = day.day else {
-            return nil
-        }
-        return ReleaseCutoff(year: year, month: month, day: dayOfMonth)
+        years.flatMap { ReleaseCutoff(monthsBefore: date, count: $0 * 12) }
     }
 }
 
@@ -43,5 +34,32 @@ struct ReleaseCutoff: Equatable, Sendable {
     func allows(releaseYear: Int?) -> Bool {
         guard let releaseYear else { return false }
         return releaseYear >= year
+    }
+
+    func allows(releaseDate: Date?) -> Bool {
+        guard let releaseDate else { return false }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let released = calendar.dateComponents([.year, .month, .day], from: releaseDate)
+        guard let releasedYear = released.year, let releasedMonth = released.month,
+              let releasedDay = released.day
+        else {
+            return false
+        }
+        return (releasedYear, releasedMonth, releasedDay) >= (year, month, day)
+    }
+}
+
+extension ReleaseCutoff {
+    init?(monthsBefore date: Date, count: Int) {
+        let calendar = Calendar(identifier: .gregorian)
+        guard let earliest = calendar.date(byAdding: .month, value: -count, to: date) else {
+            return nil
+        }
+        let components = calendar.dateComponents([.year, .month, .day], from: earliest)
+        guard let year = components.year, let month = components.month, let day = components.day else {
+            return nil
+        }
+        self.init(year: year, month: month, day: day)
     }
 }

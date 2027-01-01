@@ -14,7 +14,9 @@ struct TasteDecisionEngine: DecisionSelecting, Sendable {
         )
         let excludedMovieIDs = input.recommendationExcludedMovieIDs.union(ratedMovieIDs)
         let model = TasteModel(profile: input.profile)
-        let scoring = TasteScoring(model: model)
+        let scoring = TasteScoring(
+            model: model, requestedGenreIDs: Set(input.mood?.requestedGenreIDs ?? [])
+        )
         let reasoning = TasteReasoning(model: model)
 
         return input.candidates.compactMap { candidate in
@@ -28,7 +30,8 @@ struct TasteDecisionEngine: DecisionSelecting, Sendable {
                 let evidence = reasoning.primaryEvidence(
                     for: candidate,
                     score: score,
-                    isSaved: isSaved
+                    isSaved: isSaved,
+                    mood: input.mood
                 )
             else {
                 return nil

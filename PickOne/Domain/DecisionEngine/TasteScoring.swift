@@ -14,13 +14,17 @@ struct TasteScore: Equatable, Sendable {
 
 struct TasteScoring: Sendable {
     let model: TasteModel
+    /// Asking for a genre tonight overrides what the viewer's ratings say of it.
+    var requestedGenreIDs: Set<Int> = []
 
     /// Returns `nil` when the movie should never be recommended: people rate it
     /// badly, or it belongs to a genre the viewer has rejected. A saved movie is
     /// exempt, because the viewer asked for it.
     func score(_ candidate: DecisionCandidate, isSaved: Bool) -> TasteScore? {
         let quality = Self.quality(of: candidate)
-        let definingGenres = candidate.genres.filter(TasteFeatureWeights.isDefining)
+        let definingGenres = candidate.genres.filter {
+            TasteFeatureWeights.isDefining($0) && !requestedGenreIDs.contains($0.id)
+        }
         guard isSaved || (quality > 0 && !definingGenres.contains(where: isRejected)) else {
             return nil
         }

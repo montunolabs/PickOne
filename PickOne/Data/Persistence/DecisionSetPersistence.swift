@@ -20,7 +20,8 @@ struct StableDecisionCycleSigner: DecisionCycleSigning, Sendable {
                 },
             viewingContext: identity.viewingContext.rawValue,
             releaseWindow: identity.releaseWindow == .anyTime
-                ? nil : identity.releaseWindow.rawValue
+                ? nil : identity.releaseWindow.rawValue,
+            mood: identity.mood?.rawValue
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
@@ -44,6 +45,8 @@ private struct DecisionCycleIdentityV1DTO: Encodable {
     let viewingContext: String
     /// Omitted for `.anyTime`, which keeps signatures from before the setting.
     let releaseWindow: String?
+    /// Omitted without a mood, which keeps signatures from before the option.
+    let mood: String?
 }
 
 private struct DecisionIdentityReactionV1DTO: Encodable {
@@ -210,6 +213,8 @@ struct DecisionSetEnvelopeV3DTO: Codable, Equatable, Sendable {
     let regionCode: String
     let selectedProviderIDs: [Int]
     let recommendations: [PersistedDecisionRecommendationV1DTO]
+    /// Omitted when false, as in sets saved before the field existed.
+    var includesEarlierReleases: Bool?
 }
 
 struct DecisionCycleV3DTO: Codable, Equatable, Sendable {

@@ -36,7 +36,7 @@ private extension RecommendationPrimaryEvidence {
             case let .positiveAnchor(anchor): anchor.movieID
             case let .watchlistIntent(match):
                 if case let .positiveAnchor(anchor) = match { anchor.movieID } else { nil }
-            case .positiveGenreAffinity, .sparseQuality: nil
+            case .positiveGenreAffinity, .sparseQuality, .tonightMood: nil
         }
     }
 }

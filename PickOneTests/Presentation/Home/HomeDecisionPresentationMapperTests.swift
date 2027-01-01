@@ -200,7 +200,8 @@ enum HomeDecisionTestFixtures {
     static func snapshot(
         recommendations: [PersistedDecisionRecommendation]? = nil,
         savedMovieIDs: Set<Int> = [],
-        setID: UUID? = nil
+        setID: UUID? = nil,
+        includesEarlierReleases: Bool = false
     ) throws -> ThreeForTonightSnapshot {
         let signature = try #require(DecisionCycleSignature(rawValue: String(repeating: "a", count: 64)))
         let items = try recommendations ?? [recommendation()]
@@ -219,7 +220,8 @@ enum HomeDecisionTestFixtures {
             sourceViewerStateSnapshotID: ViewerStateSnapshotID(rawValue: decisionSetID),
             region: .spain,
             selectedProviderIDs: [StreamingService.netflix.providerID],
-            recommendations: items
+            recommendations: items,
+            includesEarlierReleases: includesEarlierReleases
         )
         return ThreeForTonightSnapshot(
             decisionSet: set,

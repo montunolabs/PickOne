@@ -103,7 +103,7 @@ struct AssembleDecisionEngineInput: Sendable {
         let batch = try await recallAndEnrich(
             pages: RecommendationSearchPolicy.accepted.normalPageRange,
             prepared: prepared,
-            tasteQueries: TasteRecallPlan.queries(for: prepared.profile),
+            tasteQueries: TasteRecallPlan.queries(for: prepared.profile, mood: trustedState.mood),
             excludingMovieIDs: trustedState.recommendationExcludedMovieIDs
                 .union(currentCycleShownMovieIDs),
             alreadyRecalledMovieIDs: []
@@ -176,7 +176,8 @@ struct AssembleDecisionEngineInput: Sendable {
         }
         let enrichment = try await enrichAvailability(
             eligibleSeeds,
-            context: prepared.availabilityContext
+            context: prepared.availabilityContext,
+            needsRuntime: prepared.trustedState.mood?.runtimeRange != nil
         )
         return DecisionInputCandidateBatch(
             candidates: enrichment.candidates,
@@ -227,19 +228,15 @@ struct AssembleDecisionEngineInput: Sendable {
         candidates: [DecisionInputCandidate],
         currentCycleShownMovieIDs: Set<Int>
     ) -> DecisionEngineInputSnapshot {
-        let candidates = candidates.filter {
-            prepared.trustedState.acceptsRelease(
-                ofMovieID: $0.seed.movieID,
-                releaseYear: $0.seed.releaseYear
-            )
-        }
+        let candidates = candidates.filter { prepared.trustedState.accepts($0.seed) }
         let input = DecisionEngineInput(
             profile: prepared.profile,
             candidates: candidates.map(\.decisionCandidate),
             recommendationExcludedMovieIDs: prepared.trustedState
                 .recommendationExcludedMovieIDs,
             savedUnwatchedMovieIDs: prepared.trustedState.savedUnwatchedMovieIDs,
-            currentCycleShownMovieIDs: currentCycleShownMovieIDs
+            currentCycleShownMovieIDs: currentCycleShownMovieIDs,
+            mood: prepared.trustedState.mood
         )
         return DecisionEngineInputSnapshot(
             trustedState: prepared.trustedState,
@@ -254,7 +251,8 @@ struct AssembleDecisionEngineInput: Sendable {
         guard let context = DecisionCandidateContext(
             region: trustedState.profile.region,
             selectedProviderIDs: trustedState.profile.selectedServices.map(\.providerID),
-            releaseCutoff: trustedState.releaseCutoff
+            releaseCutoff: trustedState.releaseCutoff,
+            mood: trustedState.mood
         ) else {
             throw DecisionEngineInputAssemblyError.invalidCandidateContext
         }
@@ -263,7 +261,8 @@ struct AssembleDecisionEngineInput: Sendable {
 
     private func enrichAvailability(
         _ seeds: [DecisionCandidateSeed],
-        context: AvailabilityViewingContext
+        context: AvailabilityViewingContext,
+        needsRuntime: Bool
     ) async throws -> AvailabilityEnrichmentBatch {
         let completed = try await boundedConcurrentMap(
             seeds,
@@ -274,19 +273,39 @@ struct AssembleDecisionEngineInput: Sendable {
                 for: seed.movieID,
                 context: context
             )
+            var seed = seed
+            var requestFailed = enrichment.requestFailed
+            if needsRuntime, case .eligible = enrichment.outcome {
+                do {
+                    seed = try await seed.with(runtime: verifiedRuntime(movieID: seed.movieID))
+                } catch {
+                    try Task.checkCancellation()
+                    requestFailed = true
+                }
+            }
             return try await AvailabilityEnrichment(
                 candidate: makeInputCandidate(
                     seed: seed,
                     themeKeywords: themeKeywords,
                     outcome: enrichment.outcome
                 ),
-                requestFailed: enrichment.requestFailed
+                requestFailed: requestFailed
             )
         }
         return AvailabilityEnrichmentBatch(
             candidates: completed.map(\.candidate),
             hasUnresolvedAvailability: completed.contains(where: \.requestFailed)
         )
+    }
+
+    /// Discover's running-time filter also matches other cuts of a movie, so one
+    /// in six results is longer than asked.
+    private func verifiedRuntime(movieID: Int) async throws -> Int? {
+        try await movieRepository.getMovieDetail(
+            id: movieID,
+            contentLocale: contentLocale,
+            policy: .returnCacheElseLoad
+        ).value.runtime
     }
 
     /// Verifies availability before metadata, so saved movies outside the
@@ -415,6 +434,8 @@ private extension DecisionCandidateSeed {
             genres: Set(movie.genres.map { DecisionGenre(id: $0.id) }),
             mainGenres: Set(movie.genres.prefix(DecisionGenre.mainCount).map { DecisionGenre(id: $0.id) }),
             releaseYear: movie.releaseYear,
+            releaseDate: movie.releaseDate,
+            runtime: movie.runtime,
             voteAverage: movie.rating,
             voteCount: movie.voteCount
         )

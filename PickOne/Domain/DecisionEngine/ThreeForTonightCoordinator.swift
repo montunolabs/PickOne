@@ -24,6 +24,7 @@ actor ThreeForTonightCoordinator: ThreeForTonightUseCase {
         viewerProfileRepository: any ViewerProfileRepository,
         viewerMovieStateRepository: any ViewerMovieStateRepository,
         releaseWindowRepository: (any ReleaseWindowRepository)? = nil,
+        tonightMoodRepository: (any TonightMoodRepository)? = nil,
         decisionSetRepository: any DecisionSetRepository,
         inputAssembler: AssembleDecisionEngineInput,
         movieRepository: any MovieRepository,
@@ -44,6 +45,7 @@ actor ThreeForTonightCoordinator: ThreeForTonightUseCase {
                 viewerProfileRepository: viewerProfileRepository,
                 viewerMovieStateRepository: viewerMovieStateRepository,
                 releaseWindowRepository: releaseWindowRepository,
+                tonightMoodRepository: tonightMoodRepository,
                 clock: clock
             ),
             decisionSetRepository: decisionSetRepository,
@@ -526,7 +528,8 @@ extension ThreeForTonightCoordinator {
             engineModelVersion: .current,
             profile: trusted.profile,
             reactions: trusted.reactions,
-            releaseWindow: trusted.releaseWindow
+            releaseWindow: trusted.releaseWindow,
+            mood: trusted.mood
         ))
     }
 

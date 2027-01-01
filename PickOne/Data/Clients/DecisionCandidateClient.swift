@@ -54,6 +54,12 @@ extension TMDBDecisionCandidateClient: DecisionCandidateClient {
                     ],
                     context: context
                 )
+            case .bestRated:
+                try await readablePage(
+                    1,
+                    filters: ["sort_by": "vote_average.desc", "vote_count.gte": "50"],
+                    context: context
+                )
             case let .themed(keywordIDs, page):
                 try await readablePage(
                     page,
@@ -118,6 +124,25 @@ extension TMDBDecisionCandidateClient: DecisionCandidateClient {
             parameters["primary_release_date.gte"] = String(
                 format: "%04d-%02d-%02d", cutoff.year, cutoff.month, cutoff.day
             )
+        }
+        if let mood = context.mood {
+            parameters.merge(moodParameters(mood)) { _, mood in mood }
+        }
+        return parameters
+    }
+
+    /// TMDB reads `|` as any of the genres and `,` as all of them. Excluded
+    /// genres are joined with `,`, which leaves out a movie with any of them.
+    private func moodParameters(_ mood: TonightMood) -> [String: String] {
+        var parameters = ["with_runtime.gte": String(TonightMood.minimumRuntime)]
+        if !mood.requestedGenreIDs.isEmpty {
+            parameters["with_genres"] = mood.requestedGenreIDs.map(String.init).joined(separator: "|")
+        }
+        if !mood.excludedGenreIDs.isEmpty {
+            parameters["without_genres"] = mood.excludedGenreIDs.map(String.init).joined(separator: ",")
+        }
+        if let runtime = mood.runtimeRange {
+            parameters["with_runtime.lte"] = String(runtime.upperBound)
         }
         return parameters
     }

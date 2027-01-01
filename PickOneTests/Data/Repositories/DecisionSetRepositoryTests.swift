@@ -241,7 +241,7 @@ struct DecisionSetRepositoryTests {
         #expect(store.activeReplacementCount == 1)
     }
 
-    @Test("the theme that explains a movie survives relaunch", arguments: [
+    @Test("the reason for a movie survives relaunch", arguments: [
         RecommendationPrimaryEvidence.positiveAnchor(PositiveAnchorEvidence(
             movieID: 155,
             movieTitle: "Hereditary",
@@ -252,6 +252,7 @@ struct DecisionSetRepositoryTests {
             sharedTheme: .supernaturalHorror
         )),
         .positiveGenreAffinity(PositiveAffinityEvidence(genres: [], era: nil, theme: .heists)),
+        .tonightMood,
     ])
     func themeRoundTrip(primary: RecommendationPrimaryEvidence) async throws {
         let store = InMemoryDecisionSetDataStore()

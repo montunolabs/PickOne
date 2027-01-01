@@ -12,7 +12,8 @@ struct TasteReasoning: Sendable {
     func primaryEvidence(
         for candidate: DecisionCandidate,
         score: TasteScore,
-        isSaved: Bool
+        isSaved: Bool,
+        mood: TonightMood? = nil
     ) -> RecommendationPrimaryEvidence? {
         if let anchor = closestAnchor(for: candidate) {
             return isSaved
@@ -24,7 +25,8 @@ struct TasteReasoning: Sendable {
                 ? .watchlistIntent(match: .positiveAffinity(affinity))
                 : .positiveGenreAffinity(affinity)
         }
-        return score.quality >= 0.55 ? .sparseQuality : nil
+        if score.quality >= 0.55 { return .sparseQuality }
+        return mood == nil ? nil : .tonightMood
     }
 
     private func closestAnchor(for candidate: DecisionCandidate) -> PositiveAnchorEvidence? {

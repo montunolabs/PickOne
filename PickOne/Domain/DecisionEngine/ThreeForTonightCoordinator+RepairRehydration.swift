@@ -34,6 +34,9 @@ extension ThreeForTonightCoordinator {
                 candidates: []
             ))
         }
+        let trusted = try trusted.matchingReleases(
+            of: retained.decisionSet, signature: cycleSignature(for: trusted)
+        )
         let prepared = try await inputAssembler.prepare(trustedState: trusted)
         var candidates: [DecisionInputCandidate] = []
         var proven: RetainedDecisionSetValidation?
@@ -93,7 +96,8 @@ extension ThreeForTonightCoordinator {
             candidates: candidates,
             profile: trusted.profile,
             cycle: retained.decisionSet.cycle,
-            sourceViewerStateSnapshotID: trusted.snapshotID
+            sourceViewerStateSnapshotID: trusted.snapshotID,
+            includesEarlierReleases: trusted.searchesEarlierReleases
         )
         return RetainedDecisionSetValidation(
             snapshot: ThreeForTonightSnapshotFactory.snapshot(

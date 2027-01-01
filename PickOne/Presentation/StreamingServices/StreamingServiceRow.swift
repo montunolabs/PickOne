@@ -55,16 +55,24 @@ struct StreamingServiceRow: View {
         Button(action: toggle) {
             HStack(spacing: 14) {
                 StreamingServiceLogo(service: service, imagePipeline: imagePipeline)
-                Text(verbatim: service.displayName)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Color.primary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: service.displayName)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Color.primary)
+                    if service.isFree {
+                        Text("Free")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 SelectionMark(isSelected: isSelected)
             }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: service.displayName))
+        .accessibilityValue(service.isFree ? Text("Free") : Text(verbatim: ""))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("streaming-service-\(service.providerID)")
     }

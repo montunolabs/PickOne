@@ -253,11 +253,13 @@ language. The app language stays English or Spanish in every country.
 #### Streaming subscriptions
 
 - ask which services the user currently has
-- load the region's subscription services from TMDB, so new services appear
-  without an app update
+- load the region's subscription and free services from TMDB, so new services
+  appear without an app update
 - show the best-known services first and let the user search the full list
-- leave out stores, free services, separately paid channels, and advertising
-  variants of a listed service
+- mark free services as `Free`, never among the best-known ones
+- leave out stores, separately paid channels, and advertising variants of a
+  listed service; a service that is free but also rents counts as a store in the
+  countries where it rents
 - keep a selected service in the profile and the list even if the source stops
   listing it
 - without a connection, use the last downloaded list or the services bundled
@@ -272,8 +274,8 @@ language. The app language stays English or Spanish in every country.
   confirmed entitlements internally
 
 The default first-version promise is content the user can play through the
-selected plan without an additional payment. Advertising does not make an
-already-paid plan ineligible by itself. Rent, buy, and unselected add-on
+selected services without an additional payment: included in a plan or free.
+Advertising does not make a movie ineligible. Rent, buy, and unselected add-on
 channels must not be mixed into that promise. A future plan selector should be
 introduced only when a variant materially changes availability and PickOne can
 represent that distinction reliably.
@@ -686,8 +688,8 @@ The product must evaluate:
 Primary recommendations should be included with at least one selected
 plan in the active region without additional transactional payment. Rent, buy,
 and separately paid add-on channels are ineligible unless a future product
-decision explicitly enables them. Ad-supported access is eligible only when it
-belongs to the plan the user selected.
+decision explicitly enables them. Free and ad-supported access is eligible when
+the viewer selected that service.
 
 Recommendation candidates come from TMDB Discover and from every saved,
 unwatched Watchlist movie, whatever its popularity. Discover provides the most
@@ -704,7 +706,8 @@ keeps its history; it does not affect Search, Discover, or the Watchlist.
 
 TMDB Discover may generate candidates, but it is not final availability proof.
 Before a movie becomes eligible, its movie-level provider response must contain
-a selected provider under the active region's `flatrate` entries.
+a selected provider under the active region's `flatrate`, `free`, or `ads`
+entries.
 
 Availability data must carry required TMDB and JustWatch attribution. When a
 direct provider deep link is unavailable, the product must not manufacture or
@@ -713,7 +716,7 @@ imply one.
 Availability checks distinguish three outcomes:
 
 - `eligible` — valid current evidence contains at least one selected
-  provider under the active region's `flatrate` entries
+  provider under the active region's `flatrate`, `free`, or `ads` entries
 - `ineligible` — valid regional evidence exists, but it does not satisfy the
   selected-provider eligibility rule
 - `unknown` — regional evidence could not be obtained or verified
@@ -731,6 +734,10 @@ choice. A separate line names the services only when the button cannot open all
 of them. When PickOne has no link for any of them, the button opens the
 country-specific watch URL returned by TMDB and says so. Detail has no other link
 to TMDB.
+
+When no selected service includes the movie but another one shows it for free,
+Detail says where (`Free on rtve` / `Gratis en rtve`), names three services at
+most, and opens it like any other. Such a movie stays ineligible for Home.
 
 PickOne does not open the movie's own page in a service. TMDB returns no such
 link and it cannot be derived from a movie ID.
@@ -998,12 +1005,13 @@ As of the last review:
 - Recalibration owns only calibration progress. Completing it preserves the
   region and current service selection from the active profile, including
   service edits made while recalibration is in progress.
-- Eligibility means included in the selected plan without an additional
-  transaction. Advertising alone is not a universal exclusion.
+- Eligibility means included in a selected service, by plan or for free, without
+  an additional transaction. Advertising alone is not a universal exclusion.
 - Amazon Video stores, rent, buy, unselected Amazon Channels, and other
   separately paid add-ons are excluded.
 - TMDB Discover is candidate generation only. Final eligibility requires the
-  exact selected provider in the movie-level `ES.flatrate` response.
+  exact selected provider in the movie-level `flatrate`, `free`, or `ads`
+  response of the viewer's region.
 - Availability is verified when a recommendation set is generated and
   revalidated before handoff when the previous verification is more than
   24 hours old.

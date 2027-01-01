@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted. ADR-017 replaces its fixed provider allowlist.
+Accepted. ADR-017 replaces its fixed provider allowlist and also accepts the
+`free` and `ads` entries.
 
 ## Context
 

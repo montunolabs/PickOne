@@ -6,7 +6,7 @@ struct AvailabilityProviderPresentationModel: Identifiable, Equatable {
     let logoURL: URL?
 }
 
-struct EligibleAvailabilityPresentationModel: Equatable {
+struct WatchableAvailabilityPresentationModel: Equatable {
     let providers: [AvailabilityProviderPresentationModel]
     let region: ViewingRegion
     let showsPlaybackOptionsAction: Bool
@@ -31,7 +31,9 @@ struct WatchDestination: Identifiable, Equatable {
 
 enum MovieAvailabilityViewState: Equatable {
     case loading
-    case eligible(EligibleAvailabilityPresentationModel)
+    case eligible(WatchableAvailabilityPresentationModel)
+    /// Not in a selected service, but free in these ones.
+    case free(WatchableAvailabilityPresentationModel)
     case ineligible
     case unknown
 

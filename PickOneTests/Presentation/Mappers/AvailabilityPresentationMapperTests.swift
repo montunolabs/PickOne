@@ -76,9 +76,31 @@ struct AvailabilityPresentationMapperTests {
         #expect(data.showsPlaybackOptionsAction == false)
     }
 
+    @Test("a movie outside the viewer's services says where it is free")
+    func freeElsewhere() {
+        let evidence = AvailabilityTestFixtures.verifiedEvidence(
+            ads: [AvailabilityTestFixtures.offer(id: 538), AvailabilityTestFixtures.offer(id: 541)],
+            free: [AvailabilityTestFixtures.offer(id: 541)]
+        )
+
+        guard case let .free(data) = AvailabilityPresentationMapper.map(outcome: .ineligible(evidence: evidence)) else {
+            Issue.record("Expected free presentation")
+            return
+        }
+        #expect(data.providers.map(\.id) == [541, 538])
+        #expect(data.showsPlaybackOptionsAction)
+    }
+
+    @Test("a movie only for rent is not shown as free")
+    func storeIsNotFree() {
+        let evidence = AvailabilityTestFixtures.verifiedEvidence(rent: [AvailabilityTestFixtures.offer(id: 2)])
+
+        #expect(AvailabilityPresentationMapper.map(outcome: .ineligible(evidence: evidence)) == .ineligible)
+    }
+
     @Test("only services with a link become destinations")
     func destinationsKeepLinkedServices() {
-        let data = EligibleAvailabilityPresentationModel(
+        let data = WatchableAvailabilityPresentationModel(
             providers: [
                 AvailabilityProviderPresentationModel(id: 8, name: "Netflix", logoURL: nil),
                 AvailabilityProviderPresentationModel(id: 999_999, name: "Local", logoURL: nil),

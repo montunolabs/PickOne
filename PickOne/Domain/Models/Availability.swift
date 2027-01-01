@@ -43,6 +43,21 @@ struct RegionalAvailabilityEvidence: Equatable, Sendable {
                 free
         }
     }
+
+    /// Everything a provider shows without renting or buying the movie.
+    var includedOffers: [ProviderOfferEvidence] {
+        Self.unique(flatrate + free + ads)
+    }
+
+    /// What anyone can watch without a subscription.
+    var freeOffers: [ProviderOfferEvidence] {
+        Self.unique(free + ads)
+    }
+
+    private static func unique(_ offers: [ProviderOfferEvidence]) -> [ProviderOfferEvidence] {
+        var seen = Set<Int>()
+        return offers.filter { seen.insert($0.providerID).inserted }
+    }
 }
 
 struct VerifiedAvailabilityEvidence: Equatable, Sendable {
@@ -102,6 +117,19 @@ enum AvailabilityOutcome: Equatable, Sendable {
         switch self {
             case let .eligible(_, evidence), let .ineligible(evidence):
                 evidence
+            case .unknown:
+                nil
+        }
+    }
+
+    /// Evidence that the movie can be watched without paying more: in a selected
+    /// service, or for free in one the viewer did not select.
+    var watchableEvidence: VerifiedAvailabilityEvidence? {
+        switch self {
+            case let .eligible(_, evidence):
+                evidence
+            case let .ineligible(evidence):
+                evidence.regionalEvidence.freeOffers.isEmpty ? nil : evidence
             case .unknown:
                 nil
         }

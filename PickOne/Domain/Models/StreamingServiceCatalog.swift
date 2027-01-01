@@ -1,6 +1,6 @@
 import Foundation
 
-/// The subscription services available in one region.
+/// The services available in one region.
 struct StreamingServiceCatalog: Equatable, Sendable {
     let region: ViewingRegion
     /// The best-known services, shown before the viewer searches.
@@ -34,8 +34,8 @@ struct StreamingServiceCatalog: Equatable, Sendable {
     }
 }
 
-/// One service as the source lists it, before PickOne decides whether it is a
-/// subscription the viewer can select.
+/// One service as the source lists it, before PickOne decides whether the
+/// viewer can select it.
 struct StreamingServiceListing: Equatable, Sendable {
     let providerID: Int
     let name: String
@@ -43,11 +43,11 @@ struct StreamingServiceListing: Equatable, Sendable {
     let regionalPriority: Int
 }
 
-/// Turns a region's raw provider list into selectable subscriptions.
+/// Turns a region's raw provider list into the services a viewer can select.
 ///
 /// The source does not say whether a provider is a subscription, a store, or
 /// free. A store that slips through never causes a wrong recommendation,
-/// because each movie still needs `flatrate` evidence for a selected service.
+/// because each movie still needs evidence that a selected service includes it.
 enum StreamingServiceCatalogPolicy {
     private static let featuredLimit = 8
 
@@ -77,7 +77,7 @@ enum StreamingServiceCatalogPolicy {
         var seen = Set<Int>()
         let selectable = listings
             .sorted { ($0.regionalPriority, $0.providerID) < ($1.regionalPriority, $1.providerID) }
-            .filter { isSubscription($0) && seen.insert($0.providerID).inserted }
+            .filter { isSelectable($0, in: region) && seen.insert($0.providerID).inserted }
         guard !selectable.isEmpty else { return nil }
 
         let featuredIDs = featuredProviderIDs[region] ?? defaultFeaturedIDs(selectable.map(\.providerID))
@@ -91,17 +91,18 @@ enum StreamingServiceCatalogPolicy {
         return StreamingServiceCatalog(region: region, featured: featured, others: others)
     }
 
+    /// Free services stay in the full list: the first ones are what most viewers pay for.
     private static func defaultFeaturedIDs(_ available: [Int]) -> [Int] {
         let worldwide = worldwideProviderIDs.filter(available.contains)
-        let regional = available.filter { !worldwide.contains($0) }
+        let regional = available.filter { !worldwide.contains($0) && !FreeProviders.ids.contains($0) }
         return Array((worldwide + regional).prefix(featuredLimit))
     }
 
-    private static func isSubscription(_ listing: StreamingServiceListing) -> Bool {
+    private static func isSelectable(_ listing: StreamingServiceListing, in region: ViewingRegion) -> Bool {
         let name = normalizedName(listing).lowercased()
         return listing.providerID > 0
             && !name.isEmpty
-            && !NonSubscriptionProviders.ids.contains(listing.providerID)
+            && !StoreProviders.contains(listing.providerID, in: region)
             && !excludedNameSuffixes.contains(where: name.hasSuffix)
     }
 

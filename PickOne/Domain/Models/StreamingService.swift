@@ -1,6 +1,6 @@
 import Foundation
 
-/// A subscription service a viewer can select in a region.
+/// A subscription or free service a viewer can select in a region.
 ///
 /// Provider IDs come from TMDB. The same brand can use a different ID in
 /// another country, so an ID is only meaningful together with its region.
@@ -41,6 +41,11 @@ struct StreamingService: Hashable, Sendable {
             case "Disney Plus": "Disney+"
             default: name
         }
+    }
+
+    /// Whether its movies need no subscription.
+    var isFree: Bool {
+        FreeProviders.ids.contains(providerID)
     }
 
     var isValid: Bool {

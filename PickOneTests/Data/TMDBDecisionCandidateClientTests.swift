@@ -43,7 +43,7 @@ struct TMDBDecisionCandidateClientTests {
         #expect(values["page"] == "4")
         #expect(values["include_adult"] == "false")
         #expect(values["include_video"] == "false")
-        #expect(values["with_watch_monetization_types"] == "flatrate")
+        #expect(values["with_watch_monetization_types"] == "flatrate|free|ads")
         #expect(values["with_watch_providers"] == "8|337")
         #expect(values["sort_by"] == "popularity.desc")
         #expect(values["primary_release_date.gte"] == nil)

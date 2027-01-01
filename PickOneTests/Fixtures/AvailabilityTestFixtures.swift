@@ -43,13 +43,21 @@ enum AvailabilityTestFixtures {
         movieID: Int = 42,
         verifiedAt: Date = now,
         watchURL: String? = tmdbURL,
-        flatrate: [ProviderOfferEvidence] = []
+        flatrate: [ProviderOfferEvidence] = [],
+        rent: [ProviderOfferEvidence] = [],
+        buy: [ProviderOfferEvidence] = [],
+        ads: [ProviderOfferEvidence] = [],
+        free: [ProviderOfferEvidence] = []
     ) -> VerifiedAvailabilityEvidence {
         VerifiedAvailabilityEvidence(
             regionalEvidence: regionalEvidence(
                 movieID: movieID,
                 watchURL: watchURL,
-                flatrate: flatrate
+                flatrate: flatrate,
+                rent: rent,
+                buy: buy,
+                ads: ads,
+                free: free
             ),
             verifiedAt: verifiedAt
         )

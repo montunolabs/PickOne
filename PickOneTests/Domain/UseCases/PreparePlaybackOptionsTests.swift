@@ -33,6 +33,27 @@ struct PreparePlaybackOptionsTests {
         #expect(await checker.callCount == 0)
     }
 
+    @Test("a movie that is free outside the viewer's services can be opened, a store one cannot")
+    func freeElsewhereOpens() async throws {
+        let sut = PreparePlaybackOptions(
+            checkAvailability: MockAvailabilityChecker(),
+            clock: FixedAvailabilityClock(now: AvailabilityTestFixtures.now)
+        )
+        let offer = AvailabilityTestFixtures.offer(id: 541)
+
+        let free = try await sut.execute(
+            movieID: 42,
+            currentOutcome: .ineligible(evidence: AvailabilityTestFixtures.verifiedEvidence(free: [offer]))
+        )
+        let store = try await sut.execute(
+            movieID: 42,
+            currentOutcome: .ineligible(evidence: AvailabilityTestFixtures.verifiedEvidence(rent: [offer]))
+        )
+
+        #expect(try free == .open(#require(URL(string: AvailabilityTestFixtures.tmdbURL))))
+        #expect(store == .unavailable)
+    }
+
     @Test("stale evidence opens only the newly verified URL")
     func staleEvidenceUsesNewURL() async throws {
         let newURL = "https://www.themoviedb.org/movie/42/watch?locale=ES&new=1"

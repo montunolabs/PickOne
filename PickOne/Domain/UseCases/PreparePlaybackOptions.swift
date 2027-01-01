@@ -23,7 +23,7 @@ struct PreparePlaybackOptions: PreparePlaybackOptionsUseCase {
         movieID: Int,
         currentOutcome: AvailabilityOutcome
     ) async throws -> PlaybackOptionsPreparation {
-        guard case let .eligible(_, evidence) = currentOutcome else {
+        guard let evidence = currentOutcome.watchableEvidence else {
             return .unavailable
         }
 
@@ -35,7 +35,7 @@ struct PreparePlaybackOptions: PreparePlaybackOptionsUseCase {
             movieID: movieID,
             policy: .reloadIgnoringCache
         )
-        guard case let .eligible(_, refreshedEvidence) = refreshed else {
+        guard let refreshedEvidence = refreshed.watchableEvidence else {
             return .updatedOutcome(refreshed)
         }
 

@@ -75,7 +75,7 @@ struct StreamingServiceSelectionView: View {
                 .font(.system(.title, design: .serif, weight: .semibold))
                 .accessibilityAddTraits(.isHeader)
             Text("""
-            Choose your country and the services you already pay for. \
+            Choose your country and the services you use, paid or free. \
             We only recommend what you can watch without paying extra.
             """)
             .foregroundStyle(.secondary)

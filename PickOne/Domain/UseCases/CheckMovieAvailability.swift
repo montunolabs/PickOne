@@ -68,16 +68,10 @@ struct DecisionAvailabilityEvaluator: Sendable {
             context.selectedServices.map { ($0.providerID, $0) },
             uniquingKeysWith: { first, _ in first }
         )
-        var matchedIDs = Set<Int>()
         var providers: [EligibleStreamingProvider] = []
 
-        for offer in evidence.regionalEvidence.flatrate {
-            guard
-                let service = selectedByID[offer.providerID],
-                matchedIDs.insert(offer.providerID).inserted
-            else {
-                continue
-            }
+        for offer in evidence.regionalEvidence.includedOffers {
+            guard let service = selectedByID[offer.providerID] else { continue }
             providers.append(
                 EligibleStreamingProvider(
                     id: service.providerID,

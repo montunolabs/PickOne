@@ -25,6 +25,11 @@ struct MovieAvailabilityView: View {
                             .font(.subheadline.weight(.semibold))
                     }
                     caption(MovieAvailabilityViewState.attribution)
+                case let .free(data):
+                    Text(freeMessage(data.providers))
+                        .font(.subheadline.weight(.semibold))
+                    watchButton(data, destinations: data.destinations(title: title))
+                    caption(MovieAvailabilityViewState.attribution)
                 case .ineligible:
                     Text(MovieAvailabilityViewState.ineligibleMessage)
                         .font(.subheadline.weight(.semibold))
@@ -41,7 +46,7 @@ struct MovieAvailabilityView: View {
 
     @ViewBuilder
     private func watchButton(
-        _ data: EligibleAvailabilityPresentationModel,
+        _ data: WatchableAvailabilityPresentationModel,
         destinations: [WatchDestination]
     ) -> some View {
         if destinations.count == 1, let destination = destinations.first {
@@ -90,6 +95,14 @@ struct MovieAvailabilityView: View {
             .accessibilityHint(Text(verbatim: MovieAvailabilityViewState.handoffTitle))
             .accessibilityIdentifier("detail-watch-tmdb")
         }
+    }
+
+    /// Some countries have many free services, so only the first ones are named.
+    private func freeMessage(_ providers: [AvailabilityProviderPresentationModel]) -> LocalizedStringKey {
+        let limit = 3
+        guard providers.count > limit else { return "Free on \(names(providers))" }
+        let first = providers.prefix(limit).map(\.name).joined(separator: ", ")
+        return "Free on \(first) and \(providers.count - limit) more"
     }
 
     private func names(_ providers: [AvailabilityProviderPresentationModel]) -> String {

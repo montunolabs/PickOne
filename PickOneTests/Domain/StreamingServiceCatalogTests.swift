@@ -4,7 +4,7 @@ import Testing
 
 @Suite("Streaming service catalog")
 struct StreamingServiceCatalogTests {
-    @Test("keeps subscriptions and leaves out stores, free services, channels, and ad plans")
+    @Test("keeps subscriptions and free services, and leaves out stores, channels, and ad plans")
     func filtersListings() throws {
         let catalog = try #require(StreamingServiceCatalogPolicy.catalog(
             from: [
@@ -22,7 +22,7 @@ struct StreamingServiceCatalogTests {
             region: .spain
         ))
 
-        #expect(catalog.services.map(\.name) == ["Netflix", "MUBI"])
+        #expect(catalog.services.map(\.name) == ["Netflix", "MUBI", "rtve"])
     }
 
     @Test("Spain shows its best-known services first and the rest by name")
@@ -56,6 +56,29 @@ struct StreamingServiceCatalogTests {
         #expect(catalog.featured.count == 8)
         #expect(catalog.featured.prefix(2).map(\.providerID) == [1899, 1009])
         #expect(Set(catalog.others.map(\.providerID)) == [1001, 1002])
+    }
+
+    @Test("a service that also rents cannot be selected where it does")
+    func mixedStores() {
+        let listings = [listing(8, "Netflix", 1), listing(35, "Rakuten TV", 2), listing(538, "Plex", 3)]
+        func names(_ code: String) -> [String]? {
+            StreamingServiceCatalogPolicy.catalog(from: listings, region: ViewingRegion(code: code))?
+                .services.map(\.name)
+        }
+
+        #expect(names("ES") == ["Netflix", "Plex"])
+        #expect(names("US") == ["Netflix"])
+    }
+
+    @Test("free services are never among the first ones")
+    func freeServicesAreNotFeatured() throws {
+        let catalog = try #require(StreamingServiceCatalogPolicy.catalog(
+            from: [listing(300, "Pluto TV", 1), listing(1001, "Local", 2), listing(8, "Netflix", 3)],
+            region: ViewingRegion(code: "MX")
+        ))
+
+        #expect(catalog.featured.map(\.name) == ["Netflix", "Local"])
+        #expect(catalog.others.map(\.name) == ["Pluto TV"])
     }
 
     @Test("a list with nothing selectable is not a catalog")

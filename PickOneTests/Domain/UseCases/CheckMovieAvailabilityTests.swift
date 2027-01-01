@@ -47,26 +47,31 @@ struct CheckMovieAvailabilityTests {
         )
     }
 
-    @Test("other monetization categories never prove eligibility")
-    func otherCategoriesAreIneligible() async throws {
-        let regional = AvailabilityTestFixtures.regionalEvidence(
+    @Test("a movie a selected service only rents or sells is ineligible")
+    func storeOffersAreIneligible() async throws {
+        let sut = makeSUT(evidence: AvailabilityTestFixtures.verifiedEvidence(
             rent: [AvailabilityTestFixtures.offer(id: 8)],
-            buy: [AvailabilityTestFixtures.offer(id: 119)],
-            ads: [AvailabilityTestFixtures.offer(id: 337)],
-            free: [AvailabilityTestFixtures.offer(id: 1899)]
-        )
-        let evidence = VerifiedAvailabilityEvidence(
-            regionalEvidence: regional,
-            verifiedAt: AvailabilityTestFixtures.now
-        )
-        let sut = makeSUT(evidence: evidence)
+            buy: [AvailabilityTestFixtures.offer(id: 119)]
+        ))
 
-        let outcome = try await sut.execute(movieID: 42)
-
-        guard case .ineligible = outcome else {
+        guard case .ineligible = try await sut.execute(movieID: 42) else {
             Issue.record("Expected ineligible")
             return
         }
+    }
+
+    @Test("a movie a selected service shows for free or with ads is eligible")
+    func freeOffersAreEligible() async throws {
+        let sut = makeSUT(evidence: AvailabilityTestFixtures.verifiedEvidence(
+            ads: [AvailabilityTestFixtures.offer(id: 337), AvailabilityTestFixtures.offer(id: 1899)],
+            free: [AvailabilityTestFixtures.offer(id: 1899), AvailabilityTestFixtures.offer(id: 541)]
+        ))
+
+        guard case let .eligible(providers, _) = try await sut.execute(movieID: 42) else {
+            Issue.record("Expected eligible")
+            return
+        }
+        #expect(providers.map(\.id) == [337, 1899], "541 is free but the viewer did not select it")
     }
 
     @Test("flatrate remains eligible when also present in another category")

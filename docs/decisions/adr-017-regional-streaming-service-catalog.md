@@ -3,7 +3,7 @@
 ## Status
 
 Accepted — Product Owner, 2026-12-28. Countries other than Spain opened on
-2026-12-29.
+2026-12-29, and free services accepted on 2027-01-01.
 
 ## Context
 
@@ -25,10 +25,17 @@ Video is `119` in Spain and `9` in the United States.
 - The onboarding draft stores its region in an optional field; drafts saved
   earlier have none and mean Spain. The schema version is unchanged.
 - TMDB does not say whether a provider is a subscription. PickOne excludes
-  stores and free services by ID, and add-on channels and ad variants by name.
-  The IDs were measured in every country: a service is excluded when it sold,
-  rented, or showed for free at least 20 of 2,836 movies and included none in a
-  subscription.
+  stores by ID, and add-on channels and ad variants by name. Free services are
+  known by ID too, to mark them in the list and keep them out of the first eight.
+  The IDs were measured in every country: services that sold, rented, or showed
+  for free at least 20 of 2,836 movies and included none in a subscription. A
+  second measurement over 1,874 movies separated the free ones.
+- Rakuten TV counts as a store everywhere, and Plex in the United States and
+  Canada, although both show free movies. Discover does not tie a provider to its
+  kind of offer, so a selected store fills the candidates with movies that need a
+  payment: with Netflix and Rakuten TV in Spain only 18 of 60 were watchable, and
+  with Plex in the United States 1 of 60. Detail still says when they show a movie
+  for free.
 - Each region has its own cache file, fresh for seven days. Order of sources:
   fresh cache, network, older cache, bundled services. The cache keeps the raw
   list, so new filter rules apply to it.
@@ -36,13 +43,14 @@ Video is `119` in Spain and `9` in the United States.
   IDs. The field is optional: profiles saved earlier contain only the four
   original IDs and resolve to the bundled services. The schema version is
   unchanged.
-- Eligibility still requires a selected provider in the movie-level `flatrate`
-  entries (ADR-009).
+- Eligibility requires a selected provider in the movie-level `flatrate`, `free`,
+  or `ads` entries. Discover asks for the same three kinds.
 
 ## Consequences
 
 - A store that TMDB adds later can appear in the list until PickOne excludes it.
-  It cannot cause a wrong recommendation, because it has no `flatrate` movies.
+  It cannot cause a wrong recommendation, because renting and selling are not
+  accepted as evidence.
 - PickOne can open only some services. For the others, the Home button opens and
   names the movie's TMDB page.
 - Only Spain has bundled services, so elsewhere the first onboarding needs a

@@ -681,19 +681,19 @@
         }
       }
     },
-    "Choose your country and the services you already pay for. We only recommend what you can watch without paying extra." : {
+    "Choose your country and the services you use, paid or free. We only recommend what you can watch without paying extra." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose your country and the services you already pay for. We only recommend what you can watch without paying extra."
+            "value" : "Choose your country and the services you use, paid or free. We only recommend what you can watch without paying extra."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige tu país y los servicios que ya pagas. Solo recomendamos lo que puedes ver sin pagar más."
+            "value" : "Elige tu país y los servicios que usas, de pago o gratis. Solo recomendamos lo que puedes ver sin pagar más."
           }
         }
       }
@@ -1779,6 +1779,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tiempo de decisión en primer plano"
+          }
+        }
+      }
+    },
+    "Free" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis"
+          }
+        }
+      }
+    },
+    "Free on %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free on %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis en %@"
+          }
+        }
+      }
+    },
+    "Free on %@ and %lld more" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free on %1$@ and %2$lld more"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis en %1$@ y %2$lld más"
           }
         }
       }

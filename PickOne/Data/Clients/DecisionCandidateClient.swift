@@ -109,7 +109,7 @@ extension TMDBDecisionCandidateClient: DecisionCandidateClient {
             // availability.
             "sort_by": "popularity.desc",
             "watch_region": context.region.code,
-            "with_watch_monetization_types": "flatrate",
+            "with_watch_monetization_types": "flatrate|free|ads",
             "with_watch_providers": context.selectedProviderIDs
                 .map(String.init)
                 .joined(separator: "|"),

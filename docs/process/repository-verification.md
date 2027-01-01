@@ -56,7 +56,7 @@ fixture titles.
 When a change affects a UI journey, onboarding, or navigation, run the affected
 journeys locally before handoff and record them in the PR. Investigate every
 scheduled failure. Both workflows must be green on the exact commit used for a
-TestFlight or App Store build.
+TestFlight or App Store build. The [Release workflow](release.md) enforces it.
 
 Both workflows initialize CoreSimulator with
 `Scripts/prepare-ci-simulator.sh`, resolve the iOS runtime matching the active

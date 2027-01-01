@@ -1,0 +1,175 @@
+name: Release
+
+# Builds the app from develop and uploads it to TestFlight. Submitting it for
+# App Review stays a manual step. See docs/process/release.md.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check the commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Require develop
+        if: github.ref != 'refs/heads/develop'
+        run: |
+          echo "::error::Run this workflow from develop."
+          exit 1
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Require green checks on this exact commit
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: Scripts/check-release-ci.py "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+
+  # The iOS workflow uses an older Xcode. This repeats the unit tests with the
+  # Xcode that builds the published app.
+  test:
+    name: Test with the release Xcode
+    needs: check
+    runs-on: xcode-27
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Prepare non-secret configuration
+        run: |
+          printf 'TMDB_API_KEY = CI_NOT_A_REAL_KEY\n' > Config/Debug.xcconfig
+          printf 'TMDB_API_KEY = CI_NOT_A_REAL_KEY\n' > Config/Release.xcconfig
+
+      # iPhone Duo is the only device the iOS 27.1 simulator offers.
+      - name: Prepare simulator
+        id: simulator
+        run: |
+          simulator_udid="$(Scripts/prepare-ci-simulator.sh 'iPhone Duo')"
+          echo "udid=$simulator_udid" >> "$GITHUB_OUTPUT"
+
+      - name: Unit tests
+        run: |
+          xcodebuild test \
+            -project PickOne.xcodeproj \
+            -scheme PickOne \
+            -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}' \
+            -parallel-testing-enabled NO \
+            -derivedDataPath "$RUNNER_TEMP/PickOneTests" \
+            -only-testing:PickOneTests \
+            CODE_SIGNING_ALLOWED=NO
+
+  # The environment holds every secret, accepts only develop, and waits for the
+  # Product Owner's approval. Do not add third-party actions to this job.
+  upload:
+    name: Upload to TestFlight
+    needs: test
+    runs-on: xcode-27
+    timeout-minutes: 45
+    environment: app-store
+    permissions:
+      contents: read
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+      # Grows with every run and every retry, so Apple never sees it twice.
+      BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+      build: ${{ env.BUILD_NUMBER }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Install signing files and configuration
+        env:
+          CERTIFICATE: ${{ secrets.DISTRIBUTION_CERTIFICATE_P12 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.DISTRIBUTION_CERTIFICATE_PASSWORD }}
+          PROFILE: ${{ secrets.PROVISIONING_PROFILE }}
+          UPLOAD_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          for name in CERTIFICATE CERTIFICATE_PASSWORD PROFILE UPLOAD_KEY TMDB_API_KEY; do
+            [[ -n "${!name}" ]] || { echo "::error::A secret of the app-store environment is missing ($name)."; exit 1; }
+          done
+
+          mkdir "$RUNNER_TEMP/signing"
+          base64 -D <<< "$CERTIFICATE" > "$RUNNER_TEMP/signing/certificate.p12"
+          base64 -D <<< "$PROFILE" > "$RUNNER_TEMP/signing/app-store.mobileprovision"
+          printf '%s\n' "$UPLOAD_KEY" > "$RUNNER_TEMP/signing/upload-key.p8"
+          printf 'TMDB_API_KEY = %s\n' "$TMDB_API_KEY" > Config/Release.xcconfig
+          cp Config/Release.xcconfig Config/Debug.xcconfig
+
+          keychain="$RUNNER_TEMP/signing/release.keychain-db"
+          keychain_password="$(openssl rand -hex 24)"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 7200 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$RUNNER_TEMP/signing/certificate.p12" \
+            -k "$keychain" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: \
+            -s -k "$keychain_password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+
+      - name: Build and check
+        id: build
+        run: |
+          Scripts/build-app-store-ipa.sh "$BUILD_NUMBER" \
+            "$RUNNER_TEMP/signing/app-store.mobileprovision" "$RUNNER_TEMP/release"
+
+      - name: Upload
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/release/PickOne.xcarchive" \
+            -exportPath "$RUNNER_TEMP/release/upload" \
+            -exportOptionsPlist "$RUNNER_TEMP/release/upload.plist" \
+            -authenticationKeyPath "$RUNNER_TEMP/signing/upload-key.p8" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER_ID"
+
+      - name: Remove signing files
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing/release.keychain-db" || true
+          rm -rf "$RUNNER_TEMP/signing" Config/Debug.xcconfig Config/Release.xcconfig
+
+  tag:
+    name: Tag the version
+    needs: upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create the tag and its GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.upload.outputs.version }}
+          BUILD: ${{ needs.upload.outputs.build }}
+        run: |
+          gh release create "v$VERSION-build.$BUILD" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION ($BUILD)" \
+            --prerelease \
+            --generate-notes

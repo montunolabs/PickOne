@@ -4,13 +4,14 @@ import Foundation
 enum CoordinatorTestFixtures {
     static func makeCoordinator(
         profile: ViewerProfile = sparseProfile(),
-        candidateRepository: CoordinatorCandidateRepository,
+        candidateRepository: any DecisionCandidateRepository,
         availabilityRepository: CoordinatorAvailabilityRepository,
         decisionSetRepository: CoordinatorDecisionSetRepository,
         movieRepository: CoordinatorMovieRepository = CoordinatorMovieRepository(),
         snapshotID: ViewerStateSnapshotID = CoordinatorViewerMovieStateRepository.defaultSnapshotID,
         viewerMovieStates: [ViewerMovieState] = [],
         releaseWindowRepository: (any ReleaseWindowRepository)? = nil,
+        tonightMoodRepository: (any TonightMoodRepository)? = nil,
         clock: any DecisionSetClock = SystemDecisionSetClock(),
         diagnosticsSink: any RecommendationGenerationDiagnosticsSink =
             NoOpRecommendationDiagnosticsSink(),
@@ -25,6 +26,7 @@ enum CoordinatorTestFixtures {
             viewerProfileRepository: profileRepository,
             viewerMovieStateRepository: viewerMovieStateRepository,
             releaseWindowRepository: releaseWindowRepository,
+            tonightMoodRepository: tonightMoodRepository,
             decisionSetRepository: decisionSetRepository,
             inputAssembler: AssembleDecisionEngineInput(
                 candidateRepository: candidateRepository,

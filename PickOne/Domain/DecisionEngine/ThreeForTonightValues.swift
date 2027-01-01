@@ -150,7 +150,8 @@ enum ThreeForTonightSnapshotFactory {
                 outcome: envelope.outcome,
                 region: envelope.region,
                 selectedProviderIDs: envelope.selectedProviderIDs,
-                recommendations: retained
+                recommendations: retained,
+                includesEarlierReleases: envelope.includesEarlierReleases
             )
             return snapshot(retainedEnvelope, trustedState: trustedState)
         } catch {
@@ -165,15 +166,13 @@ enum ThreeForTonightSnapshotFactory {
     ) -> Set<Int> {
         let hasStaleTasteEvidence =
             envelope.cycle.identitySignature != currentCycleSignature
+        let trustedState = trustedState.matchingReleases(of: envelope, signature: currentCycleSignature)
         return Set(envelope.recommendations.compactMap { recommendation in
             let movieID = recommendation.display.movieID
             if trustedState.recommendationExcludedMovieIDs.contains(movieID) {
                 return movieID
             }
-            guard trustedState.acceptsRelease(
-                ofMovieID: movieID,
-                releaseYear: recommendation.display.releaseYear
-            ) else {
+            guard trustedState.accepts(recommendation.display) else {
                 return movieID
             }
             if recommendation.evidence.requiresAnchorRepair(
@@ -199,6 +198,20 @@ enum ThreeForTonightSnapshotFactory {
     }
 }
 
+extension TrustedDecisionState {
+    /// A set that already reached earlier years keeps doing so, or its older
+    /// movies would be replaced each time Home loads.
+    func matchingReleases(
+        of envelope: PersistedDecisionSet,
+        signature: DecisionCycleSignature
+    ) -> TrustedDecisionState {
+        guard envelope.includesEarlierReleases, envelope.cycle.identitySignature == signature else {
+            return self
+        }
+        return searchingEarlierReleases() ?? self
+    }
+}
+
 private extension RecommendationEvidence {
     var requiresReadableGenreRepair: Bool {
         let genres: [DecisionGenre] = switch primary {
@@ -211,7 +224,7 @@ private extension RecommendationEvidence {
                 anchor.sharedGenres
             case let .positiveGenreAffinity(affinity):
                 affinity.genres
-            case .sparseQuality:
+            case .sparseQuality, .tonightMood:
                 []
         }
         return genres.contains { $0.name == nil }
@@ -227,7 +240,7 @@ private extension RecommendationEvidence {
                 }
             case let .positiveAnchor(anchor):
                 anchor
-            case .positiveGenreAffinity, .sparseQuality:
+            case .positiveGenreAffinity, .sparseQuality, .tonightMood:
                 nil
         }
         guard let anchor else { return false }
@@ -250,7 +263,7 @@ private extension RecommendationEvidence {
                 }
             case .positiveGenreAffinity:
                 true
-            case .positiveAnchor, .sparseQuality:
+            case .positiveAnchor, .sparseQuality, .tonightMood:
                 false
         }
     }

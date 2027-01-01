@@ -25,6 +25,7 @@ struct DecisionCycleIdentity: Equatable, Sendable {
     let selectedProviderIDs: [Int]
     let reactions: [DecisionIdentityReaction]
     let releaseWindow: ReleaseWindow
+    let mood: TonightMood?
     let viewingContext: DecisionViewingContext
 
     init(
@@ -32,6 +33,7 @@ struct DecisionCycleIdentity: Equatable, Sendable {
         profile: ViewerProfile,
         reactions currentReactions: [Int: MovieReaction],
         releaseWindow: ReleaseWindow = .anyTime,
+        mood: TonightMood? = nil,
         viewingContext: DecisionViewingContext = .milestone6DefaultV1
     ) {
         self.engineModelVersion = engineModelVersion
@@ -48,12 +50,14 @@ struct DecisionCycleIdentity: Equatable, Sendable {
             }
             .sorted { $0.movieID < $1.movieID }
         self.releaseWindow = releaseWindow
+        self.mood = mood
         self.viewingContext = viewingContext
     }
 
     init(
         engineModelVersion: DecisionEngineModelVersion,
         profile: ViewerProfile,
+        mood: TonightMood? = nil,
         viewingContext: DecisionViewingContext = .milestone6DefaultV1
     ) {
         self.init(
@@ -68,6 +72,7 @@ struct DecisionCycleIdentity: Equatable, Sendable {
                     case .haveNotSeenIt, .doNotKnowIt: nil
                 }
             },
+            mood: mood,
             viewingContext: viewingContext
         )
     }
@@ -304,6 +309,8 @@ struct PersistedDecisionSet: Equatable, Sendable {
     let region: ViewingRegion
     let selectedProviderIDs: [Int]
     let recommendations: [PersistedDecisionRecommendation]
+    /// Too few recent movies fit tonight's mood, so older ones were searched too.
+    let includesEarlierReleases: Bool
 
     init(
         id: UUID,
@@ -315,7 +322,8 @@ struct PersistedDecisionSet: Equatable, Sendable {
         outcome: PersistedDecisionSetOutcome = .recommendations,
         region: ViewingRegion,
         selectedProviderIDs: [Int],
-        recommendations: [PersistedDecisionRecommendation]
+        recommendations: [PersistedDecisionRecommendation],
+        includesEarlierReleases: Bool = false
     ) throws {
         let recommendationMovieIDs = recommendations.map(\.display.movieID)
         let activeIDs = Set(recommendationMovieIDs)
@@ -339,6 +347,7 @@ struct PersistedDecisionSet: Equatable, Sendable {
         self.region = region
         self.selectedProviderIDs = normalizedProviderIDs
         self.recommendations = recommendations
+        self.includesEarlierReleases = includesEarlierReleases
     }
 
     var exhaustedAt: Date? {

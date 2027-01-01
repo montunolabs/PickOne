@@ -124,7 +124,8 @@ private extension DefaultDecisionSetRepository {
             outcome: outcome,
             regionCode: envelope.region.code,
             selectedProviderIDs: envelope.selectedProviderIDs.sorted(),
-            recommendations: envelope.recommendations.map(map)
+            recommendations: envelope.recommendations.map(map),
+            includesEarlierReleases: envelope.includesEarlierReleases ? true : nil
         )
     }
 
@@ -196,9 +197,9 @@ private extension DefaultDecisionSetRepository {
                     affinity: map(affinity),
                     diversityKind: diversityKind
                 )
-            case .sparseQuality:
+            case .sparseQuality, .tonightMood:
                 return RecommendationEvidenceV1DTO(
-                    primaryKind: "sparseQuality",
+                    primaryKind: evidence.primary == .tonightMood ? "tonightMood" : "sparseQuality",
                     tasteKind: nil,
                     anchor: nil,
                     affinity: nil,
@@ -305,7 +306,8 @@ private extension DefaultDecisionSetRepository {
             outcome: outcome,
             region: ViewingRegion(code: dto.regionCode),
             selectedProviderIDs: dto.selectedProviderIDs,
-            recommendations: recommendations
+            recommendations: recommendations,
+            includesEarlierReleases: dto.includesEarlierReleases ?? false
         )
     }
 
@@ -391,11 +393,11 @@ private extension DefaultDecisionSetRepository {
                     throw DecisionSetValidationError.invalidEvidence
                 }
                 primary = try .positiveGenreAffinity(map(affinity))
-            case "sparseQuality":
+            case "sparseQuality", "tonightMood":
                 guard dto.tasteKind == nil, dto.anchor == nil, dto.affinity == nil else {
                     throw DecisionSetValidationError.invalidEvidence
                 }
-                primary = .sparseQuality
+                primary = dto.primaryKind == "tonightMood" ? .tonightMood : .sparseQuality
             default:
                 throw DecisionSetValidationError.invalidEvidence
         }

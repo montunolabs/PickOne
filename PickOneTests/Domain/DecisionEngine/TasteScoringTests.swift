@@ -16,6 +16,42 @@ struct TasteScoringTests {
         #expect(TasteTestFixtures.score(horror, with: evidence, isSaved: true) != nil)
     }
 
+    @Test("a genre the viewer asks for tonight counts even when they rejected it")
+    func requestedGenre() throws {
+        let evidence = [
+            TasteTestFixtures.evidence(1, .didNotLikeIt, [.horror], voteAverage: 8),
+            TasteTestFixtures.evidence(2, .didNotLikeIt, [.horror], voteAverage: 8),
+            TasteTestFixtures.evidence(3, .loveIt, [.drama]),
+        ]
+        let horror = try TasteTestFixtures.candidate(10, [.horror, .drama], rating: 6.4)
+        let input = DecisionEngineInput(
+            profile: TasteProfile(evidence: evidence),
+            candidates: [horror],
+            recommendationExcludedMovieIDs: [],
+            savedUnwatchedMovieIDs: [],
+            currentCycleShownMovieIDs: [],
+            mood: .scare
+        )
+
+        #expect(TasteTestFixtures.score(horror, with: evidence) == nil)
+        let ranked = try #require(TasteDecisionEngine().rankedCandidates(from: input).first)
+        #expect(ranked.score.unprovenGenreCount == 0)
+    }
+
+    @Test("a movie that only fits the mood says so instead of claiming good ratings")
+    func moodReason() throws {
+        let input = try DecisionEngineInput(
+            profile: TasteProfile(evidence: []),
+            candidates: [TasteTestFixtures.candidate(10, [.horror], rating: 6.2)],
+            recommendationExcludedMovieIDs: [],
+            savedUnwatchedMovieIDs: [],
+            currentCycleShownMovieIDs: [],
+            mood: .scare
+        )
+
+        #expect(TasteDecisionEngine().rankedCandidates(from: input).map(\.primaryEvidence) == [.tonightMood])
+    }
+
     @Test("a genre nobody asked about lowers the score but does not hide the movie")
     func unprovenGenre() throws {
         let evidence = [TasteTestFixtures.evidence(1, .loveIt, [.thriller])]

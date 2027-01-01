@@ -137,6 +137,23 @@
         }
       }
     },
+    "Action-packed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Action-packed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De acción"
+          }
+        }
+      }
+    },
     "Add to Watchlist" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -358,6 +375,23 @@
         }
       }
     },
+    "Anything" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anything"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier cosa"
+          }
+        }
+      }
+    },
     "Ask PickOne" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -456,6 +490,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atrás"
+          }
+        }
+      }
+    },
+    "Back to anything" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to anything"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a cualquier cosa"
           }
         }
       }
@@ -1596,6 +1647,40 @@
         }
       }
     },
+    "Few new releases on %@: showing the last year." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Few new releases on %@: showing the last year."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay pocos estrenos en %@: incluimos el último año."
+          }
+        }
+      }
+    },
+    "Few recent ones on %@: showing other years too." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Few recent ones on %@: showing other years too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay pocas recientes en %@: incluimos otros años."
+          }
+        }
+      }
+    },
     "Film noir" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1783,6 +1868,23 @@
         }
       }
     },
+    "Fits what you want tonight" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fits what you want tonight"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encaja con lo que te apetece hoy"
+          }
+        }
+      }
+    },
     "Foreground decision time" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1864,6 +1966,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Historias de amistad"
+          }
+        }
+      }
+    },
+    "Funny" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funny"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para reír"
           }
         }
       }
@@ -2866,6 +2985,23 @@
         }
       }
     },
+    "New releases" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New releases"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De estreno"
+          }
+        }
+      }
+    },
     "New · %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2963,6 +3099,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no hay películas"
+          }
+        }
+      }
+    },
+    "No new releases right now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No new releases right now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora mismo no hay estrenos"
           }
         }
       }
@@ -3165,6 +3318,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todavía no"
+          }
+        }
+      }
+    },
+    "Nothing fits right now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing fits right now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora mismo no hay ninguna"
           }
         }
       }
@@ -4212,6 +4382,23 @@
         }
       }
     },
+    "Romantic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Romantic"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De amor"
+          }
+        }
+      }
+    },
     "Romantic comedy" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4411,6 +4598,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardando la elección de %@"
+          }
+        }
+      }
+    },
+    "Scary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scary"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De miedo"
           }
         }
       }
@@ -4653,6 +4857,40 @@
         }
       }
     },
+    "Short" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corta"
+          }
+        }
+      }
+    },
+    "Short · under 100 min" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short · under 100 min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corta · menos de 100 min"
+          }
+        }
+      }
+    },
     "Show less" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4887,6 +5125,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supervivencia"
+          }
+        }
+      }
+    },
+    "Suspense" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspense"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con tensión"
           }
         }
       }
@@ -5712,6 +5967,23 @@
         }
       }
     },
+    "What are you in the mood for?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What are you in the mood for?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué te apetece?"
+          }
+        }
+      }
+    },
     "What did you think?" : {
       "localizations" : {
         "en" : {
@@ -6213,6 +6485,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus datos guardados están dañados y no se han podido recuperar. Puedes volver a intentarlo o borrar todos los datos de películas."
+          }
+        }
+      }
+    },
+    "your services" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your services"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tus servicios"
+          }
+        }
+      }
+    },
+    "Your services have no unseen movie of this kind that we can recommend." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your services have no unseen movie of this kind that we can recommend."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tus servicios no queda ninguna de este tipo que no hayas visto y podamos recomendarte."
+          }
+        }
+      }
+    },
+    "Your services have no unseen movie released in the last year that we can recommend." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your services have no unseen movie released in the last year that we can recommend."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tus servicios no hay ninguna estrenada en el último año que no hayas visto y podamos recomendarte."
           }
         }
       }

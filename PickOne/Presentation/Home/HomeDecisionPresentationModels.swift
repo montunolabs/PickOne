@@ -2,6 +2,8 @@ import Foundation
 
 struct HomeDecisionSetPresentationModel: Equatable {
     let items: [HomeDecisionMovieItem]
+    /// One line above the movies, when Home had to look further than usual.
+    var notice: String?
 
     /// Replacing one movie can give the others a different role. They keep
     /// their place anyway, and each new movie takes a place that was vacated.
@@ -15,7 +17,7 @@ struct HomeDecisionSetPresentationModel: Equatable {
                 arranged.append(newItems.removeFirst())
             }
         }
-        return HomeDecisionSetPresentationModel(items: arranged + newItems)
+        return HomeDecisionSetPresentationModel(items: arranged + newItems, notice: notice)
     }
 }
 
@@ -65,7 +67,8 @@ enum HomeDecisionPresentationMapper {
     static func map(
         snapshot: ThreeForTonightSnapshot,
         locale: Locale = .current,
-        projection: HomeMovieDisplayProjection = .init()
+        projection: HomeMovieDisplayProjection = .init(),
+        mood: TonightMood? = nil
     ) -> HomeDecisionSetPresentationModel {
         let contentLocale = MovieContentLocale(effectiveLocale: locale).locale
         return HomeDecisionSetPresentationModel(
@@ -75,10 +78,19 @@ enum HomeDecisionPresentationMapper {
                     region: snapshot.decisionSet.region,
                     isSaved: snapshot.savedMovieIDs.contains(recommendation.display.movieID),
                     locale: contentLocale,
-                    projection: projection
+                    projection: projection,
+                    mood: mood
                 )
-            }
+            },
+            notice: notice(for: snapshot.decisionSet, mood: mood)
         )
+    }
+
+    private static func notice(for set: PersistedDecisionSet, mood: TonightMood?) -> String? {
+        guard set.includesEarlierReleases, !set.recommendations.isEmpty else { return nil }
+        let onlyService = set.selectedProviderIDs.count == 1
+            ? set.recommendations.first?.availability.matchingProviders.first?.name : nil
+        return mood?.earlierReleasesNotice(service: onlyService)
     }
 
     private static func map(
@@ -86,7 +98,8 @@ enum HomeDecisionPresentationMapper {
         region: ViewingRegion,
         isSaved: Bool,
         locale: Locale,
-        projection: HomeMovieDisplayProjection
+        projection: HomeMovieDisplayProjection,
+        mood: TonightMood?
     ) -> HomeDecisionMovieItem? {
         let title = projection.title(
             for: recommendation.display.movieID,
@@ -114,7 +127,7 @@ enum HomeDecisionPresentationMapper {
             decisionRole: recommendation.role,
             role: roleTitle(recommendation.role, locale: locale),
             reason: reason,
-            details: details(recommendation.display, locale: locale, projection: projection),
+            details: details(recommendation.display, locale: locale, projection: projection, mood: mood),
             providers: recommendation.availability.matchingProviders.map { provider in
                 HomeDecisionProviderItem(
                     id: provider.providerID,
@@ -153,6 +166,8 @@ enum HomeDecisionPresentationMapper {
                 affinityReason(affinity, sentenceStart: true, locale: locale, projection: projection)
             case .sparseQuality:
                 localized("Highly rated", locale: locale)
+            case .tonightMood:
+                localized("Fits what you want tonight", locale: locale)
         }
     }
 
@@ -261,7 +276,8 @@ enum HomeDecisionPresentationMapper {
     private static func details(
         _ display: DecisionDisplaySnapshot,
         locale: Locale,
-        projection: HomeMovieDisplayProjection
+        projection: HomeMovieDisplayProjection,
+        mood: TonightMood?
     ) -> String {
         var values: [String] = []
         if let releaseYear = display.releaseYear {
@@ -271,7 +287,8 @@ enum HomeDecisionPresentationMapper {
             values.append(runtimeText(runtime, locale: locale))
         }
         // One genre keeps the facts on a single line.
-        if let genreName = display.genres.lazy.compactMap({ projection.genreName(for: $0.id) }).first {
+        let genres = mood?.leadingWithRequested(display.genres) ?? display.genres
+        if let genreName = genres.lazy.compactMap({ projection.genreName(for: $0.id) }).first {
             values.append(genreName)
         }
         return values.joined(separator: " · ")

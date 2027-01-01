@@ -36,7 +36,7 @@ extension RecommendationEvidence {
                     display: display,
                     requiresReadableGenreEvidence: requiresReadableGenreEvidence
                 )
-            case .sparseQuality:
+            case .sparseQuality, .tonightMood:
                 break
         }
     }

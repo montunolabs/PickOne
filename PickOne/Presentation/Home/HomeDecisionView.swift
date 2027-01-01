@@ -22,6 +22,7 @@ struct HomeDecisionView: View {
             Group {
                 HomeDecisionContent(
                     state: model.state,
+                    mood: model.mood,
                     pickModel: model.pickModel,
                     exhaustion: model.exhaustion,
                     updateFeedback: model.updateFeedback,
@@ -62,10 +63,7 @@ struct HomeDecisionView: View {
             .toolbar(removing: .title)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Text("Tonight")
-                        .font(.system(.title, design: .serif, weight: .semibold))
-                        .fixedSize()
-                        .accessibilityAddTraits(.isHeader)
+                    HomeMoodTitle(mood: model.mood, select: model.select)
                 }
                 .sharedBackgroundVisibility(.hidden)
                 if showsRefresh {
@@ -138,6 +136,7 @@ struct HomeDecisionView: View {
 @MainActor
 private struct HomeDecisionContent: View {
     let state: HomeDecisionViewState
+    let mood: TonightMood?
     let pickModel: HomePickViewModel?
     let exhaustion: HomeDecisionExhaustionPresentation?
     let updateFeedback: String?
@@ -180,6 +179,7 @@ private struct HomeDecisionContent: View {
                 )
             case let .empty(isRefreshing, refreshError):
                 HomeDecisionEmptyView(
+                    mood: mood,
                     isRefreshing: isRefreshing,
                     refreshError: refreshError,
                     exhaustion: exhaustion,
@@ -206,6 +206,7 @@ private struct HomeDecisionLoadedView: View {
     @AccessibilityFocusState private var focusedPlace: Int?
     @State private var focusAnchorPlace: Int?
     @ScaledMetric(relativeTo: .body) private var minimumRowHeight = 208.0
+    @State private var noticeHeight: CGFloat = 0
 
     let set: HomeDecisionSetPresentationModel
     let pickModel: HomePickViewModel?
@@ -226,6 +227,14 @@ private struct HomeDecisionLoadedView: View {
         GeometryReader { geometry in
             ScrollView {
                 VStack(alignment: .leading, spacing: HomeDecisionLayout.rowSpacing) {
+                    if let notice = set.notice {
+                        Text(notice)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .onGeometryChange(for: CGFloat.self, of: \.size.height) { noticeHeight = $0 }
+                            .accessibilityIdentifier("home-mood-notice")
+                    }
                     if let exhaustion {
                         HomeDecisionExhaustionControls(
                             exhaustion: exhaustion,
@@ -277,8 +286,9 @@ private struct HomeDecisionLoadedView: View {
 
     private func rowHeight(in geometry: GeometryProxy) -> CGFloat? {
         guard !dynamicTypeSize.isAccessibilitySize else { return nil }
+        let notice = set.notice == nil ? 0 : noticeHeight + HomeDecisionLayout.rowSpacing
         return HomeDecisionLayout.rowHeight(
-            availableHeight: geometry.size.height, minimum: minimumRowHeight
+            availableHeight: geometry.size.height - notice, minimum: minimumRowHeight
         )
     }
 
@@ -308,6 +318,7 @@ private struct HomeDecisionLoadedView: View {
 
 @MainActor
 private struct HomeDecisionEmptyView: View {
+    let mood: TonightMood?
     let isRefreshing: Bool
     let refreshError: String?
     let exhaustion: HomeDecisionExhaustionPresentation?
@@ -317,7 +328,18 @@ private struct HomeDecisionEmptyView: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            if let exhaustion {
+            if let mood {
+                if isRefreshing {
+                    ProgressView("Finding tonight's picks...")
+                } else {
+                    // The title has the button that goes back to any movie.
+                    ContentUnavailableView(
+                        mood.emptyTitle,
+                        systemImage: mood.symbolName,
+                        description: Text(mood.emptyMessage)
+                    )
+                }
+            } else if let exhaustion {
                 ContentUnavailableView(
                     "No picks available right now",
                     systemImage: "film.stack",

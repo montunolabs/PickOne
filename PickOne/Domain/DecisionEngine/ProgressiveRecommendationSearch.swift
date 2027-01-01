@@ -14,6 +14,7 @@ struct ProgressiveRecommendationSearchResult: Sendable {
     let maximumSimultaneousAvailabilityRequests: Int
     let recallStageDurations: [RecommendationRecallStageDuration]
     let timeToFirstUsableSet: TimeInterval?
+    var searchedEarlierReleases = false
 }
 
 extension ThreeForTonightCoordinator {
@@ -27,15 +28,29 @@ extension ThreeForTonightCoordinator {
     ) async throws -> ProgressiveRecommendationSearchResult {
         let diagnostics = AvailabilityDiagnosticsContext.operation
             ?? AvailabilityOperationDiagnostics()
-        return try await performProgressiveSearch(
-            cycle: cycle,
-            trusted: trusted,
-            activeMovieIDs: activeMovieIDs,
-            retainedCandidates: retainedCandidates,
-            mandatoryRetainedMovieIDs: mandatoryRetainedMovieIDs,
-            additionallyExcludedMovieIDs: additionallyExcludedMovieIDs,
-            diagnostics: diagnostics
-        )
+        func search(
+            _ trusted: TrustedDecisionState,
+            isLastAttempt: Bool
+        ) async throws -> ProgressiveRecommendationSearchResult {
+            var result = try await performProgressiveSearch(
+                cycle: cycle,
+                trusted: trusted,
+                activeMovieIDs: activeMovieIDs,
+                retainedCandidates: retainedCandidates,
+                mandatoryRetainedMovieIDs: mandatoryRetainedMovieIDs,
+                additionallyExcludedMovieIDs: additionallyExcludedMovieIDs,
+                isLastAttempt: isLastAttempt,
+                diagnostics: diagnostics
+            )
+            result.searchedEarlierReleases = trusted.searchesEarlierReleases
+            return result
+        }
+
+        guard let earlier = trusted.searchingEarlierReleases() else {
+            return try await search(trusted, isLastAttempt: true)
+        }
+        let recent = try await search(trusted, isLastAttempt: false)
+        return recent.exhausted ? try await search(earlier, isLastAttempt: true) : recent
     }
 
     private func performProgressiveSearch(
@@ -45,6 +60,7 @@ extension ThreeForTonightCoordinator {
         retainedCandidates: [DecisionInputCandidate],
         mandatoryRetainedMovieIDs: Set<Int>,
         additionallyExcludedMovieIDs: Set<Int>,
+        isLastAttempt: Bool,
         diagnostics: AvailabilityOperationDiagnostics
     ) async throws -> ProgressiveRecommendationSearchResult {
         let searchStartedAt = clock.now()
@@ -137,7 +153,8 @@ extension ThreeForTonightCoordinator {
             mandatoryRetainedMovieIDs: mandatoryRetainedMovieIDs,
             searchStartedAt: searchStartedAt,
             availabilityDiagnostics: diagnostics,
-            hasUnresolvedAvailability: hasUnresolvedAvailability
+            hasUnresolvedAvailability: hasUnresolvedAvailability,
+            isLastAttempt: isLastAttempt
         )
     }
 
@@ -155,7 +172,9 @@ extension ThreeForTonightCoordinator {
                 pages: stage.pageRange,
                 prepared: prepared,
                 tasteQueries: stage.kind == .normal
-                    ? TasteRecallPlan.queries(for: prepared.profile) : [],
+                    ? TasteRecallPlan.queries(
+                        for: prepared.profile, mood: prepared.trustedState.mood
+                    ) : [],
                 excludingMovieIDs: excludedMovieIDs,
                 alreadyRecalledMovieIDs: recalledMovieIDs
             )
@@ -259,7 +278,8 @@ extension ThreeForTonightCoordinator {
         mandatoryRetainedMovieIDs: Set<Int>,
         searchStartedAt: Date,
         availabilityDiagnostics: AvailabilityOperationDiagnostics,
-        hasUnresolvedAvailability: Bool
+        hasUnresolvedAvailability: Bool,
+        isLastAttempt: Bool
     ) throws -> ProgressiveRecommendationSearchResult {
         var selection = initialSelection
         var history = initialHistory
@@ -269,7 +289,8 @@ extension ThreeForTonightCoordinator {
             count: searchPolicy.rolloverStep,
             excluding: activeMovieIDs
         )
-        if selection.recommendations.count < 3, released != history {
+        // An older movie never shown is better than repeating a recent one.
+        if isLastAttempt, selection.recommendations.count < 3, released != history {
             let rolloverStartedAt = clock.now()
             highestStage = .rollover
             RecommendationDiagnosticsContext.operation?.beginRecallStage(.rollover)
@@ -294,7 +315,7 @@ extension ThreeForTonightCoordinator {
             )
         }
 
-        guard selection.recommendations.count == 3 || !hasUnresolvedAvailability else {
+        guard selection.recommendations.count == 3 || !hasUnresolvedAvailability || !isLastAttempt else {
             throw DecisionEngineInputAssemblyError.availabilitySourceUnavailable
         }
 

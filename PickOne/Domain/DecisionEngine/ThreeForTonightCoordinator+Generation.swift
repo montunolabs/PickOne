@@ -227,7 +227,8 @@ extension ThreeForTonightCoordinator {
                 profile: trusted.profile,
                 cycle: searchCycle,
                 sourceViewerStateSnapshotID: trusted.snapshotID,
-                outcome: .exhausted(exhaustedAt: required(exhaustedAt))
+                outcome: .exhausted(exhaustedAt: required(exhaustedAt)),
+                includesEarlierReleases: provenRetained.snapshot.decisionSet.includesEarlierReleases
             )
         }
         return try await envelopeComposer.makeEnvelope(
@@ -238,7 +239,8 @@ extension ThreeForTonightCoordinator {
             sourceViewerStateSnapshotID: trusted.snapshotID,
             outcome: exhaustedAt.map {
                 .exhausted(exhaustedAt: $0)
-            } ?? .recommendations
+            } ?? .recommendations,
+            includesEarlierReleases: search.searchedEarlierReleases
         )
     }
 
@@ -303,7 +305,7 @@ extension ThreeForTonightCoordinator {
             let cycle = targetCycle ?? envelope.cycle
             let search = try await progressiveSearch(
                 cycle: cycle,
-                trusted: trusted,
+                trusted: trusted.matchingReleases(of: envelope, signature: currentSignature),
                 activeMovieIDs: currentMovieIDs,
                 retainedCandidates: rehydration.candidates,
                 mandatoryRetainedMovieIDs: currentMovieIDs,
@@ -324,7 +326,8 @@ extension ThreeForTonightCoordinator {
                 sourceViewerStateSnapshotID: trusted.snapshotID,
                 outcome: exhaustedAt.map {
                     .exhausted(exhaustedAt: $0)
-                } ?? .recommendations
+                } ?? .recommendations,
+                includesEarlierReleases: search.searchedEarlierReleases
             )
             return try await validatePersistAndPublish(
                 repairedEnvelope,

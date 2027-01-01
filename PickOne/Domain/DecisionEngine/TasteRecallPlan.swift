@@ -2,6 +2,8 @@
 enum DecisionCandidateQuery: Hashable, Sendable {
     case popular(genreID: Int)
     case topRated(genreID: Int)
+    /// The best of what the context asks for, when its mood already sets the genre.
+    case bestRated
     case themed(keywordIDs: [Int], page: Int)
 }
 
@@ -12,9 +14,10 @@ enum TasteRecallPlan {
     private static let keywordLimit = 20
     private static let themedPages = 1 ... 2
 
-    static func queries(for profile: TasteProfile) -> [DecisionCandidateQuery] {
+    static func queries(for profile: TasteProfile, mood: TonightMood? = nil) -> [DecisionCandidateQuery] {
         let model = TasteModel(profile: profile)
-        let genres = model.preferredGenres.prefix(genreLimit).flatMap { genre in
+        let moodSetsGenre = mood?.requestedGenreIDs.isEmpty == false
+        let genres = moodSetsGenre ? [.bestRated] : model.preferredGenres.prefix(genreLimit).flatMap { genre in
             [
                 DecisionCandidateQuery.popular(genreID: genre.id),
                 .topRated(genreID: genre.id),

@@ -21,7 +21,8 @@ struct DecisionSetEnvelopeComposer: Sendable {
         profile: ViewerProfile,
         cycle: DecisionCycle,
         sourceViewerStateSnapshotID: ViewerStateSnapshotID,
-        outcome: PersistedDecisionSetOutcome = .recommendations
+        outcome: PersistedDecisionSetOutcome = .recommendations,
+        includesEarlierReleases: Bool = false
     ) async throws -> PersistedDecisionSet {
         let candidatesByID = Dictionary(
             uniqueKeysWithValues: candidates.map { ($0.seed.movieID, $0) }
@@ -49,7 +50,8 @@ struct DecisionSetEnvelopeComposer: Sendable {
             outcome: outcome,
             region: profile.region,
             selectedProviderIDs: profile.selectedServices.map(\.providerID),
-            recommendations: recommendations
+            recommendations: recommendations,
+            includesEarlierReleases: includesEarlierReleases
         )
     }
 
@@ -146,6 +148,8 @@ struct DecisionMemberRehydrator: Sendable {
                 DecisionGenre(id: $0.id, name: $0.name)
             }),
             releaseYear: movie.releaseYear,
+            releaseDate: movie.releaseDate,
+            runtime: movie.runtime,
             voteAverage: movie.rating,
             voteCount: movie.voteCount
         ) else {

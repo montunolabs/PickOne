@@ -119,7 +119,8 @@ final class AppContainer {
         releaseWindowViewModel = ReleaseWindowViewModel(repository: repositories.releaseWindow)
         discoveryViewModel = DiscoveryViewModel(getDiscoveryFeed: getDiscoveryFeed)
         let homeDecisionViewModel = Self.makeHomeDecisionModel(
-            useCases: useCases, homeUseCase: homeUseCase, viewingDecisions: viewingDecisions
+            useCases: useCases, homeUseCase: homeUseCase, viewingDecisions: viewingDecisions,
+            tonightMood: repositories.tonightMood
         )
         self.homeDecisionViewModel = homeDecisionViewModel
         watchlistViewModel = WatchlistViewModel(
@@ -159,10 +160,19 @@ private extension AppContainer {
         return ImagePipeline(cache: imageCache)
     }
 
+    /// Each UI journey starts without a mood.
+    static func makeTonightMoodRepository() -> UserDefaultsTonightMoodRepository {
+        guard AppConfiguration.isUITesting else { return UserDefaultsTonightMoodRepository() }
+        let suiteName = "PickOne.UITesting.TonightMood"
+        UserDefaults(suiteName: suiteName)?.removePersistentDomain(forName: suiteName)
+        return UserDefaultsTonightMoodRepository(suiteName: suiteName)
+    }
+
     static func makeHomeDecisionModel(
         useCases: UseCases,
         homeUseCase: any ThreeForTonightUseCase,
-        viewingDecisions: any ViewingDecisionRepository
+        viewingDecisions: any ViewingDecisionRepository,
+        tonightMood: any TonightMoodRepository
     ) -> HomeDecisionViewModel {
         HomeDecisionViewModel(
             threeForTonight: homeUseCase,
@@ -171,6 +181,7 @@ private extension AppContainer {
             // depend on the network.
             getMovieDisplayMetadata: AppConfiguration.isUITesting
                 ? nil : useCases.getMovieDisplayMetadata,
+            moodRepository: tonightMood,
             pickModel: HomePickViewModel(
                 manage: ManageViewingDecision(repository: viewingDecisions)
             )
@@ -186,6 +197,7 @@ private extension AppContainer {
         let watchlist: LocalViewerStateWatchlistAdapter
         let searchHistory: DefaultSearchHistoryRepository
         let releaseWindow: UserDefaultsReleaseWindowRepository
+        let tonightMood: UserDefaultsTonightMoodRepository
         let recommendation: StubRecommendationRepository
         let movieTheme: any MovieThemeRepository
         let decisionCandidate: DefaultDecisionCandidateRepository
@@ -386,6 +398,7 @@ private extension AppContainer {
             releaseWindow: UserDefaultsReleaseWindowRepository(
                 suiteName: AppConfiguration.isUITesting ? "PickOne.UITesting.ReleaseWindow" : nil
             ),
+            tonightMood: makeTonightMoodRepository(),
             recommendation: StubRecommendationRepository(),
             movieTheme: makeMovieThemeRepository(httpClient: httpClient),
             decisionCandidate: DefaultDecisionCandidateRepository(
@@ -531,6 +544,7 @@ private extension AppContainer {
                 viewerProfileRepository: repositories.viewerProfile,
                 viewerMovieStateRepository: repositories.viewerState,
                 releaseWindowRepository: repositories.releaseWindow,
+                tonightMoodRepository: repositories.tonightMood,
                 decisionSetRepository: repositories.decisionSet,
                 inputAssembler: inputAssembler,
                 movieRepository: repositories.movie,

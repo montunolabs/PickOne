@@ -1,0 +1,95 @@
+# Version 1.1
+
+Status: Accepted — Product Owner, 2027-01-01.
+Last review: 2027-01-01.
+
+What version 1.1 should contain, in order, and what waits for later. Accepted
+behavior belongs in [`PRODUCT.md`](../../PRODUCT.md); each feature updates it in
+its own pull request.
+
+Goal: more movies the viewer can really watch tonight, and less doubt when
+choosing one of the three.
+
+## Included
+
+| # | Feature | Status |
+| --- | --- | --- |
+| 1 | Free services | In review, [PR #103](https://github.com/montunolabs/PickOne/pull/103) |
+| 2 | Quick context for tonight | Pending |
+| 3 | Trailers in Movie Detail | Pending |
+| 4 | iPhone Duo | Pending |
+| 5 | Small fixes | Pending |
+
+### 1. Free services
+
+The viewer can select free services such as RTVE or Pluto TV, and Detail says
+when a movie is free somewhere else.
+
+Done when: a viewer with only free services gets recommendations, and no movie
+that needs a payment appears in Home.
+
+### 2. Quick context for tonight
+
+One tap on Home adapts the three movies to the moment: something light, make me
+laugh, something intense, under 100 minutes. It changes only the current
+session, never the saved taste.
+
+Done when: each choice gives movies that fit it, one tap removes it, and Home
+says so when there are not enough movies.
+
+To decide: which choices to offer, and where they go without crowding Home.
+
+### 3. Trailers in Movie Detail
+
+A button opens the official trailer in YouTube, in the app language when there is
+one. It never plays by itself. Without a trailer there is no button.
+
+Done when: the button opens the right video, and watching it does not count as
+feedback.
+
+### 4. iPhone Duo
+
+With the large screen open, the third Home movie is cut off. Search, Watchlist,
+and Settings have not been checked on this iPhone.
+
+Done when: the three movies are fully visible with the screen open, every screen
+works closed, half open, and open, and the App Store has its screenshots.
+
+To confirm with Apple before planning: the date from which those screenshots are
+mandatory. We noted April 2027.
+
+### 5. Small fixes
+
+- `Read more` appears under synopses that are already complete.
+- The running time has a different format in Home and in Detail.
+- The cast shows `(voice)` in English when the app is in Spanish.
+
+## If there is time
+
+- **Share a movie:** send a movie from Detail to another person.
+- **App Store rating:** ask for it only after the viewer confirms watching a
+  recommended movie and likes it.
+- **Open free services directly:** their button opens TMDB today. Each service
+  needs a search address that we have tested.
+
+## Later
+
+| Feature | When | Why it waits |
+| --- | --- | --- |
+| Home Screen widget | 1.2 | Useful once the recommendations are settled |
+| Notice when a Watchlist movie reaches your services | 1.2 | Needs notifications and background checks |
+| iCloud backup | 1.2 | Changes how the viewer's data is stored |
+| Report incorrect availability | After 1.2 | Needs evidence that it happens often |
+| Profiles for a couple or household | 2.0 | Changes what the app is for |
+| Ask in your own words | No date | Check TMDB's rules on AI use first |
+| iPad | No date | Needs its own design |
+| Import from Letterboxd or IMDb | No date | Depends on their export files |
+
+Not planned: TV series, accounts, a server of our own, and social features.
+
+## Before publishing 1.1
+
+- Version 1.0.0 is approved and published.
+- `MARKETING_VERSION` is `1.1.0`.
+- The store texts and screenshots show the new features.
+- The checks in [the release guide](../process/release.md) pass.

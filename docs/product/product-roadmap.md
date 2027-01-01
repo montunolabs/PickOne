@@ -18,6 +18,8 @@ V1.0 release — see [V1 release delivery](../process/v1-release-delivery.md)
 Status:
 In Progress
 
+Next version: [Version 1.1](version-1.1.md)
+
 ## Phase 1 — Application Foundation & Feature Prototype
 
 Status: Complete

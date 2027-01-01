@@ -4,11 +4,13 @@ struct DecisionCandidateContext: Equatable, Sendable {
     let region: ViewingRegion
     let selectedProviderIDs: [Int]
     let releaseCutoff: ReleaseCutoff?
+    let mood: TonightMood?
 
     init?(
         region: ViewingRegion,
         selectedProviderIDs: [Int],
-        releaseCutoff: ReleaseCutoff? = nil
+        releaseCutoff: ReleaseCutoff? = nil,
+        mood: TonightMood? = nil
     ) {
         let normalizedProviderIDs = Array(Set(selectedProviderIDs)).sorted()
         guard
@@ -22,6 +24,7 @@ struct DecisionCandidateContext: Equatable, Sendable {
         self.region = region
         self.selectedProviderIDs = normalizedProviderIDs
         self.releaseCutoff = releaseCutoff
+        self.mood = mood
     }
 }
 
@@ -34,6 +37,9 @@ struct DecisionCandidateSeed: Equatable, Sendable {
     /// The genres Movie Detail shows.
     let mainGenres: Set<DecisionGenre>
     let releaseYear: Int?
+    let releaseDate: Date?
+    /// Discover does not return it. Only known for a movie whose detail was read.
+    private(set) var runtime: Int?
     let voteAverage: Double?
     let voteCount: Int?
 
@@ -45,6 +51,8 @@ struct DecisionCandidateSeed: Equatable, Sendable {
         genres: Set<DecisionGenre>,
         mainGenres: Set<DecisionGenre>? = nil,
         releaseYear: Int?,
+        releaseDate: Date? = nil,
+        runtime: Int? = nil,
         voteAverage: Double?,
         voteCount: Int?
     ) {
@@ -62,10 +70,18 @@ struct DecisionCandidateSeed: Equatable, Sendable {
         self.genres = genres
         self.mainGenres = mainGenres ?? genres
         self.releaseYear = releaseYear.flatMap { $0 > 0 ? $0 : nil }
+        self.releaseDate = releaseDate
+        self.runtime = runtime
         self.voteAverage = voteAverage.flatMap {
             $0.isFinite && (0 ... 10).contains($0) ? $0 : nil
         }
         self.voteCount = voteCount.flatMap { $0 >= 0 ? $0 : nil }
+    }
+
+    func with(runtime: Int?) -> DecisionCandidateSeed {
+        var seed = self
+        seed.runtime = runtime
+        return seed
     }
 
     private static func normalizedPath(_ path: String?) -> String? {

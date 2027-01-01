@@ -110,6 +110,42 @@ struct TMDBDecisionCandidateClientTests {
         }
     }
 
+    @Test("The mood narrows every catalog request", arguments: [
+        (mood: TonightMood.laugh, expected: ["with_genres": "35", "without_genres": "27", "with_runtime.gte": "60"]),
+        (mood: .tension, expected: ["with_genres": "53|80|9648", "without_genres": "27,35"]),
+        (mood: .scare, expected: ["with_genres": "27", "without_genres": "16,10751"]),
+        (mood: .action, expected: ["with_genres": "28|12"]),
+        (mood: .short, expected: ["with_runtime.gte": "60", "with_runtime.lte": "99"]),
+    ])
+    func requestsMood(mood: TonightMood, expected: [String: String]) async throws {
+        transport.setSuccessResponse(data: responseData)
+        let sut = TMDBDecisionCandidateClient(
+            httpClient: URLSessionHTTPClient(
+                baseURL: "https://api.themoviedb.org/3",
+                session: transport.createMockSession()
+            ),
+            apiKey: "test-token",
+            contentLocale: .spanish
+        )
+        let context = try #require(DecisionCandidateContext(
+            region: .spain, selectedProviderIDs: [8], mood: mood
+        ))
+
+        _ = try await sut.discoverPage(1, context: context)
+        _ = try await sut.discover(.bestRated, context: context)
+
+        let requests = transport.capturedRequests.compactMap(\.url).map { url in
+            URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        }
+        #expect(requests.count == 2)
+        for items in requests {
+            for (name, value) in expected {
+                #expect(items.first { $0.name == name }?.value == value)
+            }
+        }
+        #expect(requests.last?.first { $0.name == "sort_by" }?.value == "vote_average.desc")
+    }
+
     private var responseData: Data {
         Data(
             """

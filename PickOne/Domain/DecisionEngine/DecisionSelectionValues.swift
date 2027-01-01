@@ -46,6 +46,7 @@ struct DecisionEngineInput: Equatable, Sendable {
     let recommendationExcludedMovieIDs: Set<Int>
     let savedUnwatchedMovieIDs: Set<Int>
     let currentCycleShownMovieIDs: Set<Int>
+    var mood: TonightMood?
 }
 
 enum DecisionRole: Equatable, Sendable {
@@ -90,6 +91,8 @@ enum RecommendationPrimaryEvidence: Equatable, Sendable {
     case positiveAnchor(PositiveAnchorEvidence)
     case positiveGenreAffinity(PositiveAffinityEvidence)
     case sparseQuality
+    /// It fits tonight's mood and nothing in the viewer's tastes explains it.
+    case tonightMood
 }
 
 enum RecommendationDiversityEvidence: Equatable, Sendable {

@@ -25,6 +25,7 @@ final class HomeDecisionViewModel {
     let pickModel: HomePickViewModel?
     private let threeForTonight: any ThreeForTonightUseCase
     private let getMovieDisplayMetadata: (any GetMovieDisplayMetadataUseCase)?
+    private let moodRepository: (any TonightMoodRepository)?
     @ObservationIgnored private var contentLocale = MovieContentLocale(effectiveLocale: .current)
     @ObservationIgnored private var activeSnapshot: ThreeForTonightSnapshot?
     @ObservationIgnored private var displayProjection = HomeMovieDisplayProjection()
@@ -52,11 +53,13 @@ final class HomeDecisionViewModel {
     /// Movies that replaced another one since the viewer last asked for a set.
     private(set) var replacementMovieIDs: Set<Int> = []
     private(set) var isFindingMore = false
+    private(set) var mood: TonightMood?
     var exhaustion: HomeDecisionExhaustionPresentation?
 
     init(
         threeForTonight: any ThreeForTonightUseCase,
         getMovieDisplayMetadata: (any GetMovieDisplayMetadataUseCase)? = nil,
+        moodRepository: (any TonightMoodRepository)? = nil,
         pickModel: HomePickViewModel? = nil,
         feedbackDuration: Duration = .seconds(3),
         feedbackSleep: @escaping @Sendable (Duration) async throws -> Void = {
@@ -78,6 +81,8 @@ final class HomeDecisionViewModel {
         self.now = now
         self.exhaustionSleep = exhaustionSleep
         self.slowLoadSleep = slowLoadSleep
+        self.moodRepository = moodRepository
+        mood = moodRepository?.mood(asOf: now())
     }
 
     func homeDidAppear() {
@@ -85,6 +90,7 @@ final class HomeDecisionViewModel {
         isHomeVisible = true
         presentPendingUpdateFeedback()
         refreshExhaustionFreshness()
+        endMoodIfNightIsOver()
     }
 
     func homeDidDisappear() {
@@ -135,6 +141,7 @@ final class HomeDecisionViewModel {
     func appDidBecomeActive() {
         guard isHomeVisible else { return }
         refreshExhaustionFreshness()
+        endMoodIfNightIsOver()
     }
 
     func repair(after change: DecisionEligibilityChange) {
@@ -152,7 +159,7 @@ final class HomeDecisionViewModel {
         let operationID = UUID()
         activeOperationID = operationID
         activeOperation = operation
-        isFindingMore = operation == .refresh
+        isFindingMore = operation.replacesSet
         prepareState(for: operation)
         showProgressIfSlow(operation, operationID: operationID)
         activeTask = Task { [weak self] in
@@ -200,7 +207,7 @@ final class HomeDecisionViewModel {
                 } else if case .failure = state {
                     state = .loading
                 }
-            case .refresh, .repair, .viewerState:
+            case .refresh, .changeMood, .repair, .viewerState:
                 markRefreshing()
         }
     }
@@ -210,7 +217,7 @@ final class HomeDecisionViewModel {
         operation: Operation
     ) {
         let previousMovieIDs = visibleMovieIDs
-        if operation == .refresh { displayOrder = [] }
+        if operation.replacesSet { displayOrder = [] }
         defer { updateReplacements(from: previousMovieIDs, after: operation) }
         switch result {
             case let .usable(snapshot):
@@ -376,7 +383,8 @@ final class HomeDecisionViewModel {
         let model = HomeDecisionPresentationMapper.map(
             snapshot: snapshot,
             locale: contentLocale.locale,
-            projection: displayProjection
+            projection: displayProjection,
+            mood: mood
         ).arranged(keeping: displayOrder)
         displayOrder = model.items.map(\.id)
         for item in model.items where item.hasCurrentLocaleTitle {
@@ -442,6 +450,29 @@ final class HomeDecisionViewModel {
     }
 }
 
+extension HomeDecisionViewModel {
+    func select(_ mood: TonightMood?) {
+        guard mood != self.mood else { return }
+        moodRepository?.save(mood, at: now())
+        apply(mood)
+    }
+
+    private func endMoodIfNightIsOver() {
+        guard mood != nil, moodRepository?.mood(asOf: now()) == nil else { return }
+        apply(nil)
+    }
+
+    private func apply(_ mood: TonightMood?) {
+        self.mood = mood
+        // A reconciliation is saving the viewer's change; the load follows it.
+        guard activeOperation?.isReconciliation != true, pendingReconciliations.isEmpty else {
+            isReconciliationPending = true
+            return
+        }
+        start(.changeMood)
+    }
+}
+
 private extension HomeDecisionViewModel {
     func markRefreshing() {
         switch state {
@@ -480,7 +511,7 @@ private extension HomeDecisionViewModel {
         let current = visibleMovieIDs
         if operation.isReconciliation, !previous.isEmpty {
             replacementMovieIDs.formUnion(current.subtracting(previous))
-        } else if operation == .refresh, current != previous {
+        } else if operation.replacesSet, current != previous {
             replacementMovieIDs = []
         }
         replacementMovieIDs.formIntersection(current)
@@ -512,6 +543,7 @@ private extension HomeDecisionViewModel {
     enum Operation: Equatable {
         case load
         case refresh
+        case changeMood
         case repair(DecisionEligibilityChange)
         case viewerState(DecisionViewerStateChange)
 
@@ -519,9 +551,14 @@ private extension HomeDecisionViewModel {
             switch self {
                 case .repair, .viewerState:
                     true
-                case .load, .refresh:
+                case .load, .refresh, .changeMood:
                     false
             }
+        }
+
+        /// The viewer asked for other movies, so the current ones are covered.
+        var replacesSet: Bool {
+            self == .refresh || self == .changeMood
         }
 
         var viewerStateSnapshotID: ViewerStateSnapshotID? {
@@ -533,7 +570,7 @@ private extension HomeDecisionViewModel {
             with useCase: any ThreeForTonightUseCase
         ) async throws -> ThreeForTonightResult {
             switch self {
-                case .load:
+                case .load, .changeMood:
                     try await useCase.load()
                 case .refresh:
                     try await useCase.refresh()

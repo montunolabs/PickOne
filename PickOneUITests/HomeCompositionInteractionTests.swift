@@ -126,6 +126,45 @@ final class HomeCompositionInteractionTests: XCTestCase {
     }
 
     @MainActor
+    func testMoodTakesTheTitleAndOneTapRemovesIt() {
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchComposition(poster: true, language: "es", locale: "es_ES")
+        defer { cleanComposition(app) }
+
+        let title = app.buttons["home-mood-menu"]
+        XCTAssertTrue(app.buttons["home-recommendation-101"].waitForExistence(timeout: 15))
+        XCTAssertEqual(title.label, "Esta noche")
+        XCTAssertFalse(app.buttons["home-mood-clear"].exists)
+        let rowHeight = app.otherElements["home-place-0"].frame.height
+        attachScreenshot(app, name: "Home without a mood")
+
+        title.tap()
+        let scary = app.buttons["De miedo"]
+        XCTAssertTrue(scary.waitForExistence(timeout: 15))
+        for option in [
+            "Cualquier cosa", "Para reír", "Con tensión", "De acción", "De amor", "De estreno",
+            "Corta · menos de 100 min",
+        ] {
+            XCTAssertTrue(app.buttons[option].exists, option)
+        }
+        XCTAssertTrue(app.staticTexts["¿Qué te apetece?"].exists)
+        attachScreenshot(app, name: "Home mood menu")
+        app.buttons["Con tensión"].tap()
+
+        let clear = app.buttons["home-mood-clear"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 15))
+        XCTAssertEqual(title.label, "Con tensión")
+        XCTAssertTrue(app.buttons["home-refresh"].isHittable)
+        XCTAssertLessThan(clear.frame.maxX, app.buttons["home-refresh"].frame.minX)
+        XCTAssertEqual(app.otherElements["home-place-0"].frame.height, rowHeight, accuracy: 1)
+        attachScreenshot(app, name: "Home with a mood")
+
+        clear.tap()
+        XCTAssertTrue(clear.waitForNonExistence(timeout: 15))
+        XCTAssertEqual(title.label, "Esta noche")
+    }
+
+    @MainActor
     private func launchComposition(
         maximumDynamicType: Bool = false,
         poster: Bool = false,

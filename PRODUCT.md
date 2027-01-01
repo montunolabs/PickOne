@@ -554,18 +554,29 @@ the affected candidate when the remaining complete input is sufficient.
 
 ### 4. Lightweight viewing context
 
-The default home experience should work without another form. When the default
-set does not fit the moment, offer quick contextual choices such as:
+The default home experience works without another form. When it does not fit the
+moment, Home's title opens a menu with seven choices:
 
-- something light
-- make me laugh
-- something intense
-- under 100 minutes
-- a safe choice
-- surprise me
+| Choice | Movies |
+| --- | --- |
+| Funny | Comedies, without horror |
+| Scary | Horror, without animation or family movies |
+| Suspense | Thriller, crime, or mystery, without horror or comedy |
+| Action-packed | Action or adventure |
+| Romantic | Romance |
+| New releases | Released in the last 6 months |
+| Short | Less than 100 minutes, checked in each movie's own data |
 
-These choices refine the current session. They do not permanently redefine the
-user's taste.
+No choice recommends short films. The choice replaces the title, and one tap removes it. It applies to the three
+movies, to "Three more", to replacements, and to saved movies. It ends at 5 in
+the morning and never changes the viewer's taste. It also wins over that taste
+for the night: "Scary" recommends horror to a viewer who usually rejects it.
+
+When fewer than three movies within the release window fit, Home also looks at
+earlier years and says so in one line. "New releases" looks back a full year
+instead, never further, and may find nothing. Home never says that a movie is new
+on a service: the source has release dates, not the date a movie reached a
+service.
 
 ### 5. Movie state and feedback
 
@@ -1170,6 +1181,8 @@ resolve their own deferred behavior rather than infer it from this scope.
   defines eligibility and persistence of recommendations.
 - [`docs/decisions/adr-019-genre-and-theme-taste-engine.md`](docs/decisions/adr-019-genre-and-theme-taste-engine.md)
   defines how genres and themes score, select, and explain recommendations.
+- [`docs/decisions/adr-020-mood-for-tonight.md`](docs/decisions/adr-020-mood-for-tonight.md)
+  defines the mood chosen for one night, its filter, and the wider search.
 - [`docs/milestones/milestone-5-viewer-profile-onboarding.md`](docs/milestones/milestone-5-viewer-profile-onboarding.md)
   is the completed specification and implementation record for viewer-profile
   onboarding.

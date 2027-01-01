@@ -1,3 +1,5 @@
+import Foundation
+
 enum DecisionCandidateMapper {
     static func map(_ dto: DecisionCandidateItemDTO) -> DecisionCandidateSeed? {
         let genres = (dto.genreIds ?? [])
@@ -11,6 +13,9 @@ enum DecisionCandidateMapper {
             genres: Set(genres),
             mainGenres: Set(genres.prefix(DecisionGenre.mainCount)),
             releaseYear: releaseYear(from: dto.releaseDate),
+            releaseDate: dto.releaseDate.flatMap {
+                try? Date($0, strategy: .iso8601.year().month().day())
+            },
             voteAverage: dto.voteAverage,
             voteCount: dto.voteCount
         )

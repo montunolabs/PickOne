@@ -6271,19 +6271,19 @@
         }
       }
     },
-    "You're seeing what's available in %@, but your App Store account is from %@." : {
+    "You're seeing the catalog for %@, but your App Store account is from %@." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You're seeing what's available in %1$@, but your App Store account is from %2$@."
+            "value" : "You're seeing the catalog for %1$@, but your App Store account is from %2$@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estás viendo lo que hay en %1$@, pero tu cuenta del App Store es de %2$@."
+            "value" : "Estás viendo el catálogo de %1$@, pero tu cuenta del App Store es de %2$@."
           }
         }
       }

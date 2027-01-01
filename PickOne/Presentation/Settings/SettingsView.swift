@@ -173,7 +173,7 @@ private struct StoreCountryNotice: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(
                     """
-                    You're seeing what's available in \(region.localizedName), but your App Store account is from \
+                    You're seeing the catalog for \(region.localizedName), but your App Store account is from \
                     \(storeRegion.localizedName).
                     """
                 )

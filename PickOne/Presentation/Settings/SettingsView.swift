@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var model: ViewerProfileViewModel
     let streamingServicesModel: StreamingServicesViewModel
+    let storeCountryModel: StoreCountryModel
     let releaseWindowModel: ReleaseWindowViewModel
     let pilotInsightsModel: PilotInsightsViewModel
     let myMoviesModel: MyMoviesViewModel
@@ -22,6 +23,11 @@ struct SettingsView: View {
                             systemImage: "tv",
                             detail: selectedServices
                         )
+                    }
+                    if let region = model.activeProfile?.region,
+                       let storeRegion = storeCountryModel.regionToOffer(insteadOf: region)
+                    {
+                        StoreCountryNotice(region: region, storeRegion: storeRegion)
                     }
                     Button {
                         Task { await model.startRecalibration() }
@@ -82,6 +88,7 @@ struct SettingsView: View {
                 }
             }
             .screenTitle("Settings")
+            .task { await storeCountryModel.load() }
             .navigationDestination(for: SettingsRoute.self) { route in
                 switch route {
                     case .myMovies:
@@ -91,11 +98,9 @@ struct SettingsView: View {
                             movieDetailDependencies: myMoviesDetailDependencies
                         )
                     case .streamingServices:
-                        EditStreamingServicesView(
-                            profileModel: model,
-                            model: streamingServicesModel,
-                            imagePipeline: imagePipeline
-                        )
+                        streamingServices()
+                    case let .changeCountry(region):
+                        streamingServices(proposedRegion: region)
                 }
             }
             .confirmationDialog(
@@ -111,6 +116,15 @@ struct SettingsView: View {
                 Text(ViewerProfileCopy.resetBody)
             }
         }
+    }
+
+    private func streamingServices(proposedRegion: ViewingRegion? = nil) -> some View {
+        EditStreamingServicesView(
+            profileModel: model,
+            model: streamingServicesModel,
+            imagePipeline: imagePipeline,
+            proposedRegion: proposedRegion
+        )
     }
 
     private var selectedServices: String {
@@ -138,6 +152,39 @@ struct SettingsView: View {
     private var myMoviesDetailDependencies: MovieDetailNavigationDependencies {
         movieDetailDependencies.refreshingProjection {
             await myMoviesModel.load()
+        }
+    }
+}
+
+/// Tells the viewer that the movies come from another country than the one of
+/// their App Store account. The services are chosen again there, so the button
+/// opens that screen instead of changing the country at once.
+@MainActor
+private struct StoreCountryNotice: View {
+    let region: ViewingRegion
+    let storeRegion: ViewingRegion
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Image(systemName: "exclamationmark.circle")
+                .foregroundStyle(.secondary)
+                .frame(minWidth: 26)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 10) {
+                Text(
+                    """
+                    You're seeing what's available in \(region.localizedName), but your App Store account is from \
+                    \(storeRegion.localizedName).
+                    """
+                )
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                NavigationLink(value: SettingsRoute.changeCountry(storeRegion)) {
+                    Text("Change to \(storeRegion.localizedName)")
+                        .foregroundStyle(.tint)
+                }
+                .accessibilityIdentifier("change-to-store-country")
+            }
         }
     }
 }
@@ -183,4 +230,5 @@ private extension ReleaseWindow {
 enum SettingsRoute: Hashable {
     case myMovies
     case streamingServices
+    case changeCountry(ViewingRegion)
 }

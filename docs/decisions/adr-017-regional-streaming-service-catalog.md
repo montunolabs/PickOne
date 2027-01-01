@@ -21,7 +21,10 @@ Video is `119` in Spain and `9` in the United States.
   that region. PickOne has no user concept yet, and this decision adds none.
 - `ViewingRegion.supported` is the only list of accepted countries: the 139 of
   TMDB's provider regions without Fiji and Guadeloupe, which have no services.
-  A new viewer gets the iPhone's region, or Spain if it is not supported.
+  A new viewer gets the country of their App Store account, read on the device
+  with StoreKit's `Storefront`. If it does not answer in two seconds or is not
+  supported, they get the iPhone's region, or Spain. The iPhone's region alone
+  proposed the United States to a viewer with Spanish services (2027-01-02).
 - The onboarding draft stores its region in an optional field; drafts saved
   earlier have none and mean Spain. The schema version is unchanged.
 - TMDB does not say whether a provider is a subscription. PickOne excludes

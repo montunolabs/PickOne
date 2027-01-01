@@ -50,6 +50,7 @@ final class AppContainer {
     let homeDecisionViewModel: HomeDecisionViewModel
     let viewerProfileViewModel: ViewerProfileViewModel
     let streamingServicesViewModel: StreamingServicesViewModel
+    let storeCountryModel = StoreCountryModel(repository: makeStoreCountryRepository())
     let myMoviesViewModel: MyMoviesViewModel
     let pilotInsightsViewModel: PilotInsightsViewModel
     let viewingConfirmationViewModel: ViewingConfirmationViewModel
@@ -224,6 +225,11 @@ private extension AppContainer {
 
     static func makeSearchMovies(useCases: UseCases) -> any SearchMoviesUseCase {
         AppConfiguration.isUITesting ? UITestingSearchMoviesUseCase() : useCases.searchMovies
+    }
+
+    /// UI journeys always start in Spain, whatever the simulator's account.
+    static func makeStoreCountryRepository() -> (any StoreCountryRepository)? {
+        AppConfiguration.isUITesting ? nil : AppStoreCountryRepository()
     }
 
     static func makeViewerProfileModel(useCases: UseCases) -> ViewerProfileViewModel {
@@ -535,7 +541,8 @@ private extension AppContainer {
             manageViewerProfile: ManageViewerProfile(
                 repository: repositories.viewerProfile,
                 catalog: .spainHouseholdV1,
-                suggestedRegion: AppConfiguration.isUITesting ? .spain : .suggested(for: .current)
+                suggestedRegion: AppConfiguration.isUITesting ? .spain : .suggested(for: .current),
+                storeCountry: makeStoreCountryRepository()
             ),
             getCalibrationMovieMetadata: GetCalibrationMovieMetadata(
                 repository: repositories.calibrationMovieMetadata

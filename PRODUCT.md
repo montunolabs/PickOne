@@ -224,8 +224,8 @@ decision set should remain stable.
 The first product version validates a recommendation-first experience for
 individual viewing. It consists of onboarding, a persistent Home selection,
 movie detail, availability, explicit feedback, an explicit Pick, later viewing
-confirmation, and privacy-safe local pilot measurement. Trailers remain a
-future confidence tool and are not part of Milestone 8.
+confirmation, and privacy-safe local pilot measurement. Trailers are a
+confidence tool added in version 1.1.
 The first complete recommendation experience is the initial confidence test:
 technical sophistication has no value unless the resulting choices make sense
 to the viewer.
@@ -680,7 +680,16 @@ Milestone 9. Existing transitions, including removal of a reaction while
 remaining watched and undoing `Not interested`, remain governed by ADR-012.
 
 A trailer is supporting evidence, not an autoplay surface. If no suitable
-trailer exists, omit the section gracefully.
+trailer exists, omit the section gracefully:
+
+- A `Watch trailer` button sits over the header image. Nothing plays, and nothing
+  reaches YouTube, until the viewer taps it.
+- The trailer then plays in YouTube's player, in the place of the image, and stays
+  still while the page scrolls. The image returns when the trailer ends or is
+  closed.
+- It is in the app's language. Otherwise it is in English, and the button says so.
+- If it cannot play, Detail says so and offers to open it in YouTube.
+- Watching a trailer never counts as feedback or as a Pick.
 
 Availability is presented directly in Detail rather than hidden behind a
 handoff action. Detail content and availability may load in parallel;
@@ -929,8 +938,8 @@ M8 is complete; PR #54 merged after final-SHA review and green CI. The accepted
 [specification](docs/milestones/milestone-8-pilot-measurement.md) and ADR-015
 continue to bound behavior.
 
-Trailers, visual long-search feedback, and explicit incorrect-availability
-feedback remain future work. A Pick coach mark is not required by the accepted
+Visual long-search feedback and explicit incorrect-availability feedback
+remain future work. A Pick coach mark is not required by the accepted
 compact-pill direction. Whole-app localization is planned
 for Milestone 9; Milestone 8 localizes only its new and modified surfaces.
 Reported selection-notice layout shifts and abrupt transitions also belong to

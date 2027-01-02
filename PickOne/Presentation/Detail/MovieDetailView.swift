@@ -52,6 +52,9 @@ struct MovieDetailView: View {
     @State private var handoffTask: Task<Void, Never>?
     @State private var feedbackTask: Task<Void, Never>?
     @State private var isRating = false
+    @State private var isPlayingTrailer = false
+    @State private var failedTrailer: MovieTrailer?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let model: MovieDetailViewModel
     let imagePipeline: ImagePipeline
@@ -72,22 +75,46 @@ struct MovieDetailView: View {
                         action: { Task { await model.load() } }
                     )
                 case let .loaded(data):
-                    ScrollView { content(data) }
-                        .ignoresSafeArea(edges: .top)
+                    // The player stays still above the page: nothing may cover it.
+                    VStack(spacing: 0) {
+                        if isPlayingTrailer, let trailer = data.trailer { player(trailer) }
+                        ScrollView { content(data) }
+                    }
+                    .ignoresSafeArea(edges: isPlayingTrailer ? [] : .top)
             }
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Details")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(removing: .title)
+        .toolbar {
+            if isPlayingTrailer {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Close trailer", systemImage: "xmark") {
+                        setPlayingTrailer(false)
+                    }
+                }
+            }
+        }
         .task {
             await model.load()
         }
         .onDisappear {
+            isPlayingTrailer = false
             handoffTask?.cancel()
             handoffTask = nil
             feedbackTask?.cancel()
             feedbackTask = nil
+        }
+        .alert(
+            "Couldn't play the trailer",
+            isPresented: Binding { failedTrailer != nil } set: { if !$0 { failedTrailer = nil } },
+            presenting: failedTrailer
+        ) { trailer in
+            Button("Open in YouTube") {
+                if let url = URL(string: "https://www.youtube.com/watch?v=\(trailer.youTubeID)") { openURL(url) }
+            }
+            Button("Cancel", role: .cancel) {}
         }
         .feedbackFailureAlert(model: model, isActive: !isRating)
         .sheet(isPresented: $isRating) {
@@ -95,9 +122,34 @@ struct MovieDetailView: View {
         }
     }
 
+    private func player(_ trailer: MovieTrailer) -> some View {
+        TrailerPlayer(
+            trailer: trailer,
+            didEnd: { setPlayingTrailer(false) },
+            didFail: {
+                failedTrailer = trailer
+                setPlayingTrailer(false)
+            }
+        )
+        .aspectRatio(16 / 9, contentMode: .fit)
+        // On its side, the iPhone gives the player the whole height.
+        .frame(maxWidth: .infinity)
+        .layoutPriority(1)
+        .transition(.opacity)
+    }
+
+    private func setPlayingTrailer(_ isPlaying: Bool) {
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.45)) { isPlayingTrailer = isPlaying }
+    }
+
     private func content(_ data: MovieDetailPresentationModel) -> some View {
         VStack(spacing: 16) {
-            MovieDetailHeader(data: data, imagePipeline: imagePipeline)
+            MovieDetailHeader(
+                data: data,
+                imagePipeline: imagePipeline,
+                isPlayingTrailer: isPlayingTrailer,
+                playTrailer: { setPlayingTrailer(true) }
+            )
             VStack(spacing: ScreenStyle.cardSpacing) {
                 MovieAvailabilityView(
                     state: model.availabilityState,
@@ -132,7 +184,11 @@ struct MovieDetailView: View {
             state: model.feedbackState,
             retry: { performFeedbackAction(model.retryFeedback) },
             toggleWatchlist: { performFeedbackAction(model.toggleWatchlist) },
-            rate: { isRating = true }
+            rate: {
+                // The panel would cover the player.
+                setPlayingTrailer(false)
+                isRating = true
+            }
         )
     }
 

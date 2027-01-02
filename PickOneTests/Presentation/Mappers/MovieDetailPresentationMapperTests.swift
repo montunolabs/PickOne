@@ -22,7 +22,8 @@ struct MovieDetailPresentationMapperTests {
                 genres: ["Horror", "Thriller", "Mystery", "Drama"].enumerated().map {
                     Genre(id: $0.offset + 1, name: $0.element)
                 },
-                tagline: nil
+                tagline: nil,
+                trailer: MovieTrailer(youTubeID: "abc", languageCode: "es")
             ),
             similar: [
                 MovieSummary(id: 2, title: "Movie B", posterPath: "/posterB.jpg", releaseYear: 2022, rating: 7.4),
@@ -41,6 +42,7 @@ struct MovieDetailPresentationMapperTests {
 
         #expect(model.title == "Movie A")
         #expect(model.genresText == "Horror · Thriller · Mystery")
+        #expect(model.trailer == MovieTrailer(youTubeID: "abc", languageCode: "es"))
         #expect(model.similar.count == 1)
         #expect(model.isCreditsUnavailable == true)
         #expect(model.directorName == "Director")

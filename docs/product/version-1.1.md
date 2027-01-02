@@ -15,8 +15,8 @@ choosing one of the three.
 | # | Feature | Status |
 | --- | --- | --- |
 | 1 | Free services | Merged, [PR #103](https://github.com/montunolabs/PickOne/pull/103) |
-| 2 | Quick context for tonight | In review, [PR #105](https://github.com/montunolabs/PickOne/pull/105) |
-| 3 | Trailers in Movie Detail | Pending |
+| 2 | Quick context for tonight | Merged, [PR #105](https://github.com/montunolabs/PickOne/pull/105) |
+| 3 | Trailers in Movie Detail | In review |
 | 4 | Availability in other countries | Pending |
 | 5 | iPhone Duo | Pending |
 | 6 | Small fixes | Pending |
@@ -42,11 +42,12 @@ To decide: which choices to offer, and where they go without crowding Home.
 
 ### 3. Trailers in Movie Detail
 
-A button opens the official trailer in YouTube, in the app language when there is
-one. It never plays by itself. Without a trailer there is no button.
+A button plays the trailer inside Detail, in YouTube's player and in the place of
+the header image. It is in the app language when there is one, otherwise in
+English. It never plays by itself. Without a trailer there is no button.
 
-Done when: the button opens the right video, and watching it does not count as
-feedback.
+Done when: the button plays the right video, the image returns at the end, and
+watching it does not count as feedback.
 
 ### 4. Availability in other countries
 
@@ -110,4 +111,8 @@ Not planned: TV series, accounts, a server of our own, and social features.
 - Version 1.0.0 is approved and published.
 - `MARKETING_VERSION` is `1.1.0`.
 - The store texts and screenshots show the new features.
+- The privacy policy on the web matches
+  [`privacy-policy.md`](../app-store/privacy-policy.md), which now covers YouTube.
+- The App Store privacy answers have been reviewed, because trailers load
+  YouTube's player.
 - The checks in [the release guide](../process/release.md) pass.

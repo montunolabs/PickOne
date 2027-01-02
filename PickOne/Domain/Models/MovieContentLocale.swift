@@ -9,6 +9,11 @@ enum MovieContentLocale: String, CaseIterable, Sendable {
         self = effectiveLocale.language.languageCode?.identifier == "es" ? .spanish : .english
     }
 
+    /// Two letters, such as `es`.
+    var languageCode: String {
+        String(rawValue.prefix(2))
+    }
+
     var locale: Locale {
         Locale(identifier: rawValue)
     }

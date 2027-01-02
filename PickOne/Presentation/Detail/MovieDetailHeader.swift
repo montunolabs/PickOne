@@ -8,9 +8,36 @@ struct MovieDetailHeader: View {
     private static let titleTop: CGFloat = 252
     let data: MovieDetailPresentationModel
     let imagePipeline: ImagePipeline
+    let isPlayingTrailer: Bool
+    let playTrailer: @MainActor () -> Void
 
     var body: some View {
+        facts.background(alignment: .top) {
+            if !isPlayingTrailer { backdrop.transition(.opacity) }
+        }
+    }
+
+    @ViewBuilder
+    private var trailerButton: some View {
+        if let trailer = data.trailer, !isPlayingTrailer {
+            Button(action: playTrailer) {
+                Label(
+                    trailer.languageCode == TrailerPlayer
+                        .appLanguageCode ? "Watch trailer" : "Watch trailer (in English)",
+                    systemImage: "play.fill"
+                )
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 4)
+                .frame(minHeight: 32)
+            }
+            .buttonStyle(.glass)
+            .accessibilityIdentifier("watch-trailer")
+        }
+    }
+
+    private var facts: some View {
         VStack(alignment: .leading, spacing: 4) {
+            trailerButton.padding(.bottom, 8)
             Text(verbatim: data.title)
                 .font(.system(.title, design: .serif, weight: .semibold))
                 .accessibilityAddTraits(.isHeader)
@@ -26,9 +53,8 @@ struct MovieDetailHeader: View {
         }
         .font(.subheadline)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, Self.titleTop)
+        .padding(.top, isPlayingTrailer ? 16 : Self.titleTop - (data.trailer == nil ? 0 : 56))
         .padding(.horizontal, ScreenStyle.margin)
-        .background(alignment: .top) { backdrop }
     }
 
     private var backdrop: some View {

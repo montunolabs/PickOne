@@ -63,6 +63,23 @@ struct MovieDetailDTO: Codable, Sendable {
     let video: Bool?
     let voteAverage: Double?
     let voteCount: Int?
+    var videos: MovieVideosDTO?
+}
+
+// MARK: - Videos
+
+struct MovieVideosDTO: Codable, Sendable {
+    let results: [MovieVideoDTO]
+}
+
+struct MovieVideoDTO: Codable, Sendable {
+    let iso6391: String?
+    let iso31661: String?
+    let key: String
+    let site: String?
+    let type: String?
+    let official: Bool?
+    let publishedAt: String?
 }
 
 // MARK: - Genre

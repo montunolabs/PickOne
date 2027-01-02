@@ -43,20 +43,20 @@ struct FirstOnboardingView: View {
                         Button("Start over") {
                             confirmsStartOver = true
                         }
+                        .confirmationDialog(
+                            "Start onboarding over?",
+                            isPresented: $confirmsStartOver,
+                            titleVisibility: .visible
+                        ) {
+                            Button("Start over", role: .destructive) {
+                                Task { await model.resetDraft() }
+                            }
+                            Button("Cancel", role: .cancel) {}
+                        } message: {
+                            Text("This clears only your saved onboarding progress.")
+                        }
                     }
                 }
-            }
-            .confirmationDialog(
-                "Start onboarding over?",
-                isPresented: $confirmsStartOver,
-                titleVisibility: .visible
-            ) {
-                Button("Start over", role: .destructive) {
-                    Task { await model.resetDraft() }
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("This clears only your saved onboarding progress.")
             }
         }
     }

@@ -5,7 +5,7 @@ import Testing
 struct MovieFeedbackAnswerTests {
     @Test("a reaction wins over watched, and watched over not interested")
     func strongestAnswer() {
-        #expect(answer(reaction: .loveIt, isWatched: true) == "Love it")
+        #expect(answer(reaction: .loveIt, isWatched: true) == "Loved it")
         #expect(answer(isWatched: true) == "Watched")
         #expect(answer(isNotInterested: true) == "Not interested")
     }

@@ -17,9 +17,9 @@ choosing one of the three.
 | 1 | Free services | Merged, [PR #103](https://github.com/montunolabs/PickOne/pull/103) |
 | 2 | Quick context for tonight | Merged, [PR #105](https://github.com/montunolabs/PickOne/pull/105) |
 | 3 | Trailers in Movie Detail | Merged, [PR #107](https://github.com/montunolabs/PickOne/pull/107) |
-| 4 | Availability in other countries | In review |
+| 4 | Availability in other countries | Merged, [PR #108](https://github.com/montunolabs/PickOne/pull/108) |
 | 5 | iPhone Duo | Pending |
-| 6 | Small fixes | Pending |
+| 6 | Small fixes | In progress |
 
 ### 1. Free services
 
@@ -83,6 +83,9 @@ mandatory. We noted April 2027.
 - `Read more` appears under synopses that are already complete.
 - The running time has a different format in Home and in Detail.
 - The cast shows `(voice)` in English when the app is in Spanish.
+- The `Reset preferences` dialog points at another row. Done.
+- The ratings mix present and past (`Love it`, `Didn't like it`). Done: all past.
+- The first launch does not say why it asks for eight ratings. Done.
 
 ## If there is time
 

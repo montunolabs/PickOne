@@ -261,12 +261,12 @@ struct HomeDecisionCard: View {
         Menu {
             Section("Rate") {
                 quickFeedbackButton(
-                    "Love it",
+                    "Loved it",
                     systemImage: "heart.fill",
                     action: .assignReaction(.loveIt)
                 )
                 quickFeedbackButton(
-                    "Like it",
+                    "Liked it",
                     systemImage: "hand.thumbsup.fill",
                     action: .assignReaction(.likeIt)
                 )

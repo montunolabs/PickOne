@@ -89,7 +89,7 @@ final class PickOneSmokeTests: XCTestCase {
         XCTAssertTrue(reaction.waitForExistence(timeout: 15))
         reaction.tap()
         XCTAssertTrue(reaction.waitForNonExistence(timeout: 15), "A saved rating closes the sheet")
-        XCTAssertEqual(rate.value as? String, "Like it")
+        XCTAssertEqual(rate.value as? String, "Liked it")
         XCTAssertFalse(app.navigationBars["Details"].exists)
 
         app.tabBars.buttons["Settings"].tap()
@@ -207,7 +207,7 @@ final class PickOneSmokeTests: XCTestCase {
         tapButton("Continue", in: app)
 
         for _ in 0 ..< 8 {
-            tapButton("Love it", in: app)
+            tapButton("Loved it", in: app)
         }
         // A tap is lost while the calibration sheet is still closing.
         let tabsAreReachable = expectation(
@@ -265,8 +265,8 @@ final class PickOneSmokeTests: XCTestCase {
         feedbackMenu.tap()
         XCTAssertFalse(app.navigationBars["Details"].exists)
         for action in [
-            "Love it",
-            "Like it",
+            "Loved it",
+            "Liked it",
             "It was okay",
             "Didn't like it",
             "Already watched",
@@ -295,7 +295,7 @@ final class PickOneSmokeTests: XCTestCase {
         XCTAssertTrue(
             app.otherElements["movie-feedback-section"].waitForExistence(timeout: 15)
         )
-        rate("Love it", in: app)
+        rate("Loved it", in: app)
         rate("Mark unwatched", in: app)
         rate("Not interested", in: app)
         tapButton("Add to Watchlist", in: app)
@@ -323,12 +323,12 @@ final class PickOneSmokeTests: XCTestCase {
         myMoviesRow.tap()
         XCTAssertTrue(app.navigationBars["Details"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["Replacement Movie"].waitForExistence(timeout: 15))
-        rate("Love it", in: app)
+        rate("Loved it", in: app)
         app.navigationBars["Details"].buttons["My movies"].tap()
         XCTAssertTrue(
             waitUntilLabel(
                 myMoviesRow,
-                equals: "Replacement Movie, Love it",
+                equals: "Replacement Movie, Loved it",
                 timeout: 15
             )
         )
@@ -379,7 +379,7 @@ final class PickOneSmokeTests: XCTestCase {
         XCTAssertTrue(app.buttons["Continue calibration"].waitForExistence(timeout: 15))
         tapButton("Continue calibration", in: app)
         for _ in 0 ..< 8 {
-            tapButton("Love it", in: app)
+            tapButton("Loved it", in: app)
         }
         XCTAssertTrue(app.buttons["Repeat calibration"].waitForExistence(timeout: 15))
     }

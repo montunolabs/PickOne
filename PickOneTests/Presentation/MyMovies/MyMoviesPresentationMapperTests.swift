@@ -20,8 +20,8 @@ struct MyMoviesPresentationMapperTests {
 
         #expect(items.map(\.id) == [1, 2, 3, 4, 5, 6])
         #expect(items.map(\.status?.text) == [
-            String(localized: "Love it"),
-            String(localized: "Like it"),
+            String(localized: "Loved it"),
+            String(localized: "Liked it"),
             String(localized: "It was okay"),
             String(localized: "Didn't like it"),
             String(localized: "Watched"),

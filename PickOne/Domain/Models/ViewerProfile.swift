@@ -239,8 +239,8 @@ enum CalibrationReaction: String, CaseIterable, Equatable, Sendable {
 
     var title: String {
         switch self {
-            case .loveIt: String(localized: "Love it")
-            case .likeIt: String(localized: "Like it")
+            case .loveIt: String(localized: "Loved it")
+            case .likeIt: String(localized: "Liked it")
             case .itWasOkay: String(localized: "It was okay")
             case .didNotLikeIt: String(localized: "Didn't like it")
             case .haveNotSeenIt: String(localized: "Haven't seen it")

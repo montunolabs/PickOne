@@ -81,6 +81,8 @@ struct MovieDetailHeader: View {
                     endPoint: .bottom
                 )
             }
+            // The image also fills the space beside the clock and the camera.
+            .ignoresSafeArea(edges: .horizontal)
             .accessibilityHidden(true)
     }
 }

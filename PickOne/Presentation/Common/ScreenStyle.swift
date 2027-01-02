@@ -62,19 +62,33 @@ struct CardSection<Content: View>: View {
 /// A sheet as tall as its content. Content taller than the screen scrolls.
 @MainActor
 struct FittedSheet<Content: View>: View {
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var height: CGFloat = 360
+    @State private var insets = EdgeInsets()
     @ViewBuilder let content: Content
 
     var body: some View {
         ScrollView {
             content
                 .padding(ScreenStyle.margin)
+                .padding(.leading, usesFullWidth ? 0 : max(0, insets.trailing - insets.leading))
+                .padding(.trailing, usesFullWidth ? 0 : max(0, insets.leading - insets.trailing))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
         }
+        .onGeometryChange(for: EdgeInsets.self, of: \.safeAreaInsets) { insets = $0 }
         .scrollBounceBehavior(.basedOnSize)
+        .ignoresSafeArea(.container, edges: usesFullWidth ? .horizontal : [])
         .presentationDetents([.height(height)])
         .presentationBackground(Color(.systemGroupedBackground))
+    }
+
+    /// iPhone Duo reserves one side for the clock and the tabs, which a low
+    /// sheet never reaches. Where the sheet can reach the camera, both sides
+    /// keep the same margin instead.
+    private var usesFullWidth: Bool {
+        verticalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize
     }
 }
 

@@ -1,5 +1,22 @@
 import SwiftUI
 
+enum CalibrationLayout {
+    static let posterSpacing: CGFloat = 24
+    /// Four ratings in a row stay as readable as on a narrow upright screen.
+    private static let minimumQuestionsWidth: CGFloat = 330
+
+    /// Above the questions, the poster would have no height left.
+    static func isSideBySide(_ size: CGSize) -> Bool {
+        size.width > size.height
+    }
+
+    static func posterSize(in size: CGSize) -> CGSize {
+        let remaining = size.width - posterSpacing - minimumQuestionsWidth
+        let width = max(0, min(size.height * 2 / 3, size.width * 0.4, remaining))
+        return CGSize(width: width, height: width * 3 / 2)
+    }
+}
+
 @MainActor
 struct CalibrationFlowView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -69,41 +86,94 @@ struct CalibrationFlowView: View {
                 movieContent { poster.frame(height: 300) }
             }
         } else {
-            movieContent { poster.frame(maxHeight: .infinity) }
+            GeometryReader { geometry in
+                if CalibrationLayout.isSideBySide(geometry.size) {
+                    sideBySideContent
+                } else {
+                    movieContent { poster.frame(maxHeight: .infinity) }
+                }
+            }
+        }
+    }
+
+    private var sideBySideContent: some View {
+        GeometryReader { geometry in
+            let posterSize = CalibrationLayout.posterSize(in: geometry.size)
+            HStack(spacing: CalibrationLayout.posterSpacing) {
+                poster.frame(width: posterSize.width, height: posterSize.height)
+                ViewThatFits(in: .vertical) {
+                    questions(spacing: 14)
+                    questions(spacing: 8)
+                    questions(spacing: 6, isCompact: true)
+                    ScrollView { questions(spacing: 6, isCompact: true) }
+                }
+                .frame(maxWidth: 480)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .padding(.horizontal, ScreenStyle.margin)
+        .padding(.vertical, 4)
+    }
+
+    private func questions(spacing: CGFloat, isCompact: Bool = false) -> some View {
+        VStack(spacing: spacing) {
+            explanation(isCompact: isCompact)
+            progress
+            movieTitle
+            reactionButtons
+            backButton
         }
     }
 
     private func movieContent(@ViewBuilder poster: () -> some View) -> some View {
         VStack(spacing: 14) {
-            if mode == .firstOnboarding {
-                Text("Rate \(CalibrationFlow.confidenceTarget) movies you've seen and we'll know what to recommend.")
-                    .font(.subheadline)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            explanation()
             progress
             poster()
-            if let movie = model.currentMovie {
-                VStack(spacing: 4) {
-                    Text(verbatim: movie.primaryText)
-                        .font(.system(.title2, design: .serif, weight: .semibold))
-                    if let secondary = movie.secondaryText {
-                        Text(verbatim: secondary)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .multilineTextAlignment(.center)
-            }
+            movieTitle
             reactionButtons
-            Button("Back") {
-                Task { await model.goBack(mode: mode) }
-            }
-            .frame(minHeight: 44)
-            .disabled(model.isSaving)
+            backButton
         }
         .padding(.horizontal, ScreenStyle.margin)
         .padding(.top, 8)
+    }
+
+    @ViewBuilder
+    private func explanation(isCompact: Bool = false) -> some View {
+        if mode == .firstOnboarding {
+            let text = String(
+                localized: "Rate \(CalibrationFlow.confidenceTarget) movies you've seen and we'll know what to recommend."
+            )
+            // The text has a line break that a low screen has no room for.
+            Text(verbatim: isCompact ? text.replacing("\n", with: " ") : text)
+                .font(.subheadline)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder
+    private var movieTitle: some View {
+        if let movie = model.currentMovie {
+            VStack(spacing: 4) {
+                Text(verbatim: movie.primaryText)
+                    .font(.system(.title2, design: .serif, weight: .semibold))
+                if let secondary = movie.secondaryText {
+                    Text(verbatim: secondary)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .multilineTextAlignment(.center)
+        }
+    }
+
+    private var backButton: some View {
+        Button("Back") {
+            Task { await model.goBack(mode: mode) }
+        }
+        .frame(minHeight: 44)
+        .disabled(model.isSaving)
     }
 
     /// Counts the movies the viewer has rated, because the ones they have not

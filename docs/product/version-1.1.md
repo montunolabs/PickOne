@@ -18,7 +18,7 @@ choosing one of the three.
 | 2 | Quick context for tonight | Merged, [PR #105](https://github.com/montunolabs/PickOne/pull/105) |
 | 3 | Trailers in Movie Detail | Merged, [PR #107](https://github.com/montunolabs/PickOne/pull/107) |
 | 4 | Availability in other countries | Merged, [PR #108](https://github.com/montunolabs/PickOne/pull/108) |
-| 5 | iPhone Duo | Pending |
+| 5 | iPhone Duo | In progress |
 | 6 | Small fixes | In progress |
 
 ### 1. Free services
@@ -69,8 +69,15 @@ service's country limits usually breaks its terms.
 
 ### 5. iPhone Duo
 
-With the large screen open, the third Home movie is cut off. Search, Watchlist,
-and Settings have not been checked on this iPhone.
+Every screen was reviewed on the simulator. These needed a change, and have it:
+
+- The rating of eight movies lost the poster on its side, also on other iPhones.
+- Home cut off the third movie with the large screen open. It shows three columns.
+- The Detail image stopped before the column with the clock.
+- The rating panel had an empty gap on one side.
+
+With the iPhone closed, Home keeps three rows and scrolls to the third. Pending:
+the App Store screenshots, large text, and a real iPhone Duo.
 
 Done when: the three movies are fully visible with the screen open, every screen
 works closed, half open, and open, and the App Store has its screenshots.
@@ -86,6 +93,7 @@ mandatory. We noted April 2027.
 - The `Reset preferences` dialog points at another row. Done.
 - The ratings mix present and past (`Love it`, `Didn't like it`). Done: all past.
 - The first launch does not say why it asks for eight ratings. Done.
+- On an open iPhone Duo with very large text, the Home title and its menu disappear.
 
 ## If there is time
 

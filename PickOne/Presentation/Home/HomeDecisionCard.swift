@@ -12,6 +12,8 @@ struct HomeDecisionCard: View {
     let isNew: Bool
     let isRefreshing: Bool
     let isFindingMore: Bool
+    /// The height of the text under the poster. Nil puts it beside the poster.
+    let columnDetailsHeight: CGFloat?
     let pickModel: HomePickViewModel?
     let imagePipeline: ImagePipeline
 
@@ -20,6 +22,7 @@ struct HomeDecisionCard: View {
         isNew: Bool = false,
         isRefreshing: Bool = false,
         isFindingMore: Bool = false,
+        columnDetailsHeight: CGFloat? = nil,
         pickModel: HomePickViewModel? = nil,
         imagePipeline: ImagePipeline,
         updateViewerMovieState: any UpdateViewerMovieStateUseCase,
@@ -30,6 +33,7 @@ struct HomeDecisionCard: View {
         self.isNew = isNew
         self.isRefreshing = isRefreshing
         self.isFindingMore = isFindingMore
+        self.columnDetailsHeight = columnDetailsHeight
         self.pickModel = pickModel
         self.imagePipeline = imagePipeline
         _quickFeedbackModel = State(initialValue: HomeQuickFeedbackViewModel(
@@ -113,8 +117,14 @@ struct HomeDecisionCard: View {
             }
         } else {
             GeometryReader { geometry in
-                HStack(spacing: 0) {
-                    poster.frame(width: geometry.size.height * HomeDecisionLayout.posterAspectRatio)
+                let layout = columnDetailsHeight == nil
+                    ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
+                layout {
+                    poster.frame(
+                        width: columnDetailsHeight == nil
+                            ? geometry.size.height * HomeDecisionLayout.posterAspectRatio : nil,
+                        height: columnDetailsHeight.map { max(0, geometry.size.height - $0) }
+                    )
                     details
                         .padding(EdgeInsets(top: 14, leading: 14, bottom: 12, trailing: 12))
                 }
@@ -130,7 +140,8 @@ struct HomeDecisionCard: View {
     private var poster: some View {
         NavigationLink(value: HomeDecisionRoute(movieID: item.id)) {
             Color(.tertiarySystemFill)
-                .overlay {
+                // In a column, a poster cut short loses its foot, not the faces.
+                .overlay(alignment: columnDetailsHeight == nil ? .center : .top) {
                     if let artwork {
                         Image(uiImage: artwork)
                             .resizable()
@@ -139,6 +150,7 @@ struct HomeDecisionCard: View {
                         Image(systemName: "film")
                             .font(.title2)
                             .foregroundStyle(.secondary)
+                            .frame(maxHeight: .infinity)
                     }
                 }
                 .clipped()

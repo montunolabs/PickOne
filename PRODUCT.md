@@ -696,12 +696,12 @@ handoff action. Detail content and availability may load in parallel;
 availability has its own loading and failure state and must not block otherwise
 usable movie information.
 
-Detail also says in which other countries the movie is included, so a viewer who
-travels, or wonders why it is not here, gets an answer:
+When none of the viewer's services includes the movie in their country, Detail
+says in which other countries it is included:
 
 - A row names the viewer's services first (`Netflix: Belgium and United States`),
-  or counts the countries when there are more than two. Without another country,
-  the row is omitted.
+  or counts the countries when there are more than two. The row is omitted when a
+  selected service already includes the movie here, or no other country does.
 - It opens a list of countries, filtered by one of the viewer's services or showing
   all of them, with a country search.
 - Rent, buy, and separately paid channels do not count. A service keeps one name in

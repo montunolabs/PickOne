@@ -72,23 +72,45 @@ struct OtherCountriesTests {
         #expect(sut.orderedServices(Self.unitedStates) == ["Netflix", "HBO Max", "Hulu"])
     }
 
-    @Test("Detail publishes the countries with the availability")
+    @Test("Detail shows the countries unless a selected service includes the movie here")
     @MainActor
-    func detailPublishes() async throws {
+    func detailShowsOnlyWhenNotIncludedHere() async throws {
         let expected = try #require(Self.make([Self.belgium]))
+        let netflix = EligibleStreamingProvider(id: 8, name: "Netflix", logoPath: nil, productOrder: 1)
+        let offer = AvailabilityTestFixtures.offer(id: 999)
+        let included = AvailabilityTestFixtures.verifiedEvidence(flatrate: [AvailabilityTestFixtures.offer(id: 8)])
+        let shown: [AvailabilityOutcome] = [
+            .unknown(reason: .regionalEvidenceMissing),
+            .ineligible(evidence: AvailabilityTestFixtures.verifiedEvidence(flatrate: [offer])),
+            .ineligible(evidence: AvailabilityTestFixtures.verifiedEvidence(rent: [offer], buy: [offer])),
+        ]
+
+        for outcome in shown {
+            #expect(await Self.detailCountries(expected, outcome: outcome) == expected)
+        }
+        #expect(await Self.detailCountries(
+            expected,
+            outcome: .eligible(providers: [netflix], evidence: included)
+        ) == nil)
+    }
+
+    @MainActor
+    private static func detailCountries(
+        _ value: OtherCountries,
+        outcome: AvailabilityOutcome
+    ) async -> OtherCountries? {
         let sut = MovieDetailViewModel(
             movieId: 42,
             getMovieDetail: FailingMovieDetail(),
             getViewerMovieState: NoFeedback(),
             updateViewerMovieState: NoFeedback(),
-            checkAvailability: CountriesAvailability(value: expected),
+            checkAvailability: CountriesAvailability(value: value, outcome: outcome),
             preparePlaybackOptions: NoFeedback()
         )
 
         await sut.load()
 
-        #expect(sut.otherCountries == expected)
-        #expect(sut.availabilityState == .unknown)
+        return sut.otherCountries
     }
 
     private static func country(_ code: String, _ services: String...) -> CountryAvailability {
@@ -105,9 +127,10 @@ struct OtherCountriesTests {
 
 private struct CountriesAvailability: CheckMovieAvailabilityUseCase {
     let value: OtherCountries
+    let outcome: AvailabilityOutcome
 
     func execute(movieID _: Int, policy _: AvailabilityFetchPolicy) -> AvailabilityOutcome {
-        .unknown(reason: .regionalEvidenceMissing)
+        outcome
     }
 
     func otherCountries(movieID _: Int) -> OtherCountries? {

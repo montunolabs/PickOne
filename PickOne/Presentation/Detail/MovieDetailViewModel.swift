@@ -32,7 +32,7 @@ final class MovieDetailViewModel {
 
     var state: MovieDetailViewState = .idle
     var availabilityState: MovieAvailabilityViewState = .loading
-    private(set) var otherCountries: OtherCountries?
+    private var loadedOtherCountries: OtherCountries?
     var feedbackState: MovieFeedbackViewState = .loading
     var feedbackActionErrorMessage: String?
 
@@ -58,6 +58,15 @@ final class MovieDetailViewModel {
         self.eligibilityDidChange = eligibilityDidChange
     }
 
+    /// Only when no selected service includes the movie here: otherwise, where
+    /// else it is does not help to decide.
+    var otherCountries: OtherCountries? {
+        if case .eligible = availabilityState {
+            return nil
+        }
+        return loadedOtherCountries
+    }
+
     // MARK: - Load
 
     func load() async {
@@ -66,7 +75,7 @@ final class MovieDetailViewModel {
         state = .loading
         availabilityState = .loading
         availabilityOutcome = nil
-        otherCountries = nil
+        loadedOtherCountries = nil
         feedbackState = .loading
 
         async let detailLoad: Void = loadDetail(loadID: loadID)
@@ -150,7 +159,7 @@ final class MovieDetailViewModel {
             let countries = await checkAvailability.otherCountries(movieID: movieId)
             try Task.checkCancellation()
             guard activeLoadID == loadID else { return }
-            otherCountries = countries
+            loadedOtherCountries = countries
             availabilityOutcome = outcome
             availabilityState = AvailabilityPresentationMapper.map(
                 outcome: outcome

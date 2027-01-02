@@ -51,9 +51,10 @@ watching it does not count as feedback.
 
 ### 4. Availability in other countries
 
-Movie Detail shows in which other countries a movie is included, the viewer's
-services first ("Netflix: Belgium, United States"), then the rest, with a country
-search. Useful when travelling or to know why a movie is not on a service here.
+When none of the viewer's services includes a movie in their country, Movie
+Detail shows in which other countries it is included, the viewer's services first
+("Netflix: Belgium, United States"), then the rest, with a country search. When
+they can already watch it here, the row does not help to decide and is omitted.
 
 TMDB already sends every country in the answer that PickOne downloads for Detail,
 so it needs no new source. Home keeps recommending only what is included in the

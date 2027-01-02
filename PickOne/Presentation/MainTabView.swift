@@ -81,6 +81,7 @@ struct MainTabView: View {
                 SettingsView(
                     model: profileModel,
                     streamingServicesModel: container.streamingServicesViewModel,
+                    storeCountryModel: container.storeCountryModel,
                     releaseWindowModel: container.releaseWindowViewModel,
                     pilotInsightsModel: container.pilotInsightsViewModel,
                     myMoviesModel: container.myMoviesViewModel,

@@ -698,6 +698,23 @@
         }
       }
     },
+    "Change to %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change to %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar a %@"
+          }
+        }
+      }
+    },
     "Check your connection and try again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6250,6 +6267,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La elegiste ayer"
+          }
+        }
+      }
+    },
+    "You're seeing the catalog for %@, but your App Store account is from %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're seeing the catalog for %1$@, but your App Store account is from %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás viendo el catálogo de %1$@, pero tu cuenta del App Store es de %2$@."
           }
         }
       }

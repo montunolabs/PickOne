@@ -38,13 +38,15 @@ struct MyMoviesView: View {
             case .loaded:
                 ScrollView {
                     VStack(spacing: ScreenStyle.cardSpacing) {
-                        filters
                         pendingConfirmations
                         rows
                     }
                     .padding(.horizontal, ScreenStyle.margin)
                     .padding(.vertical, 8)
                 }
+                // Another group starts from its first movie.
+                .id(model.filter)
+                .safeAreaBar(edge: .top) { filters }
             case let .failure(message):
                 EmptyStateView(
                     title: String(localized: "Couldn't load your movies"),
@@ -79,7 +81,7 @@ struct MyMoviesView: View {
                             .background(
                                 isSelected
                                     ? AnyShapeStyle(.tint)
-                                    : AnyShapeStyle(Color(.secondarySystemGroupedBackground)),
+                                    : AnyShapeStyle(Color(.secondarySystemFill)),
                                 in: .capsule
                             )
                             .contentShape(.capsule)
@@ -89,9 +91,10 @@ struct MyMoviesView: View {
                     .accessibilityIdentifier("my-movies-filter-\(filter)")
                 }
             }
+            .padding(.horizontal, ScreenStyle.margin)
+            .padding(.vertical, 8)
         }
         .scrollIndicators(.hidden)
-        .scrollClipDisabled()
     }
 
     @ViewBuilder

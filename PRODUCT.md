@@ -237,11 +237,15 @@ needed to improve the first recommendation set.
 
 #### Region
 
-- propose the country of the iPhone's region settings, or Spain when PickOne
-  does not support it
+- propose the country of the viewer's App Store account, where they usually pay
+  for their services; without it, the one of the iPhone's region settings, or
+  Spain when PickOne does not support it
 - show the country above the services and let the user change it, there and
   later in Settings
 - support every country for which TMDB lists services
+- say so in Settings when the chosen country is not the one of the App Store
+  account, and offer to change it; never change it alone, because the viewer may
+  have chosen it on purpose
 - clear the chosen services when the country changes during onboarding, because
   a service belongs to one country
 - when it changes in Settings, keep the chosen services that also exist in the

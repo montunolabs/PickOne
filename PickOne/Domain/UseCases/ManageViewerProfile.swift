@@ -43,15 +43,18 @@ struct ManageViewerProfile: ManageViewerProfileUseCase {
     let catalog: CalibrationCatalog
     private let repository: ViewerProfileRepository
     private let suggestedRegion: ViewingRegion
+    private let storeCountry: (any StoreCountryRepository)?
 
     init(
         repository: ViewerProfileRepository,
         catalog: CalibrationCatalog,
-        suggestedRegion: ViewingRegion
+        suggestedRegion: ViewingRegion,
+        storeCountry: (any StoreCountryRepository)? = nil
     ) {
         self.repository = repository
         self.catalog = catalog
         self.suggestedRegion = suggestedRegion
+        self.storeCountry = storeCountry
     }
 
     func loadState() async -> ViewerProfileLoadState {
@@ -59,7 +62,8 @@ struct ManageViewerProfile: ManageViewerProfileUseCase {
     }
 
     func beginFirstOnboarding() async throws -> FirstOnboardingDraft {
-        try await repository.beginFirstOnboarding(catalog: catalog, region: suggestedRegion)
+        let region = await storeCountry?.region() ?? suggestedRegion
+        return try await repository.beginFirstOnboarding(catalog: catalog, region: region)
     }
 
     /// A service belongs to one country, so the selection starts again.

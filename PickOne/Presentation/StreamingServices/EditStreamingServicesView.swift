@@ -13,12 +13,15 @@ struct EditStreamingServicesView: View {
     init(
         profileModel: ViewerProfileViewModel,
         model: StreamingServicesViewModel,
-        imagePipeline: ImagePipeline
+        imagePipeline: ImagePipeline,
+        proposedRegion: ViewingRegion? = nil
     ) {
         self.profileModel = profileModel
         self.model = model
         self.imagePipeline = imagePipeline
-        _region = State(initialValue: profileModel.activeProfile?.region ?? .spain)
+        _region = State(
+            initialValue: proposedRegion ?? profileModel.activeProfile?.region ?? .spain
+        )
         _selectedServices = State(initialValue: profileModel.activeProfile?.selectedServices ?? [])
     }
 

@@ -20,6 +20,7 @@ actor DefaultAvailabilityRepository: AvailabilityRepository {
     private let clock: AvailabilityClock
     private let freshnessInterval: TimeInterval
     private var cache: [CacheKey: VerifiedAvailabilityEvidence] = [:]
+    private var countries: [Int: [CountryAvailability]] = [:]
     private var inFlight: [CacheKey: InFlightRequest] = [:]
 
     init(
@@ -64,6 +65,8 @@ actor DefaultAvailabilityRepository: AvailabilityRepository {
             let clock = clock
             let diagnostics = AvailabilityDiagnosticsContext.operation
             requestID = UUID()
+            // A failed check must not leave older countries behind.
+            countries[movieID] = nil
             diagnostics?.networkRequestStarted()
             request = Task<VerifiedAvailabilityEvidence?, Error> {
                 defer { diagnostics?.networkRequestFinished() }
@@ -73,6 +76,7 @@ actor DefaultAvailabilityRepository: AvailabilityRepository {
                 guard response.id == movieID else {
                     throw AvailabilityDataError.invalidMovieIdentity
                 }
+                self.store(AvailabilityMapper.countries(from: response), movieID: movieID)
                 guard let regionalEvidence = AvailabilityMapper.map(
                     response: response,
                     region: region
@@ -126,6 +130,14 @@ actor DefaultAvailabilityRepository: AvailabilityRepository {
                 )
             }
         }
+    }
+
+    func countries(movieID: Int) -> [CountryAvailability] {
+        countries[movieID] ?? []
+    }
+
+    private func store(_ value: [CountryAvailability], movieID: Int) {
+        countries[movieID] = value
     }
 
     private func finishWaiter(

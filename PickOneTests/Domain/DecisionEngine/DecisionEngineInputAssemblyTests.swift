@@ -396,6 +396,10 @@ private actor InputAssemblyAvailabilityRepository: AvailabilityRepository {
         self.suspendsUntilCancelled = suspendsUntilCancelled
     }
 
+    func countries(movieID _: Int) -> [CountryAvailability] {
+        []
+    }
+
     func getVerifiedEvidence(
         movieID: Int,
         region _: ViewingRegion,

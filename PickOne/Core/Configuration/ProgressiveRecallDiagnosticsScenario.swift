@@ -112,6 +112,10 @@
             self.state = state
         }
 
+        func countries(movieID _: Int) -> [CountryAvailability] {
+            []
+        }
+
         func getVerifiedEvidence(
             movieID: Int,
             region: ViewingRegion,

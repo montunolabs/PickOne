@@ -235,6 +235,10 @@ actor CoordinatorAvailabilityRepository: AvailabilityRepository {
         self.cacheHitMovieIDs = cacheHitMovieIDs
     }
 
+    func countries(movieID _: Int) -> [CountryAvailability] {
+        []
+    }
+
     func getVerifiedEvidence(
         movieID: Int,
         region _: ViewingRegion,

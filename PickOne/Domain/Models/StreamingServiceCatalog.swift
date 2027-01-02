@@ -51,15 +51,6 @@ struct StreamingServiceListing: Equatable, Sendable {
 enum StreamingServiceCatalogPolicy {
     private static let featuredLimit = 8
 
-    /// Separately paid channels inside another service, and advertising
-    /// variants of a plan that is already listed.
-    private static let excludedNameSuffixes = [
-        "amazon channel",
-        "apple tv channel",
-        "roku premium channel",
-        "with ads",
-    ]
-
     /// Regions without an entry show the worldwide services first and complete
     /// them with the source's own priority.
     private static let featuredProviderIDs: [ViewingRegion: [Int]] = [
@@ -98,12 +89,15 @@ enum StreamingServiceCatalogPolicy {
         return Array((worldwide + regional).prefix(featuredLimit))
     }
 
+    /// Leaves out separately paid channels, and advertising variants of a plan
+    /// that is already listed.
     private static func isSelectable(_ listing: StreamingServiceListing, in region: ViewingRegion) -> Bool {
-        let name = normalizedName(listing).lowercased()
+        let name = normalizedName(listing)
         return listing.providerID > 0
             && !name.isEmpty
             && !StoreProviders.contains(listing.providerID, in: region)
-            && !excludedNameSuffixes.contains(where: name.hasSuffix)
+            && !StreamingServiceName.isChannel(name)
+            && !StreamingServiceName.isPlanWithAds(name)
     }
 
     private static func service(

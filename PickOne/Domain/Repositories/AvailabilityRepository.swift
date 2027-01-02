@@ -12,6 +12,9 @@ protocol AvailabilityRepository: Sendable {
         region: ViewingRegion,
         policy: AvailabilityFetchPolicy
     ) async throws -> VerifiedAvailabilityEvidence?
+
+    /// Every country in the last answer for the movie. It never asks the network.
+    func countries(movieID: Int) async -> [CountryAvailability]
 }
 
 struct AvailabilityDiagnosticsCounters: Equatable, Sendable {

@@ -18,6 +18,30 @@ enum MovieDisplayText {
         return value.formatted(.number.precision(.fractionLength(1)).locale(locale))
     }
 
+    /// "2 h 6 min". `nil` when TMDB does not know it, which it sends as zero.
+    static func runtime(_ minutes: Int?, locale: Locale = .current) -> String? {
+        guard let minutes, minutes > 0 else { return nil }
+        let formatter = DateComponentsFormatter()
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        formatter.calendar = calendar
+        formatter.unitsStyle = .abbreviated
+        formatter.allowedUnits = [.hour, .minute]
+        formatter.maximumUnitCount = 2
+        return formatter.string(from: TimeInterval(minutes * 60))
+    }
+
+    /// TMDB writes its notes about a role in English in every language.
+    static func character(_ name: String, bundle: Bundle = .main) -> String {
+        [
+            ("(singing voice)", String(localized: "(singing voice)", bundle: bundle)),
+            ("(voice)", String(localized: "(voice)", bundle: bundle)),
+            ("(uncredited)", String(localized: "(uncredited)", bundle: bundle)),
+        ].reduce(name) { text, note in
+            text.replacingOccurrences(of: note.0, with: note.1, options: .caseInsensitive)
+        }
+    }
+
     static func added(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
         switch day(of: date, now: now, calendar: calendar) {
             case .today: String(localized: "Added today")

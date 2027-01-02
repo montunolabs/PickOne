@@ -260,7 +260,10 @@ struct UITestingMovieDetailUseCase: GetMovieDetailUseCase {
             id: id,
             title: title(for: id),
             originalTitle: title(for: id),
-            overview: "A deterministic movie-detail fixture for UI coverage.",
+            overview: String(
+                repeating: "A deterministic movie-detail fixture for UI coverage. ",
+                count: id == 202 ? 12 : 1
+            ),
             releaseDate: nil,
             runtime: 112,
             rating: 8,

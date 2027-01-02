@@ -43,6 +43,26 @@ final class HomeCompositionInteractionTests: XCTestCase {
     }
 
     @MainActor
+    func testOnlyALongSynopsisOffersToReadMore() {
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchComposition()
+        defer { cleanComposition(app) }
+        let readMore = app.buttons["synopsis-read-more"]
+
+        let long = app.buttons["home-poster-link-202"]
+        XCTAssertTrue(long.waitForExistence(timeout: 15))
+        long.tap()
+        XCTAssertTrue(readMore.waitForExistence(timeout: 15))
+        app.navigationBars["Details"].buttons.firstMatch.tap()
+
+        let short = app.buttons["home-poster-link-101"]
+        XCTAssertTrue(short.waitForExistence(timeout: 15))
+        short.tap()
+        XCTAssertTrue(app.staticTexts["Synopsis"].waitForExistence(timeout: 15))
+        XCTAssertFalse(readMore.exists)
+    }
+
+    @MainActor
     func testTwoRecommendationsKeepTheRowSize() {
         XCUIDevice.shared.orientation = .portrait
         let app = launchComposition(twoCards: true)

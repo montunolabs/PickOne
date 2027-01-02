@@ -8,7 +8,7 @@ enum MovieDetailPresentationMapper {
             id: movie.id,
             title: movie.title,
             releaseYear: movie.releaseYear.map(String.init),
-            runtimeText: movie.runtimeFormatted,
+            runtimeText: MovieDisplayText.runtime(movie.runtime),
             genresText: MovieDisplayText.genres(movie.genres.map(\.name)),
             rating: movie.voteCount > 0 ? MovieDisplayText.rating(movie.rating) : nil,
             overview: movie.overview,
@@ -30,7 +30,7 @@ enum MovieDetailPresentationMapper {
 
     private static func castItem(_ person: Person) -> CastItem {
         var character: String?
-        if case let .cast(name) = person.role, !name.isEmpty { character = name }
+        if case let .cast(name) = person.role, !name.isEmpty { character = MovieDisplayText.character(name) }
         return CastItem(
             id: person.id,
             name: person.name,

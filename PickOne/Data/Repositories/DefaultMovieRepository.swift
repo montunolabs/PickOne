@@ -157,7 +157,7 @@ private extension DefaultMovieRepository {
         cacheKey: CacheKey
     ) async throws -> Movie {
         let response = try await client.getMovieDetail(id: id, contentLocale: contentLocale)
-        let movie = MovieMapper.mapDetail(from: response)
+        let movie = MovieMapper.mapDetail(from: response, contentLocale: contentLocale)
         await cacheStore.set(value: movie, for: cacheKey, ttl: ttl.detail)
         return movie
     }

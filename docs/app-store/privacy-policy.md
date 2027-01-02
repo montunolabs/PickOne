@@ -6,7 +6,7 @@ Published on the web and linked from App Store Connect. Keep it in step with
 
 ## English
 
-**Three for Tonight: privacy policy.** Effective with version 1.0.0.
+**Three for Tonight: privacy policy.** Effective with version 1.1.0.
 
 **Who is responsible.** [NAME]. Contact: [CONTACT EMAIL].
 
@@ -21,8 +21,15 @@ themes and movies the app looks up for you, and it can see your IP address.
 When you open a movie in a streaming service, that service may receive the
 title. Each of them handles that data under its own policy.
 
-**What we don't do.** There are no accounts, ads, analytics or tracking, and we
-don't sell data. If you have agreed to share analytics with app developers in
+**Trailers.** Trailers use YouTube API Services. Watching one loads YouTube's
+player, and nothing reaches YouTube until you tap. YouTube, from Google, then
+sees your IP address and the video. It may use cookies and show its own ads. The
+app deletes those cookies when the trailer closes.
+[Google's privacy policy](https://policies.google.com/privacy) and
+[YouTube's terms of service](https://www.youtube.com/t/terms) apply.
+
+**What we don't do.** We have no accounts, analytics or tracking, we show no ads
+of our own, and we don't sell data. If you have agreed to share analytics with app developers in
 iOS Settings, Apple may send us usage and crash reports that do not identify
 you.
 
@@ -37,7 +44,7 @@ reply. You can complain to your data protection authority.
 
 ## Español
 
-**Three for Tonight: política de privacidad.** En vigor desde la versión 1.0.0.
+**Three for Tonight: política de privacidad.** En vigor desde la versión 1.1.0.
 
 **Responsable.** [NAME]. Contacto: [CONTACT EMAIL].
 
@@ -53,8 +60,15 @@ temas y películas que la app consulta para ti, y puede ver tu dirección IP.
 Cuando abres una película en un servicio de streaming, ese servicio puede
 recibir el título. Cada uno trata esos datos según su propia política.
 
-**Lo que no hacemos.** No hay cuentas, anuncios, analítica ni rastreo, y no
-vendemos datos. Si en los Ajustes de iOS aceptaste compartir datos de análisis
+**Tráilers.** Los tráilers usan los servicios de la API de YouTube. Al ver uno se
+carga el reproductor de YouTube. Nada llega a YouTube hasta que lo tocas.
+Entonces YouTube, de Google, ve tu dirección IP y el vídeo. Puede usar cookies y
+mostrar sus propios anuncios. La app borra esas cookies al cerrar el tráiler. Se
+aplican la [política de privacidad de Google](https://policies.google.com/privacy)
+y las [condiciones del servicio de YouTube](https://www.youtube.com/t/terms).
+
+**Lo que no hacemos.** No tenemos cuentas, analítica ni rastreo, no mostramos
+anuncios propios y no vendemos datos. Si en los Ajustes de iOS aceptaste compartir datos de análisis
 con desarrolladores, Apple puede enviarnos informes de uso y de fallos que no
 te identifican.
 

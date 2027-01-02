@@ -14,6 +14,7 @@ struct MovieDetailPresentationModel: Equatable {
     let isCreditsUnavailable: Bool
     let directorName: String?
     let cast: [CastItem]
+    var trailer: MovieTrailer?
 }
 
 struct MovieFeedbackPresentationModel: Equatable {

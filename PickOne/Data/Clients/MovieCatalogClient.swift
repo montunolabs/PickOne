@@ -88,10 +88,14 @@ extension TMDBMovieCatalogClient: MovieCatalogClient {
     }
 
     private func requestMovieDetail(id: Int, language: String) async throws -> MovieDetailDTO {
-        try await httpClient.request(
+        // The trailers come in the same answer, in the movie's language or English.
+        var parameters = buildParameters(language: language)
+        parameters["append_to_response"] = "videos"
+        parameters["include_video_language"] = "\(language.prefix(2)),en"
+        return try await httpClient.request(
             endpoint: Endpoint.movieDetail(id: id).path,
             method: .get,
-            parameters: buildParameters(language: language),
+            parameters: parameters,
             headers: authHeaders,
             timeout: nil,
             body: nil

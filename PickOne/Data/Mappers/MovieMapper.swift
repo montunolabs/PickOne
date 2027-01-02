@@ -13,7 +13,7 @@ enum MovieMapper {
         )
     }
 
-    static func mapDetail(from dto: MovieDetailDTO) -> Movie {
+    static func mapDetail(from dto: MovieDetailDTO, contentLocale: MovieContentLocale = .english) -> Movie {
         let localizedTitle = dto.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let originalTitle = dto.originalTitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return Movie(
@@ -29,7 +29,8 @@ enum MovieMapper {
             posterPath: dto.posterPath,
             backdropPath: dto.backdropPath,
             genres: (dto.genres ?? []).map { Genre(id: $0.id, name: $0.name) },
-            tagline: dto.tagline
+            tagline: dto.tagline,
+            trailer: MovieTrailerMapper.trailer(from: dto.videos?.results ?? [], contentLocale: contentLocale)
         )
     }
 

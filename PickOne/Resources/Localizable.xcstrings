@@ -816,6 +816,23 @@
         }
       }
     },
+    "Close trailer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close trailer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar tráiler"
+          }
+        }
+      }
+    },
     "Coming of age" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1033,6 +1050,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se han podido cargar tus películas"
+          }
+        }
+      }
+    },
+    "Couldn't play the trailer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't play the trailer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido ver el tráiler"
           }
         }
       }
@@ -2051,6 +2085,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ir a Descubrir"
+          }
+        }
+      }
+    },
+    "Google's privacy policy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google's privacy policy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de privacidad de Google"
           }
         }
       }
@@ -3403,6 +3454,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre cualquier tarjeta para ver detalles o guárdala en Mi lista."
+          }
+        }
+      }
+    },
+    "Open in YouTube" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in YouTube"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir en YouTube"
           }
         }
       }
@@ -5265,23 +5333,6 @@
         }
       }
     },
-    "There are no accounts, ads, analytics or tracking, and we don't sell data." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "There are no accounts, ads, analytics or tracking, and we don't sell data."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay cuentas, anuncios, analítica ni rastreo, y no vendemos datos."
-          }
-        }
-      }
-    },
     "This clears only your saved onboarding progress." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5774,6 +5825,40 @@
         }
       }
     },
+    "Watch trailer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch trailer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver tráiler"
+          }
+        }
+      }
+    },
+    "Watch trailer (in English)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch trailer (in English)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver tráiler (en inglés)"
+          }
+        }
+      }
+    },
     "Watched" : {
       "localizations" : {
         "en" : {
@@ -5786,6 +5871,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vista"
+          }
+        }
+      }
+    },
+    "Watching a trailer loads YouTube's player, and nothing reaches YouTube until you tap. YouTube, from Google, then sees your IP address and the video. It may use cookies and show its own ads. The app deletes those cookies when the trailer closes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watching a trailer loads YouTube's player, and nothing reaches YouTube until you tap. YouTube, from Google, then sees your IP address and the video. It may use cookies and show its own ads. The app deletes those cookies when the trailer closes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al ver un tráiler se carga el reproductor de YouTube. Nada llega a YouTube hasta que lo tocas. Entonces YouTube, de Google, ve tu dirección IP y el vídeo. Puede usar cookies y mostrar sus propios anuncios. La app borra esas cookies al cerrar el tráiler."
           }
         }
       }
@@ -5895,6 +5997,23 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "We have no accounts, analytics or tracking, we show no ads of our own, and we don't sell data." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We have no accounts, analytics or tracking, we show no ads of our own, and we don't sell data."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tenemos cuentas, analítica ni rastreo, no mostramos anuncios propios y no vendemos datos."
           }
         }
       }
@@ -6570,6 +6689,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ %@"
+          }
+        }
+      }
+    },
+    "YouTube's terms of service" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube's terms of service"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condiciones del servicio de YouTube"
           }
         }
       }

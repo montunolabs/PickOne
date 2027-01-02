@@ -22,6 +22,7 @@ struct Movie: Identifiable, Equatable, Sendable {
     let backdropPath: String?
     let genres: [Genre]
     let tagline: String?
+    var trailer: MovieTrailer?
 
     var releaseYear: Int? {
         guard let releaseDate else { return nil }

@@ -23,7 +23,8 @@ enum MovieDetailPresentationMapper {
             },
             isCreditsUnavailable: snapshot.isCreditsUnavailable,
             directorName: snapshot.director?.name,
-            cast: snapshot.topCast.map(castItem)
+            cast: snapshot.topCast.map(castItem),
+            trailer: movie.trailer
         )
     }
 

@@ -39,7 +39,7 @@ struct ViewerProfileCatalogTests {
         #expect(noninformative.allSatisfy { !$0.isInformativeSignal })
         #expect(noninformative.allSatisfy { !$0.meansWatchedInCalibration })
         #expect(CalibrationReaction.allCases.map(\.title) == [
-            "Love it", "Like it", "It was okay", "Didn't like it",
+            "Loved it", "Liked it", "It was okay", "Didn't like it",
             "Haven't seen it", "Don't know it",
         ])
     }

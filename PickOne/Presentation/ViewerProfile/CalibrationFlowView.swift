@@ -31,20 +31,20 @@ struct CalibrationFlowView: View {
                         confirmsCancelCalibration = true
                     }
                     .accessibilityLabel("Cancel calibration")
+                    .confirmationDialog(
+                        "Cancel this calibration?",
+                        isPresented: $confirmsCancelCalibration,
+                        titleVisibility: .visible
+                    ) {
+                        Button("Cancel calibration", role: .destructive) {
+                            Task { await model.resetDraft() }
+                        }
+                        Button("Keep calibration", role: .cancel) {}
+                    } message: {
+                        Text("Your current saved preferences will stay unchanged.")
+                    }
                 }
             }
-        }
-        .confirmationDialog(
-            "Cancel this calibration?",
-            isPresented: $confirmsCancelCalibration,
-            titleVisibility: .visible
-        ) {
-            Button("Cancel calibration", role: .destructive) {
-                Task { await model.resetDraft() }
-            }
-            Button("Keep calibration", role: .cancel) {}
-        } message: {
-            Text("Your current saved preferences will stay unchanged.")
         }
     }
 
@@ -75,6 +75,12 @@ struct CalibrationFlowView: View {
 
     private func movieContent(@ViewBuilder poster: () -> some View) -> some View {
         VStack(spacing: 14) {
+            if mode == .firstOnboarding {
+                Text("Rate \(CalibrationFlow.confidenceTarget) movies you've seen and we'll know what to recommend.")
+                    .font(.subheadline)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             progress
             poster()
             if let movie = model.currentMovie {

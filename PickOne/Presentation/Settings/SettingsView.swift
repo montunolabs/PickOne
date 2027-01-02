@@ -85,6 +85,19 @@ struct SettingsView: View {
                         SettingsRow(title: "Reset preferences", systemImage: "trash")
                     }
                     .tint(.red)
+                    // On the button, because the dialog points at the view that presents it.
+                    .confirmationDialog(
+                        ViewerProfileCopy.resetTitle,
+                        isPresented: $confirmsResetProfile,
+                        titleVisibility: .visible
+                    ) {
+                        Button("Reset preferences", role: .destructive) {
+                            Task { await model.resetProfile() }
+                        }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text(ViewerProfileCopy.resetBody)
+                    }
                 }
             }
             .screenTitle("Settings")
@@ -102,18 +115,6 @@ struct SettingsView: View {
                     case let .changeCountry(region):
                         streamingServices(proposedRegion: region)
                 }
-            }
-            .confirmationDialog(
-                ViewerProfileCopy.resetTitle,
-                isPresented: $confirmsResetProfile,
-                titleVisibility: .visible
-            ) {
-                Button("Reset preferences", role: .destructive) {
-                    Task { await model.resetProfile() }
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text(ViewerProfileCopy.resetBody)
             }
         }
     }

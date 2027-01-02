@@ -45,7 +45,7 @@ be recalculated whenever its inputs or engine version change.
 ### Calibration response
 
 One answer given for a movie presented during onboarding or recalibration:
-`Love it`, `Like it`, `It was okay`, `Didn't like it`, `Haven't seen it`, or
+`Loved it`, `Liked it`, `It was okay`, `Didn't like it`, `Haven't seen it`, or
 `Don't know it`.
 
 The first four are informative responses and become Movie reactions. `Haven't
@@ -54,7 +54,7 @@ they do not remove later or historical Movie reactions.
 
 ### Movie reaction
 
-The Viewer's current post-viewing evaluation of one movie: `Love it`, `Like
+The Viewer's current post-viewing evaluation of one movie: `Loved it`, `Liked
 it`, `It was okay`, or `Didn't like it`.
 
 A Movie reaction proves the movie is watched. Only one current Movie reaction
@@ -180,7 +180,7 @@ below the positive-anchor explanation threshold.
 
 ### Positive anchor
 
-A `Love it` or `Like it` movie that provides strong, explainable similarity to
+A `Loved it` or `Liked it` movie that provides strong, explainable similarity to
 a Candidate.
 
 For the accepted P1 explanation policy, an anchor must share at least one genre

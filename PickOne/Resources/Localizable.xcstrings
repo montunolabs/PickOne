@@ -2423,7 +2423,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Está bien"
+            "value" : "Estuvo bien"
           }
         }
       }
@@ -2530,19 +2530,19 @@
         }
       }
     },
-    "Like it" : {
+    "Liked it" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Like it"
+            "value" : "Liked it"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Me gusta"
+            "value" : "Me gustó"
           }
         }
       }
@@ -2699,19 +2699,19 @@
         }
       }
     },
-    "Love it" : {
+    "Loved it" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Love it"
+            "value" : "Loved it"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Me encanta"
+            "value" : "Me encantó"
           }
         }
       }
@@ -3940,6 +3940,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Valorar %@"
+          }
+        }
+      }
+    },
+    "Rate %lld movies you've seen and we'll know what to recommend." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate %lld movies you've seen\nand we'll know what to recommend."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valora %lld películas que hayas visto\ny sabremos qué recomendarte."
           }
         }
       }

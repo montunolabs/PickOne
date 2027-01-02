@@ -118,8 +118,8 @@ struct PilotInsightsView: View {
             metric("Postponements", summary.postponements)
         }
         Section("Viewing satisfaction") {
-            metric("Love it", summary.loveIt)
-            metric("Like it", summary.likeIt)
+            metric("Loved it", summary.loveIt)
+            metric("Liked it", summary.likeIt)
             metric("It was okay", summary.itWasOkay)
             metric("Didn't like it", summary.didNotLikeIt)
             metric("No reaction supplied", summary.satisfactionUnavailable)

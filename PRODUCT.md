@@ -288,12 +288,15 @@ represent that distinction reliably.
 
 Use a versioned catalog of recognizable movie examples with fast responses:
 
-- `Love it`
-- `Like it`
+- `Loved it`
+- `Liked it`
 - `It was okay`
 - `Didn't like it`
 - `Haven't seen it`
 - `Don't know it`
+
+The first time, the screen says why it asks: rating eight movies the viewer has
+seen tells PickOne what to recommend. Repeating the calibration does not.
 
 The first four responses are informative taste signals and mean the viewer has
 seen the movie. `It was okay` is neutral and must not be interpreted as a
@@ -423,15 +426,15 @@ Each recommendation communicates at a glance:
 The short reason uses the strongest supported semantic evidence in this order:
 
 1. saved Watchlist intent combined with a real taste match;
-2. a positive `Love it` or `Like it` movie anchor;
+2. a positive `Loved it` or `Liked it` movie anchor;
 3. a theme found in several liked movies, or a genre the viewer likes;
 4. good ratings.
 
 The Safe, Stretch, or Discovery role communicates how the set was composed.
 Diversity alone never replaces the reason that the movie fits.
 
-A card may name a movie only when the viewer currently rates it `Love it` or
-`Like it`, both movies suit the same audience, and they share a theme. Horror,
+A card may name a movie only when the viewer currently rates it `Loved it` or
+`Liked it`, both movies suit the same audience, and they share a theme. Horror,
 animation, family, music, romance, war, western, and documentary define an
 audience: a thriller is not a reason to recommend a horror movie, even if both
 are thrillers. Two movies with the same genres and no common theme can still be
@@ -610,7 +613,7 @@ replace a result built from newer Viewer Movie State.
 
 Every Home recommendation keeps the existing native per-card feedback menu,
 without requiring navigation to Movie Detail. It separates four ratings
-(`Love it`, `Like it`, `It was okay`, `Didn't like it`) from two different
+(`Loved it`, `Liked it`, `It was okay`, `Didn't like it`) from two different
 actions: `Already watched` and `Not interested`. These are four ratings, not
 six. Rating establishes watched; `Already watched` records viewing without
 inventing a rating and ends without a follow-up rating prompt. `Not interested`
@@ -848,7 +851,7 @@ minutes of foreground decision time.
 
 - foreground time to first and final Pick
 - percentage of sessions reaching Pick and later confirmed watched
-- `Love it`/`Like it`, `It was okay`, and `Didn't like it` outcomes after a
+- `Loved it`/`Liked it`, `It was okay`, and `Didn't like it` outcomes after a
   confirmed PickOne-assisted viewing
 - observed Decision Sets and `Give me three more` actions per session
 - successful `Already watched` actions originating from Home

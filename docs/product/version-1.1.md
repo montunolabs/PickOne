@@ -87,13 +87,14 @@ mandatory. We noted April 2027.
 
 ### 6. Small fixes
 
-- `Read more` appears under synopses that are already complete.
-- The running time has a different format in Home and in Detail.
-- The cast shows `(voice)` in English when the app is in Spanish.
+- `Read more` appears under synopses that are already complete. Done.
+- The running time has a different format in Home and in Detail. Done.
+- The cast shows `(voice)` in English when the app is in Spanish. Done.
 - The `Reset preferences` dialog points at another row. Done.
 - The ratings mix present and past (`Love it`, `Didn't like it`). Done: all past.
 - The first launch does not say why it asks for eight ratings. Done.
-- On an open iPhone Duo with very large text, the Home title and its menu disappear.
+- On an open iPhone Duo with very large text, the Home title and its menu disappear
+  while a mood is selected. Done.
 
 ## If there is time
 

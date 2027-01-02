@@ -28,17 +28,6 @@ struct Movie: Identifiable, Equatable, Sendable {
         guard let releaseDate else { return nil }
         return Calendar.current.component(.year, from: releaseDate)
     }
-
-    var runtimeFormatted: String? {
-        guard let runtime else { return nil }
-        let hours = runtime / 60
-        let minutes = runtime % 60
-        if hours > 0 {
-            return "\(hours)h \(minutes)m"
-        } else {
-            return "\(minutes)m"
-        }
-    }
 }
 
 // MARK: - MovieSummary (For lists/grids)

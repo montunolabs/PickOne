@@ -41,6 +41,7 @@ struct MovieDetailPresentationMapperTests {
         let model = MovieDetailPresentationMapper.map(snapshot: snapshot)
 
         #expect(model.title == "Movie A")
+        #expect(model.runtimeText == MovieDisplayText.runtime(120))
         #expect(model.genresText == "Horror · Thriller · Mystery")
         #expect(model.trailer == MovieTrailer(youTubeID: "abc", languageCode: "es"))
         #expect(model.similar.count == 1)

@@ -14,6 +14,32 @@ struct MovieDisplayTextTests {
         #expect(MovieDisplayText.rating(0) == nil)
     }
 
+    @Test func runtimeFollowsTheLocaleAndHidesUnknownValues() {
+        let spanish = Locale(identifier: "es_ES")
+        #expect(MovieDisplayText.runtime(126, locale: spanish) == "2 h 6 min")
+        #expect(MovieDisplayText.runtime(45, locale: spanish) == "45 min")
+        #expect(MovieDisplayText.runtime(126, locale: Locale(identifier: "en_US"))?.contains("2h") == true)
+        #expect(MovieDisplayText.runtime(0, locale: spanish) == nil)
+        #expect(MovieDisplayText.runtime(nil, locale: spanish) == nil)
+    }
+
+    @Test(
+        "TMDB's notes about a role are in the app language, and the role is not changed",
+        arguments: [
+            ("Maui (voice)", "Maui (voz)"),
+            ("Duke / Guard (Voice)", "Duke / Guard (voz)"),
+            ("Darth Vader (voice) (uncredited)", "Darth Vader (voz) (sin acreditar)"),
+            ("Young Hercules (singing voice)", "Young Hercules (voz cantada)"),
+            ("Red Six (Porkins)", "Red Six (Porkins)"),
+            ("The voice", "The voice"),
+        ]
+    )
+    func characterNotes(original: String, expected: String) throws {
+        let url = try #require(Bundle.main.url(forResource: "es", withExtension: "lproj"))
+        let spanish = try #require(Bundle(url: url))
+        #expect(MovieDisplayText.character(original, bundle: spanish) == expected)
+    }
+
     @Test func recentDatesUseWords() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(identifier: "UTC"))

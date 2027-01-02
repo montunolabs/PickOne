@@ -103,6 +103,57 @@
         }
       }
     },
+    "(singing voice)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(singing voice)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(voz cantada)"
+          }
+        }
+      }
+    },
+    "(uncredited)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(uncredited)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(sin acreditar)"
+          }
+        }
+      }
+    },
+    "(voice)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(voice)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(voz)"
+          }
+        }
+      }
+    },
     "A tense sci-fi movie with emotional depth" : {
       "extractionState" : "manual",
       "localizations" : {

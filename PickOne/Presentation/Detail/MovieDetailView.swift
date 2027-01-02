@@ -222,8 +222,11 @@ struct MovieDetailView: View {
 
 @MainActor
 private struct SynopsisSection: View {
+    private static let shortLineLimit = 4
     let text: String
     @State private var isExpanded = false
+    @State private var shortHeight: CGFloat = 0
+    @State private var fullHeight: CGFloat = 0
 
     var body: some View {
         CardSection(title: "Synopsis") {
@@ -233,13 +236,29 @@ private struct SynopsisSection: View {
             } else {
                 Text(verbatim: text)
                     .foregroundStyle(.secondary)
-                    .lineLimit(isExpanded ? nil : 4)
-                Button(isExpanded ? "Show less" : "Read more") {
-                    isExpanded.toggle()
+                    .lineLimit(isExpanded ? nil : Self.shortLineLimit)
+                    .background {
+                        measure(lineLimit: Self.shortLineLimit) { shortHeight = $0 }
+                        measure(lineLimit: nil) { fullHeight = $0 }
+                    }
+                // A synopsis that is already complete has nothing more to read.
+                if fullHeight > shortHeight + 1 {
+                    Button(isExpanded ? "Show less" : "Read more") {
+                        isExpanded.toggle()
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier("synopsis-read-more")
                 }
-                .font(.subheadline.weight(.semibold))
-                .frame(minHeight: 44)
             }
         }
+    }
+
+    private func measure(lineLimit: Int?, height: @escaping (CGFloat) -> Void) -> some View {
+        Text(verbatim: text)
+            .lineLimit(lineLimit)
+            .fixedSize(horizontal: false, vertical: true)
+            .hidden()
+            .onGeometryChange(for: CGFloat.self, of: \.size.height, action: height)
     }
 }

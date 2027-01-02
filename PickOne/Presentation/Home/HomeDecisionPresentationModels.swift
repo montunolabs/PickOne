@@ -283,8 +283,8 @@ enum HomeDecisionPresentationMapper {
         if let releaseYear = display.releaseYear {
             values.append(String(releaseYear))
         }
-        if let runtime = display.runtimeMinutes {
-            values.append(runtimeText(runtime, locale: locale))
+        if let runtime = MovieDisplayText.runtime(display.runtimeMinutes, locale: locale) {
+            values.append(runtime)
         }
         // One genre keeps the facts on a single line.
         let genres = mood?.leadingWithRequested(display.genres) ?? display.genres
@@ -292,16 +292,5 @@ enum HomeDecisionPresentationMapper {
             values.append(genreName)
         }
         return values.joined(separator: " · ")
-    }
-
-    private static func runtimeText(_ minutes: Int, locale: Locale) -> String {
-        let formatter = DateComponentsFormatter()
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = locale
-        formatter.calendar = calendar
-        formatter.unitsStyle = .abbreviated
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.maximumUnitCount = 2
-        return formatter.string(from: TimeInterval(minutes * 60)) ?? ""
     }
 }

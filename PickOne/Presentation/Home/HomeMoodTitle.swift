@@ -65,7 +65,9 @@ private struct HomeMoodCircle: View {
     let systemName: String
 
     var body: some View {
-        Image(systemName: systemName)
+        // As text, because with large text iPhone Duo's toolbar keeps only the
+        // image of a button, and the title next to it disappears.
+        Text(Image(systemName: systemName))
             .font(.caption.weight(.bold))
             .foregroundStyle(.tint)
             .frame(width: size, height: size)

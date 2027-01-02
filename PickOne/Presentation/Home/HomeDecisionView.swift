@@ -225,6 +225,10 @@ private struct HomeDecisionLoadedView: View {
 
     var body: some View {
         GeometryReader { geometry in
+            let columnWidth = columnWidth(in: geometry)
+            let layout = columnWidth == nil
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: HomeDecisionLayout.rowSpacing))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: HomeDecisionLayout.rowSpacing))
             ScrollView {
                 VStack(alignment: .leading, spacing: HomeDecisionLayout.rowSpacing) {
                     if let notice = set.notice {
@@ -249,14 +253,17 @@ private struct HomeDecisionLoadedView: View {
                             .foregroundStyle(.secondary)
                     }
 
-                    // At most three eager rows. Each place keeps its height, so a
+                    // At most three eager cards. Each place keeps its size, so a
                     // replacement fades in without moving the others.
-                    ForEach(Array(set.items.enumerated()), id: \.offset) { place, item in
-                        ZStack { card(for: item, at: place) }
-                            .frame(height: rowHeight(in: geometry))
+                    layout {
+                        ForEach(Array(set.items.enumerated()), id: \.offset) { place, item in
+                            ZStack { card(for: item, at: place, isColumn: columnWidth != nil) }
+                                .frame(width: columnWidth, height: cardHeight(in: geometry, columnWidth: columnWidth))
+                        }
                     }
                 }
-                .padding(.horizontal, dynamicTypeSize.isAccessibilitySize ? 16 : 20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, horizontalPadding)
                 .padding(.vertical, HomeDecisionLayout.verticalPadding)
                 .animation(
                     HomeDecisionTransition.animation(reduceMotion: reduceMotion || testAccessibilityReduction),
@@ -284,20 +291,45 @@ private struct HomeDecisionLoadedView: View {
         }
     }
 
-    private func rowHeight(in geometry: GeometryProxy) -> CGFloat? {
-        guard !dynamicTypeSize.isAccessibilitySize else { return nil }
+    private var horizontalPadding: CGFloat {
+        dynamicTypeSize.isAccessibilitySize ? 16 : 20
+    }
+
+    private func availableSize(in geometry: GeometryProxy) -> CGSize {
         let notice = set.notice == nil ? 0 : noticeHeight + HomeDecisionLayout.rowSpacing
-        return HomeDecisionLayout.rowHeight(
-            availableHeight: geometry.size.height - notice, minimum: minimumRowHeight
+        return CGSize(
+            width: geometry.size.width - horizontalPadding * 2,
+            height: geometry.size.height - notice
         )
     }
 
-    private func card(for item: HomeDecisionMovieItem, at place: Int) -> some View {
+    /// Nil where the movies are rows.
+    private func columnWidth(in geometry: GeometryProxy) -> CGFloat? {
+        let size = availableSize(in: geometry)
+        guard !dynamicTypeSize.isAccessibilitySize,
+              HomeDecisionLayout.showsColumns(availableSize: size, minimumRowHeight: minimumRowHeight)
+        else { return nil }
+        return HomeDecisionLayout.columnWidth(availableWidth: size.width)
+    }
+
+    private func cardHeight(in geometry: GeometryProxy, columnWidth: CGFloat?) -> CGFloat? {
+        guard !dynamicTypeSize.isAccessibilitySize else { return nil }
+        let height = availableSize(in: geometry).height
+        guard let columnWidth else {
+            return HomeDecisionLayout.rowHeight(availableHeight: height, minimum: minimumRowHeight)
+        }
+        return HomeDecisionLayout.columnHeight(
+            availableHeight: height, columnWidth: columnWidth, detailsHeight: minimumRowHeight
+        )
+    }
+
+    private func card(for item: HomeDecisionMovieItem, at place: Int, isColumn: Bool) -> some View {
         HomeDecisionCard(
             item: item,
             isNew: replacementMovieIDs.contains(item.id),
             isRefreshing: isRefreshing,
             isFindingMore: isFindingMore,
+            columnDetailsHeight: isColumn ? minimumRowHeight : nil,
             pickModel: pickModel,
             imagePipeline: imagePipeline,
             updateViewerMovieState: updateViewerMovieState,

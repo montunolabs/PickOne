@@ -6,6 +6,8 @@ enum HomeDecisionLayout {
     static let verticalPadding: CGFloat = 8
     static let maximumRowHeight: CGFloat = 240
     static let posterAspectRatio: CGFloat = 0.63
+    private static let minimumColumnWidth: CGFloat = 220
+    private static let minimumColumnPosterHeight: CGFloat = 220
 
     /// Every row has the same height, whatever its movie, artwork, or state.
     /// Three rows fill the screen; a screen or text size that cannot fit them
@@ -14,6 +16,29 @@ enum HomeDecisionLayout {
         let gaps = rowSpacing * (rowCount - 1) + verticalPadding * 2
         let fitting = ((availableHeight - gaps) / rowCount).rounded(.down)
         return max(minimum, min(fitting, maximumRowHeight))
+    }
+
+    /// A screen too short for three rows but wide enough for three columns
+    /// shows the movies side by side, so none is cut off.
+    static func showsColumns(availableSize: CGSize, minimumRowHeight: CGFloat) -> Bool {
+        let gaps = rowSpacing * (rowCount - 1) + verticalPadding * 2
+        let rowsFit = minimumRowHeight * rowCount + gaps <= availableSize.height
+        return !rowsFit
+            && columnWidth(availableWidth: availableSize.width) >= minimumColumnWidth
+            && availableSize.height >= minimumRowHeight + minimumColumnPosterHeight + verticalPadding * 2
+    }
+
+    static func columnWidth(availableWidth: CGFloat) -> CGFloat {
+        ((availableWidth - rowSpacing * (rowCount - 1)) / rowCount).rounded(.down)
+    }
+
+    /// Fills the height, up to the one that shows the whole poster.
+    static func columnHeight(
+        availableHeight: CGFloat,
+        columnWidth: CGFloat,
+        detailsHeight: CGFloat
+    ) -> CGFloat {
+        min(availableHeight - verticalPadding * 2, columnWidth * 1.5 + detailsHeight)
     }
 }
 

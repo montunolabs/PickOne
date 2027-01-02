@@ -13,6 +13,34 @@ struct HomeDecisionVisualTests {
         #expect(HomeDecisionLayout.rowHeight(availableHeight: 670, minimum: 260) == 260)
     }
 
+    @Test(
+        "columns replace rows only where three rows do not fit and three columns do",
+        arguments: [
+            (CGSize(width: 776, height: 571), true), // iPhone Duo, open
+            (CGSize(width: 620, height: 800), false), // iPhone Duo, open and upright
+            (CGSize(width: 331, height: 580), false), // iPhone Duo, closed
+            (CGSize(width: 508, height: 372), false), // iPhone Duo, closed on its side
+            (CGSize(width: 710, height: 330), false), // iPhone on its side
+            (CGSize(width: 362, height: 640), false), // iPhone upright
+        ]
+    )
+    func columns(size: CGSize, expected: Bool) {
+        #expect(HomeDecisionLayout.showsColumns(
+            availableSize: size, minimumRowHeight: 208
+        ) == expected)
+    }
+
+    @Test("columns share the width, fill the height, and never stretch the poster")
+    func columnSize() {
+        #expect(HomeDecisionLayout.columnWidth(availableWidth: 776) == 250)
+        #expect(HomeDecisionLayout.columnHeight(
+            availableHeight: 571, columnWidth: 250, detailsHeight: 208
+        ) == 555)
+        #expect(HomeDecisionLayout.columnHeight(
+            availableHeight: 900, columnWidth: 250, detailsHeight: 208
+        ) == 583)
+    }
+
     @Test("Reduce Motion removes nonessential set transitions without removing content")
     func reducedMotionTransition() {
         #expect(HomeDecisionTransition.animation(reduceMotion: true) == nil)

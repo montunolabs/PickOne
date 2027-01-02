@@ -298,6 +298,9 @@ Use a versioned catalog of recognizable movie examples with fast responses:
 The first time, the screen says why it asks: rating eight movies the viewer has
 seen tells PickOne what to recommend. Repeating the calibration does not.
 
+The poster is always visible, because the viewer recognizes the movie by it. On
+a screen wider than tall it goes beside the question instead of above it.
+
 The first four responses are informative taste signals and mean the viewer has
 seen the movie. `It was okay` is neutral and must not be interpreted as a
 positive or negative signal. `Haven't seen it` means the viewer recognizes the
@@ -403,7 +406,9 @@ The set should contain:
 Home is titled `Tonight` / `Esta noche`. The three recommendations are equal
 rows, poster on the left and decision facts on the right, that fit together on
 an iPhone screen at standard text sizes. A smaller screen or larger text grows
-the rows and scrolls instead of hiding content. Home always follows the finger
+the rows and scrolls instead of hiding content. A screen too low for three rows
+but wide enough, such as an open iPhone Duo, shows three columns with the poster
+on top, so the three movies are still seen at once. Home always follows the finger
 when dragged, even when everything fits. A row keeps its size while its
 artwork loads, while it is chosen, and while its movie is replaced, so no action
 moves the other two. Each row shows one genre and the logos of the services that

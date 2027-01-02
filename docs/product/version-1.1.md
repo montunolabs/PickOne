@@ -16,8 +16,8 @@ choosing one of the three.
 | --- | --- | --- |
 | 1 | Free services | Merged, [PR #103](https://github.com/montunolabs/PickOne/pull/103) |
 | 2 | Quick context for tonight | Merged, [PR #105](https://github.com/montunolabs/PickOne/pull/105) |
-| 3 | Trailers in Movie Detail | In review |
-| 4 | Availability in other countries | Pending |
+| 3 | Trailers in Movie Detail | Merged, [PR #107](https://github.com/montunolabs/PickOne/pull/107) |
+| 4 | Availability in other countries | In review |
 | 5 | iPhone Duo | Pending |
 | 6 | Small fixes | Pending |
 

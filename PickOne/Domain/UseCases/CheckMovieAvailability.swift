@@ -5,6 +5,15 @@ protocol CheckMovieAvailabilityUseCase: Sendable {
         movieID: Int,
         policy: AvailabilityFetchPolicy
     ) async throws -> AvailabilityOutcome
+
+    /// Where else the movie is included, from the answer of the last check.
+    func otherCountries(movieID: Int) async -> OtherCountries?
+}
+
+extension CheckMovieAvailabilityUseCase {
+    func otherCountries(movieID _: Int) async -> OtherCountries? {
+        nil
+    }
 }
 
 struct CheckMovieAvailability: CheckMovieAvailabilityUseCase {
@@ -49,6 +58,11 @@ struct CheckMovieAvailability: CheckMovieAvailabilityUseCase {
         } catch {
             return .unknown(reason: .verificationFailed)
         }
+    }
+
+    func otherCountries(movieID: Int) async -> OtherCountries? {
+        guard let context = try? await getCurrentViewingContext.execute() else { return nil }
+        return await OtherCountries(repository.countries(movieID: movieID), context: context)
     }
 }
 

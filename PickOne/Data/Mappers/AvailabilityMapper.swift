@@ -21,6 +21,19 @@ enum AvailabilityMapper {
         )
     }
 
+    /// Every country that includes the movie, without stores or paid channels.
+    static func countries(from response: WatchProvidersResponseDTO) -> [CountryAvailability] {
+        response.results.map { code, offers in
+            var seen = Set<String>()
+            let names = ((offers.flatrate ?? []) + (offers.free ?? []) + (offers.ads ?? []))
+                .map(\.providerName)
+                .filter { !StreamingServiceName.isChannel($0) }
+                .map(StreamingServiceName.normalized)
+                .filter { seen.insert($0).inserted }
+            return CountryAvailability(region: ViewingRegion(code: code), services: names)
+        }
+    }
+
     private static func map(
         _ providers: [WatchProviderDTO]?
     ) -> [ProviderOfferEvidence] {

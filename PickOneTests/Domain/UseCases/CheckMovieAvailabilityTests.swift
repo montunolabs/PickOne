@@ -212,6 +212,10 @@ private actor MockAvailabilityRepository: AvailabilityRepository {
         self.mode = mode
     }
 
+    func countries(movieID _: Int) -> [CountryAvailability] {
+        []
+    }
+
     func getVerifiedEvidence(
         movieID: Int,
         region: ViewingRegion,

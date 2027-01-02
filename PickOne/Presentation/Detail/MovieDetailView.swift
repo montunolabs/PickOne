@@ -159,6 +159,9 @@ struct MovieDetailView: View {
                 )
                 .padding(.bottom, 4)
                 feedback
+                if let otherCountries = model.otherCountries {
+                    OtherCountriesRow(data: otherCountries)
+                }
                 SynopsisSection(text: data.overview)
                 CreditsSection(
                     directorName: data.directorName,

@@ -32,6 +32,7 @@ final class MovieDetailViewModel {
 
     var state: MovieDetailViewState = .idle
     var availabilityState: MovieAvailabilityViewState = .loading
+    private(set) var otherCountries: OtherCountries?
     var feedbackState: MovieFeedbackViewState = .loading
     var feedbackActionErrorMessage: String?
 
@@ -65,6 +66,7 @@ final class MovieDetailViewModel {
         state = .loading
         availabilityState = .loading
         availabilityOutcome = nil
+        otherCountries = nil
         feedbackState = .loading
 
         async let detailLoad: Void = loadDetail(loadID: loadID)
@@ -145,8 +147,10 @@ final class MovieDetailViewModel {
                 movieID: movieId,
                 policy: .useFreshCache
             )
+            let countries = await checkAvailability.otherCountries(movieID: movieId)
             try Task.checkCancellation()
             guard activeLoadID == loadID else { return }
+            otherCountries = countries
             availabilityOutcome = outcome
             availabilityState = AvailabilityPresentationMapper.map(
                 outcome: outcome
